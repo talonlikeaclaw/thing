@@ -1,11 +1,13 @@
 import { ArrowRight, Plus } from "lucide-react";
 import { Link, useParams } from "react-router";
 
-import { useSpace, useSpaceActivity, useSpaceGraph, useTypes } from "@/api/queries";
+import { useMe, useSpace, useSpaceActivity, useSpaceGraph, useTypes } from "@/api/queries";
 import type { ActivityEntry, TypeSummary } from "@/api/types";
+import { Breadcrumbs } from "@/components/breadcrumbs";
 import { InlineError } from "@/components/error-state";
 import { usePageFooter } from "@/components/page-footer";
 import { useQuickCapture } from "@/components/quick-capture";
+import { NAV_DESTINATIONS, useNavOrder } from "@/components/space-nav";
 import { SpaceGraph } from "@/components/space-graph";
 import { ThingIcon } from "@/components/thing-icon";
 import { Button } from "@/components/ui/controls";
@@ -14,6 +16,7 @@ import { cn } from "@/lib/cn";
 import { isDayTitle } from "@/lib/daily";
 import { shortId } from "@/lib/display";
 import { relativeTime, typeLabel } from "@/lib/format";
+import { navAvailability, visibleNavOrder, type NavLink } from "@/lib/nav-order";
 import { useRouteMeta } from "@/lib/route";
 import { keyFromName } from "@/lib/schema";
 
@@ -34,6 +37,8 @@ export function SpacePage() {
   const activity = useSpaceActivity(spaceId);
   const graph = useSpaceGraph(spaceId, true);
   const capture = useQuickCapture();
+  const me = useMe();
+  const [navOrder] = useNavOrder(me.data?.id, spaceId ?? "");
 
   useRouteMeta(space.data?.name ?? "Space");
 
@@ -68,11 +73,20 @@ export function SpacePage() {
     `${typeList.length} ${typeList.length === 1 ? "type" : "types"}`,
     `${recordCount} ${recordCount === 1 ? "record" : "records"}`,
     `${detail.members.length} ${detail.members.length === 1 ? "member" : "members"}`,
-    detail.role,
   ].join(" · ");
+  // The cover's quick-nav is the rail's own list in the reader's own order:
+  // a destination the rail hides is hidden here too.
+  const dated = Boolean(detail.daily_type) || typeList.some((type) => type.schedule);
+  const destinations = visibleNavOrder(
+    navOrder,
+    navAvailability({ dailyType: Boolean(detail.daily_type), dated }),
+  ).filter((link) => link !== "overview");
 
   return (
     <div className="settle">
+      <Breadcrumbs
+        items={[{ label: "All spaces", to: "/" }, { label: detail.name }]}
+      />
       <PageHeader
         title={detail.name}
         icon={
@@ -81,20 +95,19 @@ export function SpacePage() {
           </span>
         }
         line={summary}
-        actions={[
-          <Button
-            key="schedule"
-            variant="ghost"
-            render={<Link to={`/s/${detail.id}/agenda`} />}
-          >
-            Open schedule
-          </Button>,
+        meta={detail.role === "viewer" ? "viewer" : undefined}
+        actions={
           canEdit ? (
             <Button key="capture" onClick={() => capture.open()}>
               Capture a record
             </Button>
-          ) : null,
-        ]}
+          ) : undefined
+        }
+        panel={
+          destinations.length > 0 ? (
+            <OverviewNav spaceId={detail.id} destinations={destinations} />
+          ) : undefined
+        }
       />
 
       {/* One grid from the cover's first rule down: the ledger and the graph
@@ -226,6 +239,49 @@ export function SpacePage() {
         </section>
       </div>
 
+    </div>
+  );
+}
+
+/**
+ * The cover's destinations: the rail's links in the reader's saved order. A
+ * phone reads two per row; a wide screen reads four, so the grid is two rows
+ * under the title. The page's capture stays the header's one primary action.
+ */
+function OverviewNav({
+  spaceId,
+  destinations,
+}: {
+  spaceId: string;
+  destinations: NavLink[];
+}) {
+  return (
+    <div className="grid grid-cols-2 gap-[var(--space-2)] sm:grid-cols-4">
+      {destinations.map((key) => {
+        const item = NAV_DESTINATIONS[key];
+        const Icon = item.icon;
+        const to = item.path ? `/s/${spaceId}/${item.path}` : `/s/${spaceId}`;
+        return (
+          <Button
+            key={key}
+            variant="ghost"
+            className="justify-start px-3"
+            render={<Link to={to} />}
+          >
+            <Icon aria-hidden size={14} className="shrink-0 text-faint" />
+            <span className="truncate">
+              {item.short ? (
+                <>
+                  <span className="md:hidden">{item.short}</span>
+                  <span className="hidden md:inline">{item.label}</span>
+                </>
+              ) : (
+                item.label
+              )}
+            </span>
+          </Button>
+        );
+      })}
     </div>
   );
 }

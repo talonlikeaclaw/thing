@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import {
   DEFAULT_NAV_ORDER,
   moveNavLink,
+  navAvailability,
   navLinkActive,
   navOrderKey,
   readNavOrder,
@@ -100,6 +101,19 @@ describe("writeNavOrder", () => {
 });
 
 const all: ReadonlySet<NavLink> = new Set(DEFAULT_NAV_ORDER);
+
+describe("navAvailability", () => {
+  it("always offers the utility pages and adds Today and Calendar only when dated", () => {
+    const quiet = navAvailability({ dailyType: false, dated: false });
+    expect([...quiet].sort()).toEqual(
+      ["library", "members", "overview", "schema", "schedule", "settings", "trash"].sort(),
+    );
+
+    const dated = navAvailability({ dailyType: true, dated: true });
+    expect(dated.has("today")).toBe(true);
+    expect(dated.has("calendar")).toBe(true);
+  });
+});
 
 describe("visibleNavOrder", () => {
   it("keeps the reader's order and drops links this space cannot show", () => {

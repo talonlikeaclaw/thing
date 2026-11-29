@@ -82,7 +82,7 @@ export function TypeList({
       ) : null}
 
       {types.length === 0 ? (
-        <EmptyState sentence="No types yet. A type is a table; its properties are columns and its records are rows." />
+        <EmptyState inline sentence="No types yet. A type is a table; its properties are columns and its records are rows." />
       ) : matches.length === 0 ? (
         <p className="px-2.5 py-4 text-[13px] text-muted">
           No type matches “{query.trim()}”.

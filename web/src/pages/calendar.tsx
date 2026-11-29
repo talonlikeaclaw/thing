@@ -378,6 +378,7 @@ export function CalendarPage() {
         { value: "week", label: "Week" },
       ]}
       onChange={switchView}
+      stretch
     />
   );
 
@@ -393,25 +394,25 @@ export function CalendarPage() {
       <PageHeader
         title="Calendar"
         titleActions={[
-          viewSwitch,
-          <AgendaDoor
-            key="door"
-            to={`${basePath}/agenda`}
-            label="Schedule"
-          />,
-        ]}
-        controls={
           scheduledTypes.length > 0 ? (
             <TypeFilter
+              key="filter"
               types={scheduledTypes}
               selected={effectiveTypes}
               onChange={(next) => apply({ ...state, types: normalizeCalendarTypes(next) })}
               allLabel="All scheduled types"
               title="Filter the calendar"
+              stretch
             />
-          ) : undefined
-        }
-        controlsClassName="w-full"
+          ) : null,
+          <AgendaDoor
+            key="door"
+            to={`${basePath}/agenda`}
+            label="Schedule"
+            stretch
+          />,
+        ]}
+        controls={viewSwitch}
         settling={!rangeSettled}
         sticky
         line={
@@ -426,15 +427,13 @@ export function CalendarPage() {
         }
       />
       {dailyType && !type && types.data ? (
-        <p className="mt-2 text-[12px] text-muted">
+        <p className="mt-3 rounded-[22px] border border-line bg-surface px-4 py-3 text-[12px] text-muted">
           The space&apos;s daily note type ({dailyType}) is missing; an owner can choose another
           in space settings.
         </p>
       ) : null}
       {nothing && (!noJournal || !noSchedule) && state.view === "week" ? (
-        <div className="mt-3 max-w-[52ch]">
-          <EmptyState sentence={emptySentence} />
-        </div>
+        <EmptyState className="mt-4 max-w-[52ch]" sentence={emptySentence} />
       ) : null}
 
       {state.view === "month" ? (

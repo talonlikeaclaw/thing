@@ -8,6 +8,7 @@ import {
 import { Link, useLocation, useParams, useSearchParams } from "react-router";
 
 import { useProperties, useSpace, useType, useTypes } from "@/api/queries";
+import { AGENDA_TOOLBAR } from "@/components/agenda/toolbar";
 import { PropertyEditor } from "@/components/schema/property-editor";
 import {
   PropertyCreateForm,
@@ -287,13 +288,31 @@ export function SchemaPage() {
       <PageHeader
         title="Types & properties"
         meta={detail.role === "viewer" ? "viewer" : undefined}
-        titleActions={[
-          <div key="tabs" className="flex">
+        actions={
+          canEdit && !creatingType && !creatingProperty ? (
+            <Button
+              variant="ghost"
+              render={
+                <Link
+                  to={`/s/${detail.id}/schema?new=${tab === "types" ? "type" : "property"}`}
+                />
+              }
+            >
+              <Plus aria-hidden size={15} className="shrink-0" />
+              {tab === "types" ? "New type" : "New property"}
+            </Button>
+          ) : undefined
+        }
+        controls={
+          <div className="flex w-full sm:w-auto">
             <div
               role="tablist"
               aria-label="Types & properties"
               onKeyDown={handleTabKeyDown}
-              className="flex w-fit max-w-full items-center gap-1 overflow-x-auto rounded-full border border-line/80 bg-inset/60 p-1"
+              className={cn(
+                AGENDA_TOOLBAR,
+                "w-full max-w-full overflow-x-auto bg-surface/70 sm:w-fit",
+              )}
             >
               <SchemaTabButton
                 id="schema-tab-types"
@@ -316,22 +335,8 @@ export function SchemaPage() {
                 Properties
               </SchemaTabButton>
             </div>
-          </div>,
-          canEdit && !creatingType && !creatingProperty ? (
-            <Button
-              key="new"
-              variant="ghost"
-              render={
-                <Link
-                  to={`/s/${detail.id}/schema?new=${tab === "types" ? "type" : "property"}`}
-                />
-              }
-            >
-              <Plus aria-hidden size={15} className="shrink-0" />
-              {tab === "types" ? "New type" : "New property"}
-            </Button>
-          ) : null,
-        ]}
+          </div>
+        }
         line={`${types.data.length} ${types.data.length === 1 ? "type" : "types"} · ${properties.data.length} ${properties.data.length === 1 ? "property" : "properties"}`}
       />
 
@@ -458,6 +463,7 @@ export function SchemaPage() {
                   />
                 ) : (
                   <EmptyState
+                    inline
                     sentence="Select a property to edit it. A property's format is fixed once it exists; its name, options and colours stay editable."
                     action={
                       canEdit ? (
@@ -508,7 +514,7 @@ function SchemaTabButton({
       tabIndex={tabIndex}
       onClick={onClick}
       className={cn(
-        "flex shrink-0 items-center gap-2 rounded-full px-3 py-1.5 text-[length:var(--text-small)] transition-colors pointer-coarse:min-h-11",
+        "flex min-h-9 grow basis-0 items-center justify-center gap-2 rounded-full px-3 py-1.5 text-[length:var(--text-small)] transition-colors sm:grow-0 sm:basis-auto pointer-coarse:min-h-11",
         selected
           ? "bg-accent-wash text-accent-on-wash"
           : "text-muted hover:bg-raised/60 hover:text-ink",

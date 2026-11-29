@@ -11,6 +11,7 @@ import {
 import { useMemo, useState } from "react";
 
 import type { Sort } from "@/api/types";
+import { AGENDA_SEGMENT, AGENDA_TOOLBAR } from "@/components/agenda/toolbar";
 import { ThumbRow, useThumbHandedness } from "@/components/handedness";
 import { PropertyPicker } from "@/components/property-picker";
 import { cn } from "@/lib/cn";
@@ -157,7 +158,7 @@ export function SortBar({ columns, sorts, onChange, id }: SortBarProps) {
                   <span
                     role="group"
                     aria-label={`${name} direction`}
-                    className="inline-flex items-center rounded-full border border-line-interactive/70 bg-raised/40 p-0.5"
+                    className={cn(AGENDA_TOOLBAR, "max-sm:w-full")}
                   >
                     {(["asc", "desc"] as const).map((direction) => {
                       const active = sort.direction === direction;
@@ -166,12 +167,7 @@ export function SortBar({ columns, sorts, onChange, id }: SortBarProps) {
                           key={direction}
                           type="button"
                           aria-pressed={active}
-                          className={cn(
-                            "inline-flex min-h-8 items-center gap-1 rounded-full px-2.5 text-[12px] transition-colors pointer-coarse:min-h-11",
-                            active
-                              ? "bg-accent-wash text-accent-on-wash"
-                              : "text-muted hover:text-ink",
-                          )}
+                          className={cn(AGENDA_SEGMENT, "max-sm:flex-1")}
                           onClick={() => onChange(withSortDirection(sorts, sort.property, direction))}
                         >
                           {direction === "asc" ? (

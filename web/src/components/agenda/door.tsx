@@ -22,11 +22,11 @@ export function AgendaDoor({
   to: string;
   /** The destination's name, which is also the link's text. */
   label: string;
-  /** Fill the row's share, matching a stretched filter. */
+  /** Fill the phone row's share, matching a stretched filter. */
   stretch?: boolean;
 }) {
   return (
-    <span className={cn(AGENDA_TOOLBAR, "shrink-0", stretch && "flex-1")}>
+    <span className={cn(AGENDA_TOOLBAR, "shrink-0", stretch && "max-sm:w-full")}>
       <Link
         to={to}
         preventScrollReset

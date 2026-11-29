@@ -36,10 +36,7 @@ export function UserSettingsPage() {
 
   return (
     <div className="settle mx-auto max-w-[64ch]">
-      <PageHeader
-        title="Account settings"
-        sentence="The theme follows your account; handedness follows this browser. Neither changes what other members see."
-      />
+      <PageHeader title="Account settings" />
 
       <section aria-labelledby="account-identity" className="mt-8 rounded-[22px] border border-line bg-surface p-5 sm:p-6">
         <SectionRule id="account-identity" title="Account" />

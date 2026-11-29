@@ -411,8 +411,10 @@ middle, and search on the other. Handedness swaps the outer cells; the raised ce
 not move across a page.
 
 **The Cover Sheet.** A space is a masthead and cards: the icon in a 72px glass tile with
-a ~40px glyph and a 22px radius, the name at display size, a factual summary line, two
-pill actions; a matte card holding the keyed type ledger; a glass activity card in the
+a ~40px glyph and a 22px radius, the name at display size, a factual summary line, the
+capture action, and a quick-nav grid of the space's destinations in the rail's own order —
+two per row on a phone, four on a desktop, with Capture closing the phone card as a
+full-width button. Below: a matte card holding the keyed type ledger; a glass activity card in the
 4/12 margin at `xl` (below the ledger under `xl`); a matte graph card under the body; a
 colophon line. Cards are siblings with a 16–24px gap, never nested.
 
@@ -424,7 +426,7 @@ A ledger row names its type once. The mono key appears only when it differs from
 `keyFromName(name)` — a key minted from the name says nothing the name has not said, and
 it is the schema page, not the cover, that teaches it. The count is generic (`4 records`),
 never the type's own plural, for the same reason. A type page's masthead follows the same
-rule: the key hangs beside the display name only when it differs from `keyFromName(name)`.
+rule: the key joins the fact line under the name only when it differs from `keyFromName(name)`.
 
 A record's folio deliberately keeps `PLANT · REV 1` even when the key merely spells the
 name. There the key is the wiki-link spelling — the word an editor types to link to this
@@ -540,23 +542,23 @@ formats its aggregate can read. The result type is static once an aggregate and 
 decide it, never a disabled select that looks enabled. On a wide screen the property
 create form takes the editor column, so a formula is never written in the list strip.
 
-**The Ledger Table.** A type page is two glass cards above one matte ledger, and neither
-card opens with a folio: the type's own actions state what the first card is, and the
-search is what the second is for. The first card is the type's, ordered as it is read —
-the identity first (icon, name, key, record count, description), then the schema pair,
-`Edit type` and `Properties`, splitting the row beneath it evenly. The record actions
-follow: beside the identity on a wide screen, where the primary create reaches the card's
-trailing edge, and under the pair on a phone, where the create owns a line or shares one
-with `Calendar` when the type is a journal. A name wider than the identity ellipsizes
-there, with the full name in its tooltip; no action leaves the card's edge to make room
-for it.
-The second card is the view's, again in reading order: the search as a full-width
-field, then the two doors — `View settings` and `Filter` — each owning half the row, then
-the query's own state in a change bar (`View changed` or `Search applied`, with `Reset` and
-`Save`) that appears only when there is something to say, then the saved views. Neither
-card carries a promise the other cards do not keep: the doors are equal halves at every
-width, so no reserved slot nudges `Filter` off its own panel. The two cards scroll with
-the page and never park over the ledger's own column labels. Every one of those actions
+**The Ledger Table.** A type page is the shared page header and the view's card above one
+matte ledger, and neither card opens with a folio: the type's own actions state what the first
+card is, and the search is what the second is for. The header is the type's, ordered as it is
+read — the identity first (icon, name, the key when it differs from the minted one, record
+count, description), then the type's chips and create in the same cluster every page uses:
+`Edit type`, `Properties`, then the primary `New …` at the trailing edge. On a phone the create
+owns a line and the schema pair splits the row beneath it; a journal adds `Calendar` beside the
+create. A name wider than the identity wraps inside the card; no action leaves the card's edge
+to make room for it.
+The view's card follows, read in one order: the search in the shared pill frame at the leading
+edge, the two doors — `View settings` and `Filter` — in the same frames at the trailing edge,
+then the query's own state in a change bar (`View changed` or `Search applied`, with `Reset` and
+`Save`) that appears only when there is something to say, then the saved views on the card's
+bottom edge. On a phone the search owns a full row and the two doors split the row beneath it.
+The doors share every other page's frame and word, and `Filter` keeps a hidden slot for a zero
+count so opening its own panel never changes the anchor under the pointer. Both cards scroll
+with the page and never park over the ledger's own column labels. Every one of those actions
 prints its word at every width: no type-page control shrinks to a bare icon, because an
 icon a first-time reader has to guess is a control they do not use. The table itself lives in a 20px matte card with one border. It has two fills and
 no third: a raised band for the whole header row — Title and the checkbox cell included —
@@ -726,8 +728,10 @@ render it at the body's measure, lazily, and a tap opens the same lightbox over 
 images. While the bytes upload, one status line above the well says so, and a refusal is
 a danger toast naming its file with `Retry` rather than dropping the insert.
 
-**The Library.** A quiet page: the shared header over one matte panel, its toolbar one row
-of the kind segment, the type filter, a name search and a sort select. Cards sit in a
+**The Library.** A quiet page: the shared header over one matte masonry. The header keeps the
+toolbar inside its card — the kind switch on the controls row, the type filter beside it, then the
+sort select and the name search — so a phone stacks the switch, the filter-and-sort pair and the
+search as three full bands instead of a loose toolbar under the glass. Cards sit in a
 narrow-column masonry (`columns-2` up to `xl:columns-4`), so pictures of any proportion
 keep their own height instead of being cropped into a uniform tile. An image card draws the
 512px derived copy inside the card's own corner and prints the name and the records that
@@ -738,29 +742,39 @@ one caption rhythm; the page never becomes a second gallery.
 
 **Quiet surfaces.** Schema, the library, members, settings, trash, the Overview, a journal day,
 account settings, All spaces and Changelog share one glass page header and one section rhythm.
-The type page keeps its identity card; a record keeps its own sheet.
+The type page shares that header and keeps a second card for its view controls; a record keeps its own sheet.
 Sections are matte cards at 22px; the danger section
 carries an Ember edge. Space settings carries a third section for the space's attachments:
 the used and unused totals in plain figures and the owner's `Collect unused` action.
 
 **The Page Header.** The signed-in pages wear one glass card: the Calendar, the Schedule, the
 Overview, a journal day, Types & properties, Library, Members, Trash, Space settings, Account
-settings, All spaces and Changelog. Its grammar is fixed: a title row with the page's name in the
-display voice, an optional mark and role annotation, and the page's chips and main button at the
-thumb edge — the view or range switch or the tabs, then the create action or the door, with the
-button at the far edge; one optional sentence running full width; the filter, when the page has
-one, on the row beneath, at the thumb edge; and one mono line that closes the card — the month's or
-week's count, the space's zone and today, or a page's own count. The Overview and Members keep their one action
-below the sentence. The controls are one size: each is a pill in the same frame, the frame
-supplying the height, whether it holds a range switch, a shape switch, a filter with its count, a
-tab, the create action or the door. The chips and main button, the filter and the below-sentence
-actions are all thumb-zone rows: `ThumbRow` puts them at the trailing edge for a right-handed
-reader and reverses their DOM order to the leading edge for a left-handed one. On a phone the chips
-and main button take the row beneath the title at the thumb edge, the filter follows on the row
-beneath, and the title keeps the full measure. The Calendar and the Schedule keep the card sticky
-under the shell; the quiet surfaces let it scroll, so a page's own anchors keep their scroll
-margin. The type page keeps its identity card because its view controls are a second surface; a
-record keeps its own sheet; a record's day rail is the same card without a title or closing line.
+settings, All spaces and Changelog. It is built from the type page's identity card. The title row
+carries the page's mark and its name in the display voice at the type page's own title size, and
+one mono fact line sits directly beneath the name — the role, then the count, the zone and today,
+or the page's own total. The quiet pages stop there: no sentence explains what the page is, because
+the name, the count and the controls say it. A page that must explain a failed address — a day
+rendered with a date that does not exist — adds one sentence under that line at a 62ch measure.
+The chips and the page's one action share one cluster at the title row's trailing edge, top-aligned
+with the name: the range or shape switch, or the tabs, first; then a filter or the door between two
+dated pages; all one size and one frame; then the action at the far edge. The switch or tabs read
+before the filter and the door, and the door always takes the cluster's last slot, so the Calendar's
+`SCHEDULE` and the Schedule's `CALENDAR` land on the same right edge and toggling between the two
+pages keeps the pointer on the control. On a phone the card stacks in reading order: the title and
+its fact line, then the page's action at the full measure and the thumb edge, then the chips — the
+page's pills split their row evenly, each filling its half, and a range or shape switch, or the
+tabs, take a full-width track whose segments share it. A filter never pushes the page's own action
+down the card. The fact line is the title's, never the card's footer, so the zone, the count and
+the session are read as the page's annotation and not as a strip under the buttons. The controls
+are one size: each is a pill in the same frame, the frame supplying the height, whether it holds a
+range switch, a shape switch, a filter with its count, a tab, a select or the search field, and the
+page's action stands at the app's one action height beside them. The action and the chips are
+thumb-zone rows: `ThumbRow` puts the cluster at the trailing edge for a right-handed reader and
+reverses the DOM order to the leading edge for a left-handed one; on a phone the action leads the
+stack and the chips follow. The Calendar and the Schedule keep the card sticky under the shell;
+the quiet surfaces let it scroll, so a page's own anchors keep their scroll margin. The type page
+shares the header and keeps a second card because its view controls are a second surface; a record
+keeps its own sheet; a record's day rail is the same card without a title or fact line.
 
 **The Calendars.** The space Calendar and a type's Calendar are the same matte card with
 the same range controls, weekday rule, chip cap and glass day panel. The space Calendar
@@ -824,7 +838,7 @@ one lightbox: the picture at reading size, its caption, Escape and focus back on
 
 **Quiet surfaces.** Schema, the library, members, settings, trash, the Overview, a journal day,
 account settings, All spaces and Changelog share one glass page header and one section rhythm.
-The type page keeps its identity card; a record keeps its own sheet.
+The type page shares that header and keeps a second card for its view controls; a record keeps its own sheet.
 Sections are matte cards at 22px; the danger section
 carries an Ember edge. The signed-out screen is a glass top bar, the form, and a glass
 margin panel explaining the file-backed model.

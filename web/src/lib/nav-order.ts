@@ -108,6 +108,36 @@ export function visibleNavOrder(
 }
 
 /**
+ * The links a space can show. Overview and the utility pages always exist;
+ * Today waits for a daily type, and Calendar for anything dated. One rule for
+ * the rail and the Overview's quick-nav.
+ */
+export function navAvailability({
+  dailyType,
+  dated,
+}: {
+  dailyType: boolean;
+  dated: boolean;
+}): Set<NavLink> {
+  const available = new Set<NavLink>([
+    "overview",
+    "schema",
+    "library",
+    "schedule",
+    "members",
+    "trash",
+    "settings",
+  ]);
+  if (dailyType) {
+    available.add("today");
+  }
+  if (dated) {
+    available.add("calendar");
+  }
+  return available;
+}
+
+/**
  * Moves one visible link one place in the direction `delta` names, swapping it
  * with its nearest visible neighbour. A hidden link keeps its stored slot, so
  * turning a daily type back on does not reshuffle the rail.

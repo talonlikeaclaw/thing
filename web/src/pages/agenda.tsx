@@ -157,31 +157,33 @@ export function AgendaPage() {
     <PageHeader
       title="Schedule"
       titleActions={[
-        <AgendaHorizons
-          key="range"
-          horizon={state.horizon}
-          onChange={(horizon) => update({ horizon })}
-        />,
+        scheduledTypes.length > 0 ? (
+          <TypeFilter
+            key="filter"
+            types={scheduledTypes}
+            selected={effectiveTypes}
+            onChange={(nextTypes) => update({ types: nextTypes })}
+            allLabel="All scheduled types"
+            title="Filter the schedule"
+            stretch
+          />
+        ) : null,
         // The same rows as a calendar: one door between the two readings of
         // the space's dated layer.
         <AgendaDoor
           key="door"
           to={`/s/${detail.id}/calendar`}
           label="Calendar"
+          stretch
         />,
       ]}
       controls={
-        scheduledTypes.length > 0 ? (
-          <TypeFilter
-            types={scheduledTypes}
-            selected={effectiveTypes}
-            onChange={(nextTypes) => update({ types: nextTypes })}
-            allLabel="All scheduled types"
-            title="Filter the schedule"
-          />
-        ) : undefined
+        <AgendaHorizons
+          horizon={state.horizon}
+          onChange={(horizon) => update({ horizon })}
+          stretch
+        />
       }
-      controlsClassName="w-full"
       line={
         <>
           {schedule?.timezone ?? detail.timezone} · today {formatDay(today)}

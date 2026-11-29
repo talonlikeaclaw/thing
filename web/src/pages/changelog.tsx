@@ -97,7 +97,6 @@ export function ChangelogPage() {
     <div className="settle mx-auto max-w-[86rem]">
       <PageHeader
         title="What changed"
-        sentence="Release notes for thing."
         line={`v${__APP_VERSION__}`}
       />
 

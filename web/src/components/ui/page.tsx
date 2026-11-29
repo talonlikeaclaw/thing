@@ -2,7 +2,6 @@ import type { ReactNode } from "react";
 
 import { ThumbRow } from "@/components/handedness";
 import { cn } from "@/lib/cn";
-import { useCompactWidth } from "@/lib/media";
 
 interface PageHeaderProps {
   title: string;
@@ -12,12 +11,14 @@ interface PageHeaderProps {
   sentence?: ReactNode;
   /** A mono annotation at the title's trailing edge: a role, a count, a key. */
   meta?: ReactNode;
-  /** The title row's trailing cluster: the page's chips and its main button; the chips first, the button at the edge. */
+  /** The page's chips: a filter or the door. They read after the switch or tabs and before the main button. */
   titleActions?: ReactNode | ReactNode[];
-  /** The row beneath the title: the filter, the page's buttons, or a day rail. Give it the full row to reach the thumb edge. */
+  /** The exclusive switch or the tabs; it reads before the chips and the action. */
   controls?: ReactNode;
-  /** A page action below the sentence; canonical order with the primary at the thumb edge. */
+  /** The page's main button: the cluster's trailing edge from `sm`, the last full-width row on a phone. */
   actions?: ReactNode | ReactNode[];
+  /** A full-width band inside the card; on a phone it sits above the action row. */
+  panel?: ReactNode;
   /** The header's closing mono line: a count, a zone, a date. */
   line?: ReactNode;
   /** The line is a read in progress rather than the page's own fact. */
@@ -30,11 +31,13 @@ interface PageHeaderProps {
 }
 
 /**
- * The one page header: a glass card with the page's name, chips and main
- * button on the title row, its filter beneath at the thumb edge, and one
- * closing factual line. The Calendar, the Schedule and every quiet surface
- * read the same way; the type page keeps its own identity card because its
- * controls are a second surface.
+ * The one page header, built like the type page's identity card: the page's
+ * name with its mark, one mono fact line directly under it (the role, the
+ * count, the zone and today), the page's sentence, then its controls. From
+ * `sm` the chips and the action share one cluster at the title row's trailing
+ * edge, the chips immediately left of the action; on a phone the action comes
+ * first and the chips follow beneath it, so a filter never pushes the page's
+ * own button down the card.
  */
 export function PageHeader({
   title,
@@ -44,6 +47,7 @@ export function PageHeader({
   titleActions,
   controls,
   actions,
+  panel,
   line,
   settling = false,
   sticky = false,
@@ -51,13 +55,26 @@ export function PageHeader({
   controlsClassName,
   actionsClassName,
 }: PageHeaderProps) {
-  const compact = useCompactWidth();
   const titleActionItems = Array.isArray(titleActions)
     ? titleActions
     : titleActions
       ? [titleActions]
       : [];
   const actionItems = Array.isArray(actions) ? actions : actions ? [actions] : [];
+  const actionRow =
+    actionItems.length > 0 ? (
+      <ThumbRow
+        className={cn(
+          "gap-[var(--space-2)] max-sm:flex-col max-sm:items-stretch max-sm:[&>*]:w-full",
+          "sm:shrink-0 sm:items-center",
+          actionsClassName,
+        )}
+      >
+        {actionItems}
+      </ThumbRow>
+    ) : null;
+  const hasChips = titleActionItems.length > 0 || Boolean(controls);
+  const hasCluster = hasChips || actionRow !== null;
 
   return (
     <header
@@ -67,65 +84,71 @@ export function PageHeader({
         className,
       )}
     >
-      <div className="flex flex-wrap items-center justify-between gap-x-[var(--space-4)] gap-y-[var(--space-2)]">
-        <div className="flex min-w-0 flex-1 items-center gap-[var(--space-3)]">
+      <div className="flex flex-col gap-[var(--space-2)] sm:flex-row sm:flex-wrap sm:items-start sm:gap-x-[var(--space-3)] sm:gap-y-[var(--space-2)]">
+        <div className="flex min-w-0 items-center gap-[var(--space-3)] sm:mr-auto sm:min-w-[16rem] sm:max-w-[42rem] sm:flex-1">
           {icon}
-          <h1 className="display text-display break-words">{title}</h1>
+          <div className="min-w-0 flex-1">
+            <h1 className="display text-title text-balance break-words">{title}</h1>
+            {meta || line ? (
+              <p
+                className="tnum mt-[var(--space-1)] flex flex-wrap items-baseline gap-x-[var(--space-2)] gap-y-[var(--space-1)] font-mono text-[length:var(--text-small)] text-muted"
+                aria-live={settling ? undefined : "polite"}
+              >
+                {meta ? <span className="label shrink-0 text-muted">{meta}</span> : null}
+                {meta && line ? (
+                  <span aria-hidden className="text-faint">
+                    ·
+                  </span>
+                ) : null}
+                {line}
+              </p>
+            ) : null}
+            {sentence ? (
+              <p className="mt-[var(--space-1)] max-w-[62ch] text-[length:var(--text-small)] leading-[var(--text-small--line-height)] text-muted">
+                {sentence}
+              </p>
+            ) : null}
+          </div>
         </div>
-        {meta || titleActionItems.length > 0 ? (
-          <div className="ml-auto flex shrink-0 flex-wrap items-center justify-end gap-[var(--space-3)] max-sm:w-full">
-            {meta ? <span className="label tnum shrink-0">{meta}</span> : null}
-            {titleActionItems.length > 0 ? (
-              <ThumbRow
+        {hasCluster ? (
+          <div className="flex min-w-0 flex-col gap-[var(--space-2)] max-sm:order-3 max-sm:w-full sm:shrink-0 sm:flex-row sm:flex-wrap sm:items-center sm:gap-[var(--space-2)] sm:order-2">
+            {/* The action leads on a phone and closes the cluster from `sm`.
+                The switch or tabs read first, then a filter or a door, so the
+                door always occupies the header's right edge and a reader can
+                toggle between two pages without moving the pointer. */}
+            {actionRow ? (
+              <div className="max-sm:order-1 sm:order-3 sm:shrink-0">{actionRow}</div>
+            ) : null}
+            {hasChips ? (
+              <div
                 className={cn(
-                  "flex-wrap items-center gap-[var(--space-2)]",
-                  compact && "w-full",
+                  "flex min-w-0 flex-wrap items-center gap-[var(--space-2)] max-sm:order-2 max-sm:w-full sm:order-1",
+                  controlsClassName,
                 )}
               >
-                {titleActionItems}
-              </ThumbRow>
+                {controls ? (
+                  <div className="flex min-w-0 flex-wrap items-center gap-[var(--space-2)] max-sm:w-full">
+                    {controls}
+                  </div>
+                ) : null}
+                {titleActionItems.length > 0 ? (
+                  <ThumbRow
+                    className={cn(
+                      "min-w-0 flex-wrap items-center gap-[var(--space-2)]",
+                      "max-sm:w-full max-sm:[&>*]:min-w-0 max-sm:[&>*]:flex-1",
+                    )}
+                  >
+                    {titleActionItems}
+                  </ThumbRow>
+                ) : null}
+              </div>
             ) : null}
           </div>
         ) : null}
+        {panel ? (
+          <div className="min-w-0 w-full max-sm:order-2 sm:order-3">{panel}</div>
+        ) : null}
       </div>
-      {sentence ? (
-        <p className="mt-[var(--space-2)] max-w-[62ch] text-[length:var(--text-small)] leading-[var(--text-small--line-height)] text-muted">
-          {sentence}
-        </p>
-      ) : null}
-      {controls || actionItems.length > 0 ? (
-        <div className="mt-[var(--space-3)] flex flex-wrap items-center justify-between gap-[var(--space-2)]">
-          {controls ? (
-            <ThumbRow
-              className={cn(
-                "flex-wrap items-center gap-[var(--space-2)]",
-                controlsClassName,
-              )}
-            >
-              {controls}
-            </ThumbRow>
-          ) : null}
-          {actionItems.length > 0 ? (
-            <ThumbRow
-              className={cn(
-                "flex-wrap items-center gap-[var(--space-2)]",
-                compact && "w-full",
-                actionsClassName,
-              )}
-            >
-              {actionItems}
-            </ThumbRow>
-          ) : null}
-        </div>
-      ) : null}
-      {line ? (
-        <p
-          className="mt-2.5 flex flex-wrap items-baseline gap-x-[var(--space-2)] gap-y-[var(--space-1)] font-mono text-[12px] text-faint"
-          aria-live={settling ? undefined : "polite"}
-        >
-          {line}
-        </p>
-      ) : null}
     </header>
   );
 }
@@ -184,13 +207,26 @@ interface EmptyStateProps {
   /** Names what is missing and the next action. */
   sentence: ReactNode;
   action?: ReactNode;
+  /** Set when the empty state already sits inside a card; it draws no wrapper then. */
+  inline?: boolean;
   className?: string;
 }
 
-/** The one empty state: a sentence and, when there is one, the way forward. */
-export function EmptyState({ sentence, action, className }: EmptyStateProps) {
+/**
+ * The one empty state: a sentence and, when there is one, the way forward.
+ * It draws its own matte card, because an empty page is still a page; a caller
+ * inside an existing card passes `inline` rather than nesting a second frame.
+ */
+export function EmptyState({ sentence, action, inline = false, className }: EmptyStateProps) {
   return (
-    <div className={cn("py-[var(--space-4)]", className)}>
+    <div
+      className={cn(
+        !inline &&
+          "rounded-[22px] border border-line bg-surface px-4 py-4 sm:px-5 sm:py-5",
+        inline && "py-[var(--space-4)]",
+        className,
+      )}
+    >
       <p className="max-w-[52ch] text-[length:var(--text-small)] leading-[var(--text-small--line-height)] text-muted">
         {sentence}
       </p>

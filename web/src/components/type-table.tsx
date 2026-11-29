@@ -45,6 +45,7 @@ import type {
 } from "@/api/types";
 import { ApiError } from "@/api/client";
 import { AddPropertyDialog } from "@/components/add-property";
+import { AGENDA_SEGMENT, AGENDA_TOOLBAR } from "@/components/agenda/toolbar";
 import { ThumbRow } from "@/components/handedness";
 import { BulkBar } from "@/components/bulk-bar";
 import { FilterChips, FilterPanel } from "@/components/filter-panel";
@@ -55,6 +56,7 @@ import { ThingIcon } from "@/components/thing-icon";
 import { useQuickCapture } from "@/components/quick-capture";
 import { usePageShortcuts } from "@/components/page-shortcuts";
 import { Button, FormError, TextField, focusRing } from "@/components/ui/controls";
+import { PageHeader } from "@/components/ui/page";
 import { useToast } from "@/components/ui/toast";
 import { BoardView } from "@/components/views/board-view";
 import { CalendarView } from "@/components/views/calendar-view";
@@ -734,30 +736,10 @@ export function TypeTable({
     compact || shown === total
       ? `${total} ${total === 1 ? "record" : "records"}`
       : `${shown} of ${total} records`;
-  const recordCount = (
-    <span className="tnum mt-1 block font-mono text-[length:var(--text-small)] text-muted max-[359px]:hidden">
-      {objects.isPending ? "— records" : countLabel}
-    </span>
-  );
   // The key is minted from the name, so it usually repeats it in another
   // alphabet; the masthead prints it only when the two differ, as the cover's
   // type ledger does.
   const keyIsName = type.key === keyFromName(type.name);
-  const pageTitle = (
-    <div className="min-w-0">
-      <div className="flex min-w-0 items-baseline gap-3">
-        <ThingIcon icon={type.icon} name={type.name} size="lg" />
-        <h1 className="display truncate text-title">{type.name_plural}</h1>
-        {keyIsName ? null : <span className="label tnum max-sm:hidden">{type.key}</span>}
-      </div>
-      {recordCount}
-      {type.description ? (
-        <p className="mt-0.5 max-w-[62ch] truncate text-[length:var(--text-small)] text-muted max-sm:hidden">
-          {type.description}
-        </p>
-      ) : null}
-    </div>
-  );
   const createName = daily ? "Today's note" : `New ${type.name.toLowerCase()}`;
   const createHint = daily ? "Open today's note" : createName;
   /*
@@ -838,29 +820,12 @@ export function TypeTable({
     </Link>
   ) : null;
   /*
-   * The card leads with the type's identity at every width. Both schema
-   * actions edit the type, so they share one row under it and split that row
-   * evenly; the record actions follow. A phone gives the primary create the
-   * width it needs, so its label is only ever elided by the whole line, never
-   * by the buttons beside it.
+   * Both schema actions edit the type, so they climb into the header's chip
+   * cluster beside the primary create; a phone splits the pair evenly and
+   * gives the create the card's whole measure, the same as every page header.
    */
-  const schemaActions = canEdit ? (
-    <div className="mt-3 grid grid-cols-2 gap-2">
-      {editTypeButton}
-      {manageButton}
-    </div>
-  ) : null;
-  const recordActions = compact ? (
-    <div className={cn("mt-2 grid gap-2", calendarButton ? "grid-cols-2" : "grid-cols-1")}>
-      {calendarButton}
-      {newRecordButton}
-    </div>
-  ) : (
-    <div className="flex shrink-0 items-center gap-2">
-      {calendarButton}
-      {newRecordButton}
-    </div>
-  );
+  const titleActions = canEdit ? [editTypeButton, manageButton] : undefined;
+  const recordActions = [calendarButton, newRecordButton];
 
   // The canonical order runs outward from the thumb: search is the most
   // important control, so it sits nearest the handed edge and view settings is
@@ -871,66 +836,73 @@ export function TypeTable({
   );
   // One View button replaces the old Columns, Sort and kebab cluster: every
   // column, sort, summary and view action lives in one tabbed sheet, so a
-  // setting is one tap from the view instead of a popover chain.
+  // setting is one tap from the view instead of a popover chain. Both doors
+  // sit in the same pill frame as every other page's chips, so the search and
+  // the two tools read as one bar.
+  const queryChip = cn(
+    AGENDA_SEGMENT,
+    "max-sm:flex-1 gap-2 aria-expanded:bg-accent-wash aria-expanded:text-accent-on-wash",
+  );
+  const queryFrame = cn(AGENDA_TOOLBAR, "max-sm:w-full");
   const queryTools: ReactNode[] = [
-    <Button
-      key="view"
-      type="button"
-      variant="ghost"
-      aria-label="View settings"
-      aria-expanded={viewOpen}
-      className="min-h-8 shrink-0 px-2.5 text-[12px] aria-expanded:border-accent/60 aria-expanded:bg-accent-wash aria-expanded:text-accent-on-wash pointer-coarse:min-h-11 max-sm:min-h-11"
-      onClick={() =>
-        openView(
-          canEdit
-            ? "settings"
-            : view.kind !== "calendar"
-              ? "sort"
-              : "data",
-        )
-      }
-    >
-      <SlidersHorizontal aria-hidden size={14} />
-      <span>View settings</span>
-    </Button>,
-    <Button
-      key="filter"
-      type="button"
-      variant="ghost"
-      aria-label={
-        query.filter.conditions.length > 0
-          ? `Filter, ${query.filter.conditions.length} ${
-              query.filter.conditions.length === 1 ? "condition" : "conditions"
-            }`
-          : "Filter"
-      }
-      ref={filterButtonRef}
-      aria-expanded={filterOpen}
-      className="min-h-8 shrink-0 px-2.5 text-[12px] aria-expanded:border-accent/60 aria-expanded:bg-accent-wash aria-expanded:text-accent-on-wash pointer-coarse:min-h-11 max-sm:min-h-11"
-      onClick={toggleFilter}
-    >
-      <ListFilter aria-hidden size={14} />
-      <span>Filter</span>
-      {/* On a wide toolbar the badge keeps its slot at zero: the panel is
-          anchored to this button, so a width change would move the panel out
-          from under it. A phone's square button has no such slot to keep. */}
-      {compact && query.filter.conditions.length === 0 ? null : (
-        <span
-          aria-hidden={query.filter.conditions.length === 0}
-          className={cn(
-            "tnum rounded-full bg-accent-wash px-1 text-[length:var(--text-label)] text-accent-on-wash",
-            query.filter.conditions.length === 0 && "invisible",
-          )}
-        >
-          {query.filter.conditions.length}
-        </span>
-      )}
-    </Button>,
+    <span key="view" className={queryFrame}>
+      <button
+        type="button"
+        aria-label="View settings"
+        aria-expanded={viewOpen}
+        className={queryChip}
+        onClick={() =>
+          openView(
+            canEdit
+              ? "settings"
+              : view.kind !== "calendar"
+                ? "sort"
+                : "data",
+          )
+        }
+      >
+        <SlidersHorizontal aria-hidden size={13} />
+        <span>View settings</span>
+      </button>
+    </span>,
+    <span key="filter" className={queryFrame}>
+      <button
+        type="button"
+        aria-label={
+          query.filter.conditions.length > 0
+            ? `Filter, ${query.filter.conditions.length} ${
+                query.filter.conditions.length === 1 ? "condition" : "conditions"
+              }`
+            : "Filter"
+        }
+        ref={filterButtonRef}
+        aria-expanded={filterOpen}
+        className={queryChip}
+        onClick={toggleFilter}
+      >
+        <ListFilter aria-hidden size={13} />
+        <span>Filter</span>
+        {/* The count keeps its slot at zero: the panel is anchored to this
+            chip, so a width change would move it out from under the pointer.
+            A phone's square chip has no such slot to keep. */}
+        {compact && query.filter.conditions.length === 0 ? null : (
+          <span
+            aria-hidden={query.filter.conditions.length === 0}
+            className={cn(
+              "tnum font-mono text-[11px] text-ink",
+              query.filter.conditions.length === 0 && "invisible",
+            )}
+          >
+            {query.filter.conditions.length}
+          </span>
+        )}
+      </button>
+    </span>,
   ];
   /*
    * Save and Reset are the query's own condition, not doors: they appear only
-   * while the view is dirty or overridden, in the change bar under the tools,
-   * so the two doors keep their two equal halves at every width.
+   * while the view is dirty or overridden, in the change bar under the search
+   * row, so neither door changes width when the state does.
    */
   const changeStatus = dirty || hasOverrides ? (
     <ThumbRow className="min-w-0 items-center justify-between gap-2">
@@ -974,65 +946,55 @@ export function TypeTable({
   return (
     <div className="settle">
       {/*
-        Two floating panels, not one: identity (title, count, actions) and
-        controls (search, tools, saved views). The records stay on matte stock
-        below. Both scroll with the page instead of parking over it: a sticky
-        panel would cover the ledger's own column labels the moment the page
-        moved.
+        The same two floating panels the type page has always had — identity,
+        then the view's controls — now in the shared header grammar: the name,
+        the key and the record count under it, the schema chips and the create
+        on the title row from `sm`, and every band the card's full measure on a
+        phone. Neither panel sticks: a floating bar would cover the ledger's own
+        column labels the moment the page moved.
       */}
-      <header>
-        {/*
-          The type's card leads with the type's identity and nothing else: no
-          folio names a scope the Edit type button already states. The schema
-          pair splits the row under it evenly, and the record actions follow —
-          beside the title on a wide screen, where the primary create reaches
-          the pad's edge, and under the pair on a phone.
-        */}
-        <div className="glass rounded-[22px] px-4 pt-3 pb-4 sm:px-5">
-          {compact ? (
-            <>
-              <div>{pageTitle}</div>
-              {schemaActions}
-              {recordActions}
-            </>
-          ) : (
-            <>
-              <div className="flex flex-nowrap items-start justify-between gap-x-4">
-                {pageTitle}
-                {recordActions}
-              </div>
-              {schemaActions}
-            </>
-          )}
+      <PageHeader
+        title={type.name_plural}
+        icon={<ThingIcon icon={type.icon} name={type.name} size="lg" />}
+        meta={keyIsName ? undefined : type.key}
+        line={objects.isPending ? "— records" : countLabel}
+        sentence={type.description || undefined}
+        titleActions={titleActions}
+        actions={recordActions}
+      />
+
+      {/*
+        The view's card is read in one order: the search, because finding a
+        record is what a reader comes for, then the two doors — view settings
+        and filter — beside it, then the state of the query and the saved views
+        on the card's bottom edge.
+      */}
+      <div className="glass mt-2 rounded-[22px] px-3 py-3 sm:px-4">
+        <div className="flex flex-col gap-[var(--space-2)] sm:flex-row sm:items-center">
+          <div className="min-w-0 sm:flex-1">{searchNode}</div>
+          <div className="grid grid-cols-2 gap-[var(--space-2)] sm:flex sm:shrink-0 sm:items-center">
+            {queryTools}
+          </div>
         </div>
+        {compact || !changeStatus ? null : (
+          <div className="mt-2">{changeStatus}</div>
+        )}
 
         {/*
-          The view's card is ordered as it is read: the search first, because
-          finding a record is what a reader comes for, then the two doors —
-          view settings and filter — each owning half the row, then the state
-          of the query and the saved views.
+          The saved views close the panel: the strip sits on the container's
+          bottom edge, so choosing, reordering or adding a view happens where
+          the views meet the records rather than between the title and tools.
         */}
-        <div className="glass mt-2 rounded-[22px] px-3 pt-3 pb-3 sm:px-4">
-          {searchNode}
-          <div className="mt-2 grid grid-cols-2 gap-2">{queryTools}</div>
-          {compact ? null : <div className="mt-2">{changeStatus}</div>}
-
-          {/*
-            The saved views close the panel: the strip sits on the container's
-            bottom edge, so choosing, reordering or adding a view happens where
-            the views meet the records rather than between the title and tools.
-          */}
-          <ViewTabs
-            spaceId={spaceId}
-            type={type}
-            properties={properties}
-            selectedKey={view.key}
-            canEdit={canEdit}
-            onSelect={selectView}
-            onCreated={selectView}
-          />
-        </div>
-      </header>
+        <ViewTabs
+          spaceId={spaceId}
+          type={type}
+          properties={properties}
+          selectedKey={view.key}
+          canEdit={canEdit}
+          onSelect={selectView}
+          onCreated={selectView}
+        />
+      </div>
 
       {hasFilter ? (
         <FilterChips
@@ -1452,39 +1414,39 @@ function SearchBox({
   }
 
   return (
-    <div className="flex min-w-0 flex-1 items-center gap-1.5">
-    <form
-      role="search"
-      className="relative min-w-0 flex-1"
-      onSubmit={(event) => {
-        event.preventDefault();
-        commit();
-      }}
-    >
-      <Search
-        aria-hidden
-        size={14}
-        className="pointer-events-none absolute top-1/2 left-2.5 -translate-y-1/2 text-faint"
-      />
-      <input
-        ref={inputRef}
-        aria-label="Search titles and bodies"
-        className="h-8 w-full rounded-full border border-line-interactive/70 bg-raised/40 pr-9 pl-8 text-[13px] text-ink transition-colors hover:border-line-strong focus:border-accent pointer-coarse:h-11 pointer-coarse:text-[16px] max-sm:h-11 max-sm:text-[16px]"
-        placeholder="Search titles and bodies"
-        value={text}
-        onChange={(event) => setText(event.target.value)}
-      />
-      {text !== "" || value !== "" ? (
-        <button
-          type="button"
-          aria-label="Clear search"
-          className="absolute top-1/2 right-1 flex h-6 w-6 -translate-y-1/2 items-center justify-center rounded-full text-faint transition-colors hover:text-ink pointer-coarse:h-11 pointer-coarse:w-11"
-          onClick={clear}
-        >
-          <X aria-hidden size={13} />
-        </button>
-      ) : null}
-    </form>
-    </div>
+    <span className={cn(AGENDA_TOOLBAR, "w-full focus-within:border-accent")}>
+      <form
+        role="search"
+        className="relative min-w-0 flex-1"
+        onSubmit={(event) => {
+          event.preventDefault();
+          commit();
+        }}
+      >
+        <Search
+          aria-hidden
+          size={14}
+          className="pointer-events-none absolute top-1/2 left-2.5 -translate-y-1/2 text-faint"
+        />
+        <input
+          ref={inputRef}
+          aria-label="Search titles and bodies"
+          className="h-9 min-h-9 w-full bg-transparent pr-9 pl-8 text-[13px] text-ink outline-none placeholder:text-faint pointer-coarse:h-11 pointer-coarse:text-[16px] max-sm:h-11 max-sm:text-[16px]"
+          placeholder="Search titles and bodies"
+          value={text}
+          onChange={(event) => setText(event.target.value)}
+        />
+        {text !== "" || value !== "" ? (
+          <button
+            type="button"
+            aria-label="Clear search"
+            className="absolute top-1/2 right-1 flex h-6 w-6 -translate-y-1/2 items-center justify-center rounded-full text-faint transition-colors hover:text-ink pointer-coarse:h-11 pointer-coarse:w-11"
+            onClick={clear}
+          >
+            <X aria-hidden size={13} />
+          </button>
+        ) : null}
+      </form>
+    </span>
   );
 }

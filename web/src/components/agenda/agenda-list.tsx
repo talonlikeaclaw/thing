@@ -137,17 +137,19 @@ export function AgendaList({
         </>
       )}
       {laterCount > 0 ? (
-        horizon < 30 ? (
-          <button
-            type="button"
-            className="w-fit font-mono text-[12px] text-faint underline decoration-line-strong underline-offset-2 transition-colors hover:text-ink pointer-coarse:min-h-11"
-            onClick={() => onHorizonChange(30)}
-          >
-            {laterCount} more due later · show 30 days
-          </button>
-        ) : (
-          <p className="font-mono text-[12px] text-faint">{laterCount} more due later</p>
-        )
+        <div className="rounded-[22px] border border-line bg-surface px-4 py-1.5 sm:px-5">
+          {horizon < 30 ? (
+            <button
+              type="button"
+              className="inline-flex min-h-11 w-fit items-center font-mono text-[12px] text-faint underline decoration-line-strong underline-offset-2 transition-colors hover:text-ink pointer-coarse:min-h-11"
+              onClick={() => onHorizonChange(30)}
+            >
+              {laterCount} more due later · show 30 days
+            </button>
+          ) : (
+            <p className="py-2 font-mono text-[12px] text-faint">{laterCount} more due later</p>
+          )}
+        </div>
       ) : null}
     </div>
   );
@@ -176,10 +178,22 @@ function Bucket({
   onSnooze: (row: AgendaRow, days: number) => void;
   dayLinks: boolean;
 }) {
-  // An empty bucket is not a card: it is one sentence in the column. The
-  // heading and the mono count exist to frame rows, and there are none.
+  // An empty bucket keeps its heading and its zero count: the page reads as
+  // the same three sections whether or not each one holds rows, and the
+  // sentence never floats on the bare ground.
   if (rows.length === 0) {
-    return <p className="text-[13px] text-muted">{empty}</p>;
+    return (
+      <section
+        aria-label={title}
+        className="rounded-[22px] border border-line bg-surface px-4 py-3 sm:px-5 sm:py-4"
+      >
+        <div className="flex items-baseline justify-between gap-3">
+          <h2 className="text-[17px] font-medium text-muted">{title}</h2>
+          <span className="label tnum text-faint">0</span>
+        </div>
+        <p className="mt-1 text-[13px] text-muted">{empty}</p>
+      </section>
+    );
   }
   return (
     <section

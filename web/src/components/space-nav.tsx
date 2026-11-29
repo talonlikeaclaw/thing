@@ -39,6 +39,7 @@ import { isDayTitle } from "@/lib/daily";
 import {
   DEFAULT_NAV_ORDER,
   moveNavLink,
+  navAvailability,
   navLinkActive,
   navOrderKey,
   visibleNavOrder,
@@ -59,18 +60,61 @@ interface SpaceNavProps {
   onUnfold?: () => void;
 }
 
-/** Every rail destination; `path` is empty for the space's own index. */
-const DESTINATIONS: Record<NavLink, { label: string; path: string; icon: typeof House }> = {
+/**
+ * Every rail destination; `path` is empty for the space's own index. `short`
+ * is the compact label a phone grid uses when the rail's full name would
+ * truncate in a half-width cell.
+ */
+export const NAV_DESTINATIONS: Record<
+  NavLink,
+  { label: string; short?: string; path: string; icon: typeof House }
+> = {
   overview: { label: "Overview", path: "", icon: House },
   today: { label: "Today", path: "daily", icon: Sun },
   calendar: { label: "Calendar", path: "calendar", icon: CalendarRange },
   schedule: { label: "Schedule", path: "agenda", icon: CalendarDays },
-  schema: { label: "Types & properties", path: "schema", icon: Shapes },
+  schema: { label: "Types & properties", short: "Types", path: "schema", icon: Shapes },
   library: { label: "Library", path: "library", icon: Images },
   members: { label: "Members", path: "members", icon: Users },
   settings: { label: "Settings", path: "settings", icon: Settings },
   trash: { label: "Trash", path: "trash", icon: Trash2 },
 };
+
+/** The in-tab signal that one reader's saved rail order changed. */
+const NAV_ORDER_EVENT = "thing:nav-order";
+
+/**
+ * One reader's rail order for one space. The Overview's quick-nav reads the
+ * same order, so the rail and the cover sheet never disagree about where a
+ * destination sits — including while the reader reorders the rail in place.
+ */
+export function useNavOrder(
+  userId: string | undefined,
+  spaceId: string,
+): [NavLink[], (order: NavLink[]) => void] {
+  const [order, setOrder] = useState<NavLink[]>(DEFAULT_NAV_ORDER);
+  useEffect(() => {
+    setOrder(
+      userId
+        ? readNavOrder(window.localStorage, navOrderKey(userId, spaceId))
+        : [...DEFAULT_NAV_ORDER],
+    );
+  }, [userId, spaceId]);
+  useEffect(() => {
+    if (!userId) {
+      return;
+    }
+    const key = navOrderKey(userId, spaceId);
+    const sync = (event: Event) => {
+      if ((event as CustomEvent<{ key?: string }>).detail?.key === key) {
+        setOrder(readNavOrder(window.localStorage, key));
+      }
+    };
+    window.addEventListener(NAV_ORDER_EVENT, sync);
+    return () => window.removeEventListener(NAV_ORDER_EVENT, sync);
+  }, [userId, spaceId]);
+  return [order, setOrder];
+}
 
 /**
  * One rail row. Quiet at rest; the current page is ink text behind a 2px
@@ -129,28 +173,14 @@ export function SpaceNav({
   const overdue = agenda.data?.rows.filter((row) => row.status === "overdue").length ?? 0;
   // The month is offered while a day or a scheduled type can appear in it.
   const dated = Boolean(space.data?.daily_type) || types.some((type) => type.schedule);
-  /**
-   * The links this space can show. Overview and the utility pages always
-   * exist; Today and Calendar wait for a daily type or a dated layer, and a
-   * hidden link keeps its stored slot while it is away.
-   */
-  const available = new Set<NavLink>([
-    "overview",
-    "schema",
-    "library",
-    "schedule",
-    "members",
-    "trash",
-    "settings",
-  ]);
-  if (space.data?.daily_type) {
-    available.add("today");
-  }
-  if (dated) {
-    available.add("calendar");
-  }
+  // The rail and the Overview's quick-nav read one availability rule, so a
+  // hidden link never takes a slot the reader cannot move it from.
+  const available = navAvailability({
+    dailyType: Boolean(space.data?.daily_type),
+    dated,
+  });
   const userId = me.data?.id;
-  const [order, setOrder] = useState<NavLink[]>(DEFAULT_NAV_ORDER);
+  const [order, setOrder] = useNavOrder(userId, spaceId);
   const [reordering, setReordering] = useState(false);
   /*
    * A move reflows the rows, so the arrow the reader just pressed is no longer
@@ -208,11 +238,6 @@ export function SpaceNav({
 
   useEffect(() => {
     setReordering(false);
-    if (!userId) {
-      setOrder([...DEFAULT_NAV_ORDER]);
-      return;
-    }
-    setOrder(readNavOrder(window.localStorage, navOrderKey(userId, spaceId)));
   }, [userId, spaceId]);
 
   // A selection has already gone where it was going; put the sheet away.
@@ -244,7 +269,9 @@ export function SpaceNav({
     }
     setOrder(next);
     if (userId) {
-      writeNavOrder(window.localStorage, navOrderKey(userId, spaceId), next);
+      const key = navOrderKey(userId, spaceId);
+      writeNavOrder(window.localStorage, key, next);
+      window.dispatchEvent(new CustomEvent(NAV_ORDER_EVENT, { detail: { key } }));
     }
     setReorderHeld(true);
     window.clearTimeout(holdTimer.current);
@@ -867,7 +894,7 @@ function NavLinks({
     <>
       <ul className={cn("flex flex-col", folded && "gap-1")}>
         {visible.map((key, index) => {
-          const item = DESTINATIONS[key];
+          const item = NAV_DESTINATIONS[key];
           const Icon = item.icon;
           const to = item.path ? `${base}/${item.path}` : base;
           // Today keeps the seal across its days; every other destination is

@@ -72,7 +72,6 @@ export function MembersPage() {
 
       <PageHeader
         title="Members"
-        sentence="Owner manages the space and people; editor creates and edits content; viewer reads only."
         line={`${detail.members.length} ${detail.members.length === 1 ? "member" : "members"}`}
         actions={
           owner ? (
@@ -83,7 +82,7 @@ export function MembersPage() {
         }
       />
 
-      <dl className="mt-6 grid gap-x-6 gap-y-3 border-t rule pt-6 sm:grid-cols-[8rem_minmax(0,1fr)]">
+      <dl className="mt-6 grid gap-x-6 gap-y-3 rounded-[22px] border border-line bg-surface p-5 sm:grid-cols-[8rem_minmax(0,1fr)] sm:p-6">
         <dt className="label">Space id</dt>
         <dd className="font-mono text-[12px] break-all text-muted">{detail.id}</dd>
         <dt className="label">Created</dt>
@@ -380,7 +379,7 @@ function InviteList({
     <div className="mt-6">
       <SectionRule level={3} title={title} count={invites.length} />
       {invites.length === 0 ? (
-        empty ? <EmptyState sentence={empty} /> : null
+        empty ? <EmptyState inline sentence={empty} /> : null
       ) : (
         <ul>
           {invites.map((invite) => (

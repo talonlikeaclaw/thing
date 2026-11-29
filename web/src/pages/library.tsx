@@ -1,5 +1,5 @@
 import { FileText, Images } from "lucide-react";
-import { useMemo, useRef, useState } from "react";
+import { useMemo, useRef, useState, type ReactNode } from "react";
 import { Link, useParams } from "react-router";
 
 import {
@@ -17,6 +17,7 @@ import type {
   PropertyDef,
   TypeSummary,
 } from "@/api/types";
+import { AgendaSwitch } from "@/components/agenda/switch";
 import { AGENDA_SEGMENT, AGENDA_TOOLBAR } from "@/components/agenda/toolbar";
 import { TypeFilter } from "@/components/agenda/type-filter";
 import { Breadcrumbs } from "@/components/breadcrumbs";
@@ -100,12 +101,12 @@ export function LibraryPage() {
       <Breadcrumbs
         items={[{ label: detail.name, to: `/s/${detail.id}` }, { label: "Library" }]}
       />
-      <PageHeader
-        title="Library"
-        sentence="Every file and photo in this space."
-        line={`${data.items.length} ${data.items.length === 1 ? "file" : "files"} · ${formatBytes(data.total_bytes)}`}
+      <LibraryGrid
+        spaceId={detail.id}
+        items={data.items}
+        totalBytes={data.total_bytes}
+        types={typeList}
       />
-      <LibraryGrid spaceId={detail.id} items={data.items} types={typeList} />
     </div>
   );
 }
@@ -113,10 +114,12 @@ export function LibraryPage() {
 function LibraryGrid({
   spaceId,
   items,
+  totalBytes,
   types,
 }: {
   spaceId: string;
   items: LibraryItem[];
+  totalBytes: number;
   types: TypeSummary[];
 }) {
   const [kind, setKind] = useState<LibraryKind>("all");
@@ -180,80 +183,99 @@ function LibraryGrid({
 
   return (
     <>
-      <div
-        role="group"
-        aria-label="Library controls"
-        className="mt-6 flex flex-wrap items-center gap-2"
-      >
-        <div className={AGENDA_TOOLBAR}>
-          {KINDS.map((choice) => (
-            <button
-              key={choice.value}
-              type="button"
-              aria-pressed={kind === choice.value}
-              className={AGENDA_SEGMENT}
-              onClick={() => setKind(choice.value)}
-            >
-              {choice.label}
-            </button>
-          ))}
-        </div>
-        <TypeFilter types={types} selected={selectedTypes} onChange={chooseTypes} />
-        {typeKey ? (
+      {/*
+        The page's one glass card, like the Schedule's: the head-count and the
+        bytes under the name, the kind switch on the full row a phone gives it,
+        then the filters the list obeys.
+      */}
+      <PageHeader
+        title="Library"
+        line={`${items.length} ${items.length === 1 ? "file" : "files"} · ${formatBytes(totalBytes)}`}
+        controls={
           <>
-            <select
-              aria-label="Filter by property"
-              className={cn(SEARCH, "shrink-0 pr-2")}
-              value={propertyKey}
-              onChange={(event) => {
-                setPropertyKey(event.target.value);
-                setPropertyValue(undefined);
-              }}
+            <AgendaSwitch
+              label="Kind"
+              value={kind}
+              options={KINDS.map((entry) => ({ value: entry.value, label: entry.label }))}
+              onChange={setKind}
+              stretch
+            />
+            <div
+              role="group"
+              aria-label="Library filters"
+              className="grid w-full grid-cols-2 gap-2 sm:flex sm:w-auto sm:flex-wrap sm:items-center"
             >
-              <option value="">Any property</option>
-              {propertyChoices.map((entry) => (
-                <option key={entry.key} value={entry.key}>
-                  {entry.label}
-                </option>
-              ))}
-            </select>
-            {choice ? (
-              <PropertyValueControl
-                spaceId={spaceId}
-                format={choice.format as FilterableFormat}
-                property={property}
-                value={propertyValue}
-                onChange={setPropertyValue}
+              <TypeFilter
+                types={types}
+                selected={selectedTypes}
+                onChange={chooseTypes}
+                stretch
               />
-            ) : null}
+              {typeKey ? (
+                <>
+                  <FramedSelect
+                    label="Filter by property"
+                    value={propertyKey}
+                    onChange={(value) => {
+                      setPropertyKey(value);
+                      setPropertyValue(undefined);
+                    }}
+                  >
+                    <option value="">Any property</option>
+                    {propertyChoices.map((entry) => (
+                      <option key={entry.key} value={entry.key}>
+                        {entry.label}
+                      </option>
+                    ))}
+                  </FramedSelect>
+                  {choice ? (
+                    <PropertyValueControl
+                      spaceId={spaceId}
+                      format={choice.format as FilterableFormat}
+                      property={property}
+                      value={propertyValue}
+                      onChange={setPropertyValue}
+                    />
+                  ) : null}
+                </>
+              ) : null}
+              <FramedSelect
+                label="Sort files"
+                value={sort}
+                onChange={(value) => setSort(value as LibrarySort)}
+              >
+                {SORTS.map((choice) => (
+                  <option key={choice.value} value={choice.value}>
+                    {choice.label}
+                  </option>
+                ))}
+              </FramedSelect>
+            </div>
+            <span
+              className={cn(
+                AGENDA_TOOLBAR,
+                "w-full focus-within:border-accent sm:w-[13rem]",
+              )}
+            >
+              <input
+                type="search"
+                aria-label="Search files by name"
+                className="h-9 min-h-9 w-full min-w-0 bg-transparent px-2 text-[13px] text-ink outline-none placeholder:text-faint pointer-coarse:h-11 pointer-coarse:text-[16px]"
+                placeholder="Search names"
+                value={query}
+                onChange={(event) => setQuery(event.target.value)}
+              />
+            </span>
           </>
-        ) : null}
-        <select
-          aria-label="Sort files"
-          className={cn(SEARCH, "shrink-0 pr-2")}
-          value={sort}
-          onChange={(event) => setSort(event.target.value as LibrarySort)}
-        >
-          {SORTS.map((choice) => (
-            <option key={choice.value} value={choice.value}>
-              {choice.label}
-            </option>
-          ))}
-        </select>
-        <input
-          type="search"
-          aria-label="Search files by name"
-          className={cn(SEARCH, "w-full sm:w-[13rem]")}
-          placeholder="Search names"
-          value={query}
-          onChange={(event) => setQuery(event.target.value)}
-        />
-      </div>
+        }
+        controlsClassName="max-sm:gap-2"
+      />
 
       {items.length === 0 ? (
-        <EmptyState sentence="No files yet. Add one from a record." />
+        <EmptyState className="mt-4" sentence="No files yet. Add one from a record." />
       ) : visible.length === 0 ? (
         <EmptyState
+          className="mt-4"
           sentence="No files match these filters."
           action={
             <button
@@ -300,6 +322,36 @@ function LibraryGrid({
         />
       ) : null}
     </>
+  );
+}
+
+/**
+ * A select in the shared pill frame: the frame supplies the height and the
+ * border, so a sort or a property filter stands exactly as tall as the chip
+ * beside it instead of sitting a step short.
+ */
+function FramedSelect({
+  label,
+  value,
+  onChange,
+  children,
+}: {
+  label: string;
+  value: string;
+  onChange: (value: string) => void;
+  children: ReactNode;
+}) {
+  return (
+    <span className={cn(AGENDA_TOOLBAR, "max-sm:w-full")}>
+      <select
+        aria-label={label}
+        value={value}
+        onChange={(event) => onChange(event.target.value)}
+        className={cn(AGENDA_SEGMENT, "max-sm:flex-1 bg-transparent pr-1 text-ink")}
+      >
+        {children}
+      </select>
+    </span>
   );
 }
 

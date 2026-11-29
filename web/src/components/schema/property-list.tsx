@@ -107,7 +107,7 @@ export function PropertyList({
       ) : null}
 
       {properties.length === 0 ? (
-        <EmptyState sentence="No properties yet. A property is a column definition the whole space can use." />
+        <EmptyState inline sentence="No properties yet. A property is a column definition the whole space can use." />
       ) : matches.length === 0 ? (
         <p className="px-2.5 py-4 text-[13px] text-muted">
           No property matches “{query.trim()}”.

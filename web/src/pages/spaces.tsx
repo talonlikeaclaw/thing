@@ -118,7 +118,6 @@ export function SpaceListPage() {
     <div className="settle">
       <PageHeader
         title="Spaces"
-        sentence="Every space you belong to."
         line={
           count !== undefined
             ? `${count} ${count === 1 ? "space" : "spaces"}`

@@ -40,7 +40,7 @@ export function TypeFilter({
   allLabel?: string;
   /** The phone sheet's title, worded for the surface. */
   title?: string;
-  /** Fill the row's share, when the phone header splits its second line. */
+  /** Fill the phone row's share, matching the door beside it. */
   stretch?: boolean;
 }) {
   const compact = useCompactWidth();
@@ -69,11 +69,11 @@ export function TypeFilter({
 
   if (!compact) {
     return (
-      <div className={cn(AGENDA_TOOLBAR, "shrink-0", stretch && "flex-1")}>
+      <div className={cn(AGENDA_TOOLBAR, "shrink-0", stretch && "max-sm:w-full")}>
         <Popover.Root>
           <Popover.Trigger
             aria-label={label}
-            className={cn(TRIGGER, count > 0 && "text-ink", stretch && "flex-1")}
+            className={cn(TRIGGER, count > 0 && "text-ink", stretch && "max-sm:flex-1")}
           >
             {trigger}
           </Popover.Trigger>
@@ -98,13 +98,13 @@ export function TypeFilter({
 
   return (
     <>
-      <div className={cn(AGENDA_TOOLBAR, "shrink-0", stretch && "flex-1")}>
+      <div className={cn(AGENDA_TOOLBAR, "shrink-0", stretch && "max-sm:w-full")}>
         <button
           type="button"
           aria-label={label}
           aria-expanded={open}
           aria-haspopup="dialog"
-          className={cn(TRIGGER, count > 0 && "text-ink", stretch && "flex-1")}
+          className={cn(TRIGGER, count > 0 && "text-ink", stretch && "max-sm:flex-1")}
           onClick={() => setOpen(true)}
         >
           {trigger}

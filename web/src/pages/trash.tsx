@@ -279,13 +279,12 @@ function TrashList({
     <div>
       <PageHeader
         title="Trash"
-        sentence="A trashed record keeps its file and its history; restore it to its table, or purge it to delete the file and every revision for good."
         line={`${items.length} ${items.length === 1 ? "record" : "records"}`}
       />
 
       {items.length === 0 ? (
         <EmptyState
-          className="mt-8 border-t rule pt-4"
+          className="mt-4"
           sentence="The trash is empty. Deleting a record from its panel moves it here."
           action={
             <Link

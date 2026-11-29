@@ -33,7 +33,7 @@ export function AgendaSwitch<T extends string | number>({
     <div
       role="group"
       aria-label={label}
-      className={cn(AGENDA_TOOLBAR, stretch && "w-full basis-full")}
+      className={cn(AGENDA_TOOLBAR, stretch && "max-sm:w-full")}
     >
       {options.map((option) => (
         <button
@@ -41,7 +41,7 @@ export function AgendaSwitch<T extends string | number>({
           type="button"
           aria-pressed={value === option.value}
           aria-label={option.name}
-          className={cn(AGENDA_SEGMENT, stretch && "flex-1")}
+          className={cn(AGENDA_SEGMENT, stretch && "max-sm:flex-1")}
           onClick={() => onChange(option.value)}
         >
           {option.label}

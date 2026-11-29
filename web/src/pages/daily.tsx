@@ -313,6 +313,7 @@ export function DailyDayPage() {
         <Breadcrumbs items={dayCrumbs(space.data, day, isToday)} />
         <PageHeader title={longDayLabel(day)} meta={day} />
         <EmptyState
+          className="mt-4"
           sentence="No type is set as this space's daily note yet. An owner chooses one in space settings."
           action={
             <Link
@@ -333,6 +334,7 @@ export function DailyDayPage() {
         <Breadcrumbs items={dayCrumbs(space.data, day, isToday)} />
         <PageHeader title={longDayLabel(day)} meta={day} />
         <EmptyState
+          className="mt-4"
           sentence={`This space's daily note type (${dailyType}) is missing; an owner can choose another in space settings.`}
           action={
             <Link
@@ -353,6 +355,7 @@ export function DailyDayPage() {
 
   const body = !canEdit ? (
     <EmptyState
+      inline
       sentence="An editor can write this day's note."
       action={
         <Link
@@ -368,6 +371,7 @@ export function DailyDayPage() {
   ) : isToday ? (
     createError ? (
       <EmptyState
+        inline
         sentence={`Today's note could not be created: ${createError}`}
         action={
           <Button type="button" variant="ghost" onClick={writeNote}>
@@ -382,6 +386,7 @@ export function DailyDayPage() {
     )
   ) : createError ? (
     <EmptyState
+      inline
       sentence={`This day's note could not be created: ${createError}`}
       action={
         <Button type="button" variant="ghost" onClick={writeNote}>
@@ -401,6 +406,7 @@ export function DailyDayPage() {
     */
     <div className="rounded-[16px] border border-dashed border-line-interactive/60 bg-ground/25 px-4">
       <EmptyState
+        inline
         sentence="Nothing written for this day yet."
         action={
           <Button
@@ -435,7 +441,6 @@ export function DailyDayPage() {
         className="mb-4"
         title={longDayLabel(day)}
         controls={<DayRail spaceId={space.data.id} day={day} today={today} />}
-        controlsClassName="w-full"
         line={<time dateTime={day}>{day}</time>}
       />
 
