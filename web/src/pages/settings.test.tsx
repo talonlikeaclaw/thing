@@ -1,8 +1,15 @@
 import { fireEvent, screen, waitFor } from "@testing-library/react";
+import { Route, Routes } from "react-router";
 import { describe, expect, it, vi } from "vitest";
 
+// Settings guards unsaved identity edits with a data router; these tests cover
+// the navigation row, not the discard prompt.
+vi.mock("@/lib/use-dirty-guard", () => ({
+  useDirtyGuard: () => null,
+}));
+
 import type { Library } from "@/api/types";
-import { StorageSection } from "@/pages/settings";
+import { SettingsPage, StorageSection } from "@/pages/settings";
 import { jsonResponse, renderWithProviders, requestUrl, stubFetch } from "@/test/harness";
 
 const library: Library = {
@@ -41,6 +48,47 @@ function stubStorage({
     throw new Error(`unstubbed ${url}`);
   });
 }
+
+describe("SettingsPage", () => {
+  it("links beside the daily-note setting to the type and property library", async () => {
+    stubFetch((input) => {
+      const url = requestUrl(input);
+      if (url.endsWith("/api/spaces/s1")) {
+        return jsonResponse({
+          id: "s1",
+          name: "Garden",
+          icon: "🪴",
+          accent: null,
+          timezone: "UTC",
+          daily_type: null,
+          created_at: "2026-10-01T12:00:00Z",
+          role: "owner",
+          members: [],
+          type_count: 1,
+        });
+      }
+      if (url.endsWith("/api/spaces/s1/types")) {
+        return jsonResponse([]);
+      }
+      if (url.endsWith("/api/spaces/s1/files")) {
+        return jsonResponse({ items: [], total_bytes: 0, unused_bytes: 0 });
+      }
+      throw new Error(`unstubbed ${url}`);
+    });
+
+    renderWithProviders(
+      <Routes>
+        <Route path="/s/:spaceId/settings" element={<SettingsPage />} />
+      </Routes>,
+      { route: "/s/s1/settings" },
+    );
+
+    expect(await screen.findByText("Types & properties")).toBeInTheDocument();
+    expect(
+      screen.getByRole("link", { name: /Open the type and property library/ }),
+    ).toHaveAttribute("href", "/s/s1/schema");
+  });
+});
 
 describe("StorageSection", () => {
   it("shows the used and unused totals and reports a collection", async () => {

@@ -12,6 +12,7 @@ import {
   LayoutGrid,
   PanelLeftClose,
   PanelLeftOpen,
+  Pencil,
   Plus,
   Search,
   Settings,
@@ -506,6 +507,7 @@ export function SpaceNav({
                     spaceId={spaceId}
                     types={types}
                     pathname={pathname}
+                    canEdit={role !== "viewer"}
                     onNavigate={close}
                   />
                 </div>
@@ -621,6 +623,7 @@ export function SpaceNav({
             types={types}
             pathname={pathname}
             folded={folded}
+            canEdit={role !== "viewer"}
           />
         </div>
       </aside>
@@ -772,28 +775,42 @@ function SpaceSwitcher({
   );
 }
 
-function TypesList({
+export function TypesList({
   spaceId,
   types,
   pathname,
   folded = false,
+  canEdit = false,
   onNavigate,
 }: {
   spaceId: string;
   types: TypeSummary[];
   pathname: string;
   folded?: boolean;
+  canEdit?: boolean;
   onNavigate?: () => void;
 }) {
   return (
     <div>
       {folded ? null : (
-        <div className="flex items-baseline justify-between">
-          <span className="flex items-center gap-1.5">
+        <div className="flex items-center justify-between gap-2">
+          <span className="flex min-w-0 items-center gap-1.5">
             <Table2 aria-hidden size={14} className="shrink-0 text-faint" />
             <span className="label text-faint">Types</span>
+            <span className="tnum font-mono text-[11px] leading-none text-faint">
+              {types.length}
+            </span>
           </span>
-          <span className="label tnum text-faint">{types.length}</span>
+          {canEdit ? (
+            <Link
+              to={`/s/${spaceId}/schema?new=type`}
+              onClick={onNavigate}
+              className="inline-flex min-h-7 shrink-0 items-center gap-1 rounded-full border border-line/70 bg-raised/35 py-0 pl-1.5 pr-2 text-[11px] font-medium leading-none text-muted transition-[background-color,border-color,color] duration-[var(--duration-fast)] ease-[var(--ease-out)] hover:border-line-interactive hover:bg-raised hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-[3px] focus-visible:outline-accent pointer-coarse:min-h-11"
+            >
+              <Plus aria-hidden size={12} />
+              New type
+            </Link>
+          ) : null}
         </div>
       )}
       {types.length === 0 ? (
@@ -803,27 +820,34 @@ function TypesList({
           {types.map((type) => {
             const to = `/s/${spaceId}/t/${type.key}`;
             const active = pathname === to;
-            const count = `${type.object_count} ${type.object_count === 1 ? "record" : "records"}`;
             return (
-              <li key={type.key} className={cn(folded && "flex justify-center")}>
+              <li
+                key={type.key}
+                className={cn("group flex items-center", folded && "justify-center")}
+              >
                 <Link
                   to={to}
                   aria-current={active ? "page" : undefined}
-                  title={folded ? `${type.name_plural} · ${count}` : undefined}
+                  title={folded ? type.name_plural : undefined}
                   onClick={onNavigate}
-                  className={cn(
-                    railItem(active, folded),
-                    folded ? "mx-auto" : "justify-between",
-                  )}
+                  className={cn(railItem(active, folded), folded ? "mx-auto" : "flex-1")}
                 >
                   <span className={cn(folded ? "flex items-center" : "flex min-w-0 items-center gap-1.5")}>
                     <ThingIcon icon={type.icon} name={type.name} size="sm" />
                     <span className={folded ? "sr-only" : "truncate"}>{type.name_plural}</span>
                   </span>
-                  <span className={folded ? "sr-only" : "label tnum shrink-0"}>
-                    {folded ? count : type.object_count}
-                  </span>
                 </Link>
+                {canEdit && !folded ? (
+                  <Link
+                    to={`/s/${spaceId}/schema?type=${type.key}#type-editor`}
+                    aria-label={`Edit ${type.name}`}
+                    title={`Edit ${type.name}`}
+                    onClick={onNavigate}
+                    className="inline-flex size-9 shrink-0 items-center justify-center rounded-full text-faint opacity-0 transition-colors hover:bg-raised/60 hover:text-ink focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent group-hover:opacity-100 pointer-coarse:size-11 pointer-coarse:opacity-100"
+                  >
+                    <Pencil aria-hidden size={13} />
+                  </Link>
+                ) : null}
               </li>
             );
           })}

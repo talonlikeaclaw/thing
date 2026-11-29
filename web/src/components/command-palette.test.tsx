@@ -38,19 +38,24 @@ const leafSearch = {
   ],
 };
 
-function stubPalette(search: unknown, timezone?: string, dailyType: string | null = "journal") {
+function stubPalette(
+  search: unknown,
+  timezone?: string,
+  dailyType: string | null = "journal",
+  role: "owner" | "viewer" = "owner",
+) {
   return stubFetch((input) => {
     const url = requestUrl(input);
-    if (timezone && url.endsWith("/api/spaces/s1")) {
+    if (url.endsWith("/api/spaces/s1")) {
       return jsonResponse({
         id: "s1",
         name: "Garden",
         icon: null,
         accent: null,
-        timezone,
+        timezone: timezone ?? "UTC",
         daily_type: dailyType,
         created_at: "2026-10-01T12:00:00Z",
-        role: "owner",
+        role,
         members: [],
         type_count: 0,
       });
@@ -286,6 +291,47 @@ describe("CommandPalette", () => {
     await screen.findByText("Monstera in the study");
 
     expect(screen.getByText("1 result")).toBeInTheDocument();
+  });
+
+  it("opens the new type form from the palette", async () => {
+    stubPalette(unfurling);
+    const input = openPalette();
+
+    fireEvent.change(input, { target: { value: "new type" } });
+    const action = await screen.findByRole("option", { name: /New type/ });
+    fireEvent.keyDown(input, { key: "Enter" });
+
+    await waitFor(() => {
+      expect(screen.getByTestId("location")).toHaveTextContent("/s/s1/schema?new=type");
+    });
+    expect(action).toBeInTheDocument();
+  });
+
+  it("opens the new property form from the palette", async () => {
+    stubPalette(unfurling);
+    const input = openPalette();
+
+    fireEvent.change(input, { target: { value: "new property" } });
+    await screen.findByRole("option", { name: /New property/ });
+    fireEvent.keyDown(input, { key: "Enter" });
+
+    await waitFor(() => {
+      expect(screen.getByTestId("location")).toHaveTextContent("/s/s1/schema?new=property");
+    });
+  });
+
+  it("offers no create action to a viewer", async () => {
+    stubPalette(unfurling, "UTC", "journal", "viewer");
+    openPalette();
+
+    const actions = await screen.findByRole("group", { name: "Actions" });
+    // The day actions prove the space read landed, so the gate was exercised.
+    await waitFor(() => {
+      expect(within(actions).getByRole("option", { name: /Today's note/ })).toBeInTheDocument();
+    });
+
+    expect(within(actions).queryByRole("option", { name: /New type/ })).toBeNull();
+    expect(within(actions).queryByRole("option", { name: /New property/ })).toBeNull();
   });
 
   it("prints a plural count for more than one result", async () => {

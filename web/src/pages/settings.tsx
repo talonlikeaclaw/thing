@@ -1,5 +1,6 @@
+import { ChevronRight } from "lucide-react";
 import { useEffect, useState, type FormEvent } from "react";
-import { useNavigate, useParams } from "react-router";
+import { Link, useNavigate, useParams } from "react-router";
 
 import {
   type UpdateSpace,
@@ -268,6 +269,18 @@ export function SettingsPage() {
             </p>
           </div>
         )}
+
+        <div className="mt-2 border-t rule">
+          <FieldRow label="Types & properties">
+            <Link
+              to={`/s/${detail.id}/schema`}
+              className="inline-flex min-h-9 w-fit items-center gap-1.5 rounded-field text-[14px] text-ink transition-colors hover:text-accent pointer-coarse:min-h-11"
+            >
+              Open the type and property library
+              <ChevronRight aria-hidden size={15} className="text-faint" />
+            </Link>
+          </FieldRow>
+        </div>
       </section>
 
       <section aria-labelledby="space-appearance" className="rounded-[22px] border border-line bg-surface p-5 sm:p-6">

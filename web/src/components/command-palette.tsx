@@ -148,6 +148,7 @@ export function CommandPalette({
   const [recent, setRecent] = useState<RecentItem[]>([]);
 
   const trimmed = query.trim();
+  const canEdit = space.data ? space.data.role !== "viewer" : false;
   const typeList = types.data ?? [];
   const debounced = useDebouncedValue(trimmed, 150);
   const search = useSearch(spaceId, debounced);
@@ -186,6 +187,22 @@ export function CommandPalette({
         hint: "create a record",
         run: onCapture,
       });
+    }
+    if (canEdit) {
+      actions.push(
+        {
+          id: "action:new-type",
+          label: "New type",
+          hint: "create a type",
+          to: `/s/${spaceId}/schema?new=type`,
+        },
+        {
+          id: "action:new-property",
+          label: "New property",
+          hint: "create a property",
+          to: `/s/${spaceId}/schema?new=property`,
+        },
+      );
     }
     actions.push(
       {
