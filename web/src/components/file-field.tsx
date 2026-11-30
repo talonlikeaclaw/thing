@@ -207,14 +207,14 @@ export function FileField({
               onRemove={() => setConfirming(true)}
             />
             {image && onSetCover && path === coverPath ? (
-              <span className="inline-flex min-h-8 items-center rounded-full bg-accent-wash px-2.5 text-[12px] text-accent-on-wash pointer-coarse:min-h-11">
+              <span className="inline-flex min-h-8 items-center rounded-full bg-accent-wash px-2.5 text-data text-accent-on-wash pointer-coarse:min-h-11">
                 Cover
               </span>
             ) : null}
             <Button
               type="button"
               variant="ghost"
-              className="min-h-8 px-3 text-[12px] pointer-coarse:min-h-11"
+              className="min-h-8 px-3 text-data pointer-coarse:min-h-11"
               disabled={busy}
               onClick={() => input.current?.click()}
             >
@@ -247,14 +247,14 @@ export function FileField({
           aria-label={`Remove ${noun}?`}
           className="grid gap-2 rounded-[10px] border border-line-strong bg-ground/60 p-2"
         >
-          <p className="text-[12px] text-muted">
+          <p className="text-data text-muted">
             Remove {path ? `“${fileName(path)}”` : `this ${noun}`} from this record?
           </p>
           <ThumbRow className="flex-wrap items-center gap-2 lg:justify-start">
             <Button
               type="button"
               variant="destructive"
-              className="min-h-9 px-3 text-[12px] pointer-coarse:min-h-11"
+              className="min-h-9 px-3 text-data pointer-coarse:min-h-11"
               disabled={busy}
               onClick={() => {
                 setConfirming(false);
@@ -266,7 +266,7 @@ export function FileField({
             <button
               type="button"
               className={cn(
-                "text-[12px] text-faint hover:text-ink pointer-coarse:min-h-11",
+                "text-data text-faint hover:text-ink pointer-coarse:min-h-11",
                 focusRing,
               )}
               onClick={() => setConfirming(false)}
@@ -285,7 +285,7 @@ export function FileField({
         <button
           type="button"
           className={cn(
-            "text-[12px] text-faint hover:text-ink pointer-coarse:min-h-11",
+            "text-data text-faint hover:text-ink pointer-coarse:min-h-11",
             focusRing,
             left ? "justify-self-start" : "justify-self-end",
           )}

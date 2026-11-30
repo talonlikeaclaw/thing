@@ -295,7 +295,7 @@ export function SpaceNav({
       type="button"
       aria-label="Capture a record (C)"
       aria-haspopup="dialog"
-      className="action-circle mx-auto grid size-14 place-items-center transition-transform active:scale-95"
+      className="action-circle press-scale mx-auto grid size-14 place-items-center transition-transform"
       onClick={() => capture.open()}
     >
       <Plus aria-hidden size={23} strokeWidth={2.4} />
@@ -382,7 +382,7 @@ export function SpaceNav({
         {createPortal(
           <div
             data-phone-bar
-            className="fixed inset-x-2 bottom-[calc(0.75rem+env(safe-area-inset-bottom))] z-40 lg:hidden"
+            className="fixed left-[max(0.5rem,env(safe-area-inset-left))] right-[max(0.5rem,env(safe-area-inset-right))] bottom-[calc(0.75rem+env(safe-area-inset-bottom))] z-40 lg:hidden"
           >
             <div className="glass mx-auto grid h-[4.25rem] max-w-md grid-cols-[1fr_auto_1fr] items-center gap-1 rounded-full px-2 shadow-[var(--shadow-dock)]">
               {handedness === "left" ? (
@@ -502,7 +502,7 @@ export function SpaceNav({
       <aside
         id="space-rail"
         className={cn(
-          "glass hidden rounded-[22px] duration-[180ms] ease-[cubic-bezier(0.2,0,0,1)] motion-safe:transition-[padding] motion-reduce:transition-none lg:sticky lg:top-[calc(var(--shell-header-h)+0.5rem)] lg:block lg:max-h-[calc(100dvh-var(--shell-header-h)-1.5rem)] lg:self-start lg:overflow-y-auto lg:overscroll-contain",
+          "glass hidden rounded-card-lg duration-[180ms] ease-[cubic-bezier(0.2,0,0,1)] motion-safe:transition-[padding] motion-reduce:transition-none lg:sticky lg:top-[calc(var(--shell-header-h)+0.5rem)] lg:block lg:max-h-[calc(100dvh-var(--shell-header-h)-1.5rem)] lg:self-start lg:overflow-y-auto lg:overscroll-contain",
           folded ? "p-2" : "p-4",
         )}
       >
@@ -666,7 +666,7 @@ function SpaceSwitcher({
           <select
             id={id}
             aria-label={`Space: ${current?.name ?? spaceName}`}
-            className="absolute inset-0 size-11 cursor-pointer appearance-none rounded-field opacity-0"
+            className="absolute inset-0 size-11 cursor-pointer appearance-none rounded-field text-[16px] opacity-0"
             value={spaceId}
             onChange={(event) => {
               if (event.target.value !== spaceId) {
@@ -755,7 +755,7 @@ export function TypesList({
         </div>
       )}
       {types.length === 0 ? (
-        folded ? null : <p className="mt-2 text-[12px] text-muted">No types yet.</p>
+        folded ? null : <p className="mt-2 text-data text-muted">No types yet.</p>
       ) : (
         <ul className={cn("flex flex-col", folded ? "gap-1" : "mt-1")}>
           {types.map((type) => {
@@ -890,7 +890,8 @@ function NavLinks({
                     className="shrink-0 rounded-full border border-danger px-1.5 text-[11px] tnum text-danger"
                     title={`${overdue} overdue`}
                   >
-                    {overdue}
+                    <span aria-hidden>{overdue}</span>
+                    <span className="sr-only"> {overdue} overdue</span>
                   </span>
                 ) : null}
               </Link>
@@ -899,18 +900,30 @@ function NavLinks({
                   <button
                     type="button"
                     aria-label={`Move ${item.label} up`}
-                    disabled={held || index === 0}
-                    className="inline-flex h-8 w-8 items-center justify-center rounded-full text-faint transition-colors hover:bg-raised hover:text-ink disabled:opacity-30 disabled:hover:bg-transparent disabled:hover:text-faint pointer-coarse:h-11 pointer-coarse:w-11"
-                    onClick={() => onMove(key, -1)}
+                    aria-disabled={held || index === 0 || undefined}
+                    className={cn(
+                      "inline-flex h-8 w-8 items-center justify-center rounded-full text-faint transition-colors hover:bg-raised hover:text-ink pointer-coarse:h-11 pointer-coarse:w-11",
+                      (held || index === 0) &&
+                        "cursor-not-allowed opacity-30 hover:bg-transparent hover:text-faint",
+                    )}
+                    onClick={() => {
+                      if (!held && index > 0) onMove(key, -1);
+                    }}
                   >
                     <ChevronUp aria-hidden size={13} />
                   </button>
                   <button
                     type="button"
                     aria-label={`Move ${item.label} down`}
-                    disabled={held || index === visible.length - 1}
-                    className="inline-flex h-8 w-8 items-center justify-center rounded-full text-faint transition-colors hover:bg-raised hover:text-ink disabled:opacity-30 disabled:hover:bg-transparent disabled:hover:text-faint pointer-coarse:h-11 pointer-coarse:w-11"
-                    onClick={() => onMove(key, 1)}
+                    aria-disabled={held || index === visible.length - 1 || undefined}
+                    className={cn(
+                      "inline-flex h-8 w-8 items-center justify-center rounded-full text-faint transition-colors hover:bg-raised hover:text-ink pointer-coarse:h-11 pointer-coarse:w-11",
+                      (held || index === visible.length - 1) &&
+                        "cursor-not-allowed opacity-30 hover:bg-transparent hover:text-faint",
+                    )}
+                    onClick={() => {
+                      if (!held && index < visible.length - 1) onMove(key, 1);
+                    }}
                   >
                     <ChevronDown aria-hidden size={13} />
                   </button>

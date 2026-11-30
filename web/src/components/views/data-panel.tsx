@@ -145,7 +145,7 @@ export function DataPanel({ spaceId, type, canEdit, onImported }: DataPanelProps
       <div className="grid gap-3">
         <div>
           <h4 className="text-[13px] font-medium text-ink">Export</h4>
-          <p className="mt-0.5 text-[12px] leading-[1.5] text-muted">
+          <p className="mt-0.5 text-data leading-[1.5] text-muted">
             Every live record of this type, one row each. Columns are property keys; lists
             and recurrences are JSON.
           </p>
@@ -196,7 +196,7 @@ export function DataPanel({ spaceId, type, canEdit, onImported }: DataPanelProps
         <div className="grid gap-3 border-t rule pt-4">
           <div>
             <h4 className="text-[13px] font-medium text-ink">Import</h4>
-            <p className="mt-0.5 text-[12px] leading-[1.5] text-muted">
+            <p className="mt-0.5 text-data leading-[1.5] text-muted">
               The header row must use this type&apos;s property keys. Empty cells mean no
               value. Relations use record IDs.
             </p>
@@ -229,7 +229,7 @@ export function DataPanel({ spaceId, type, canEdit, onImported }: DataPanelProps
                 </SmallButton>
               ) : null}
               <span
-                className="min-w-0 flex-1 truncate font-mono text-[12px] text-muted"
+                className="min-w-0 flex-1 truncate font-mono text-data text-muted"
                 title={file?.name}
               >
                 {file?.name ?? "No file chosen"}
@@ -246,7 +246,7 @@ export function DataPanel({ spaceId, type, canEdit, onImported }: DataPanelProps
                 {file === null ? "Choose a CSV file" : "Choose another file"}
               </Button>
             </ThumbRow>
-            <span id={`csv-file-hint-${type.key}`} className="text-[12px] text-faint">
+            <span id={`csv-file-hint-${type.key}`} className="text-data text-faint">
               A .csv file up to 5 MiB. Broken rows are refused by row and column before
               anything is written.
             </span>
@@ -280,7 +280,7 @@ export function DataPanel({ spaceId, type, canEdit, onImported }: DataPanelProps
                     <li
                       key={row.row}
                       id={`csv-preview-row-${row.row}`}
-                      className="border-b rule pb-1 text-[12px]"
+                      className="border-b rule pb-1 text-data"
                     >
                       <span className="font-medium">{row.title}</span>
                       {values.length > 0 ? (
@@ -315,7 +315,7 @@ export function DataPanel({ spaceId, type, canEdit, onImported }: DataPanelProps
                 ))}
               </ul>
               {problems.length > SHOWN_PROBLEMS ? (
-                <p className="mt-1 text-[12px] text-faint">
+                <p className="mt-1 text-data text-faint">
                   Showing the first {SHOWN_PROBLEMS} of {problems.length} problems.
                 </p>
               ) : null}

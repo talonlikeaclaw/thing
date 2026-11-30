@@ -263,7 +263,7 @@ export function ViewSheet({
                       tabIndex={selected ? 0 : -1}
                       aria-label={count > 0 ? `${label}, ${count}` : label}
                       className={cn(
-                        "inline-flex min-h-8 shrink-0 scroll-mx-2 items-center gap-1.5 rounded-full px-3 text-[12px] transition-colors pointer-coarse:min-h-11",
+                        "inline-flex min-h-8 shrink-0 scroll-mx-2 items-center gap-1.5 rounded-full px-3 text-data transition-colors pointer-coarse:min-h-11",
                         selected
                           ? "bg-accent-wash text-accent-on-wash"
                           : entry.creation
@@ -275,7 +275,7 @@ export function ViewSheet({
                       <Icon aria-hidden size={13} />
                       {label}
                       {count > 0 ? (
-                        <span className="tnum font-mono text-[10px] opacity-70">{count}</span>
+                        <span className="tnum font-mono text-[11px] opacity-70">{count}</span>
                       ) : null}
                     </button>
                   </span>

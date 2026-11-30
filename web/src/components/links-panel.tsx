@@ -68,7 +68,7 @@ function RelationRow({
   return (
     <RowShell spaceId={spaceId} row={row}>
       <span className="text-[15px]">{row.title}</span>
-      <span className="text-[12px] text-muted">
+      <span className="text-data text-muted">
         {typeName(names, row)} · via {row.property_name}
       </span>
     </RowShell>
@@ -97,7 +97,7 @@ function MentionRow({
           <span className="shrink-0 font-mono text-[11px] text-faint tnum">×{count}</span>
         ) : null}
       </span>
-      <span className="text-[12px] text-muted">
+      <span className="text-data text-muted">
         {typeName(names, row)}
         {context ? ` · ${context}` : null}
       </span>
@@ -144,7 +144,7 @@ export function LinksPanel({ spaceId, object }: LinksPanelProps) {
       {total === 0 ? (
         <p className="mt-3 max-w-[52ch] text-[13px] text-muted">
           No links yet. A relation property or{" "}
-          <span className="font-mono text-[12px] text-ink">[[Type/Title]]</span> mention, in either
+          <span className="font-mono text-data text-ink">[[Type/Title]]</span> mention, in either
           direction, appears here.
         </p>
       ) : (

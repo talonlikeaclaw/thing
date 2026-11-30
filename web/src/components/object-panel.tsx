@@ -1078,7 +1078,7 @@ export function ObjectPanel({
       <>
         <button
           type="button"
-          className="inline-flex min-h-8 items-center gap-1 rounded-full px-2 text-[12px] text-muted transition-colors hover:bg-raised hover:text-ink pointer-coarse:min-h-11"
+          className="inline-flex min-h-8 items-center gap-1 rounded-full px-2 text-data text-muted transition-colors hover:bg-raised hover:text-ink pointer-coarse:min-h-11"
           onClick={() => setAddingProperty(true)}
         >
           <Plus aria-hidden size={13} />
@@ -1086,7 +1086,7 @@ export function ObjectPanel({
         </button>
         <button
           type="button"
-          className="inline-flex min-h-8 items-center gap-1 rounded-full px-2 text-[12px] text-muted transition-colors hover:bg-raised hover:text-ink pointer-coarse:min-h-11"
+          className="inline-flex min-h-8 items-center gap-1 rounded-full px-2 text-data text-muted transition-colors hover:bg-raised hover:text-ink pointer-coarse:min-h-11"
           onClick={() => setManageOpen(true)}
         >
           <Settings2 aria-hidden size={13} />
@@ -1223,7 +1223,7 @@ export function ObjectPanel({
             <Button
               type="button"
               variant="ghost"
-              className="min-h-9 px-3 text-[12px] pointer-coarse:min-h-11"
+              className="min-h-9 px-3 text-data pointer-coarse:min-h-11"
               onClick={() => setCoverFocus(50, 50)}
             >
               Center
@@ -1231,14 +1231,14 @@ export function ObjectPanel({
             <Button
               type="button"
               variant="ghost"
-              className="min-h-9 px-3 text-[12px] pointer-coarse:min-h-11"
+              className="min-h-9 px-3 text-data pointer-coarse:min-h-11"
               onClick={cancelReposition}
             >
               Cancel
             </Button>
             <Button
               type="button"
-              className="min-h-9 px-3 text-[12px] pointer-coarse:min-h-11"
+              className="min-h-9 px-3 text-data pointer-coarse:min-h-11"
               onClick={finishReposition}
             >
               Done
@@ -1247,7 +1247,7 @@ export function ObjectPanel({
         </div>
       ) : null}
       {coverUpload.isPending ? (
-        <p role="status" className="mb-3 text-[12px] text-muted">
+        <p role="status" className="mb-3 text-data text-muted">
           Uploading cover…
         </p>
       ) : null}
@@ -1282,7 +1282,7 @@ export function ObjectPanel({
               )}
               <Button
                 type="button"
-                className="min-h-8 px-3 text-[12px] pointer-coarse:min-h-11"
+                className="min-h-8 px-3 text-data pointer-coarse:min-h-11"
                 disabled={!dirty || update.isPending || invalid.size > 0}
                 title="Save (Cmd/Ctrl+S or Cmd/Ctrl+Enter)"
                 onClick={() => void save()}
@@ -1450,7 +1450,7 @@ export function ObjectPanel({
             <Button
               type="button"
               variant="ghost"
-              className="min-h-8 px-3 text-[12px] pointer-coarse:min-h-11"
+              className="min-h-8 px-3 text-data pointer-coarse:min-h-11"
               onClick={() => setConfirmComplete(false)}
             >
               Cancel
@@ -1458,7 +1458,7 @@ export function ObjectPanel({
             <Button
               type="button"
               variant="ghost"
-              className="min-h-8 px-3 text-[12px] pointer-coarse:min-h-11"
+              className="min-h-8 px-3 text-data pointer-coarse:min-h-11"
               onClick={() => {
                 setConfirmComplete(false);
                 runComplete();
@@ -1468,7 +1468,7 @@ export function ObjectPanel({
             </Button>
             <Button
               type="button"
-              className="min-h-8 px-3 text-[12px] pointer-coarse:min-h-11"
+              className="min-h-8 px-3 text-data pointer-coarse:min-h-11"
               disabled={update.isPending}
               onClick={() => void saveThenComplete()}
             >
@@ -1488,7 +1488,7 @@ export function ObjectPanel({
             <Button
               type="button"
               variant="ghost"
-              className="min-h-8 px-3 text-[12px] pointer-coarse:min-h-11"
+              className="min-h-8 px-3 text-data pointer-coarse:min-h-11"
               disabled={update.isPending}
               onClick={() => void reload("theirs")}
             >
@@ -1497,7 +1497,7 @@ export function ObjectPanel({
             <Button
               type="button"
               variant="ghost"
-              className="min-h-8 px-3 text-[12px] pointer-coarse:min-h-11"
+              className="min-h-8 px-3 text-data pointer-coarse:min-h-11"
               disabled={update.isPending}
               onClick={() => void reload("mine")}
             >
@@ -1505,7 +1505,7 @@ export function ObjectPanel({
             </Button>
             <Button
               type="button"
-              className="min-h-8 px-3 text-[12px] pointer-coarse:min-h-11"
+              className="min-h-8 px-3 text-data pointer-coarse:min-h-11"
               disabled={update.isPending}
               onClick={() => void reload("save")}
             >
@@ -1737,7 +1737,7 @@ export function ObjectPanel({
                 <Button
                   type="button"
                   variant="ghost"
-                  className="min-h-8 px-3 text-[12px] pointer-coarse:min-h-11"
+                  className="min-h-8 px-3 text-data pointer-coarse:min-h-11"
                   disabled={update.isPending}
                   onClick={() => void save()}
                 >

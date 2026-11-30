@@ -318,7 +318,7 @@ export function AttachmentField({
         <Button
           type="button"
           variant="ghost"
-          className="min-h-9 gap-1 px-3 text-[12px] pointer-coarse:min-h-11"
+          className="min-h-9 gap-1 px-3 text-data pointer-coarse:min-h-11"
           disabled={busy}
           onClick={() => input.current?.click()}
         >
@@ -328,7 +328,7 @@ export function AttachmentField({
         <Button
           type="button"
           variant="ghost"
-          className="min-h-9 gap-1 px-3 text-[12px] pointer-coarse:min-h-11"
+          className="min-h-9 gap-1 px-3 text-data pointer-coarse:min-h-11"
           disabled={busy}
           onClick={() => void paste()}
         >
@@ -341,7 +341,7 @@ export function AttachmentField({
               <button
                 type="button"
                 className={cn(
-                  "text-[12px] text-faint hover:text-ink pointer-coarse:min-h-11",
+                  "text-data text-faint hover:text-ink pointer-coarse:min-h-11",
                   focusRing,
                 )}
                 onClick={onCancel}
@@ -351,7 +351,7 @@ export function AttachmentField({
             ) : null}
             <Button
               type="button"
-              className="min-h-9 px-3 text-[12px] pointer-coarse:min-h-11"
+              className="min-h-9 px-3 text-data pointer-coarse:min-h-11"
               disabled={busy}
               onClick={() => onChange(draft.length === 0 ? null : draft)}
             >
@@ -367,14 +367,14 @@ export function AttachmentField({
           aria-label={`Remove ${fileName(removing)}?`}
           className="grid gap-2 rounded-[10px] border border-line-strong bg-ground/60 p-2"
         >
-          <p className="text-[12px] text-muted">
+          <p className="text-data text-muted">
             Remove “{fileName(removing)}” from this record?
           </p>
           <ThumbRow className="flex-wrap items-center gap-2 lg:justify-start">
             <Button
               type="button"
               variant="destructive"
-              className="min-h-9 px-3 text-[12px] pointer-coarse:min-h-11"
+              className="min-h-9 px-3 text-data pointer-coarse:min-h-11"
               disabled={busy}
               onClick={() => remove(removing)}
             >
@@ -383,7 +383,7 @@ export function AttachmentField({
             <button
               type="button"
               className={cn(
-                "text-[12px] text-faint hover:text-ink pointer-coarse:min-h-11",
+                "text-data text-faint hover:text-ink pointer-coarse:min-h-11",
                 focusRing,
               )}
               onClick={() => setRemoving(null)}
@@ -405,7 +405,7 @@ export function AttachmentField({
             <li
               key={`${entry.file.name}:${entry.file.lastModified}:${entry.message}`}
               role="alert"
-              className="flex flex-wrap items-center gap-2 text-[12px] text-danger"
+              className="flex flex-wrap items-center gap-2 text-data text-danger"
             >
               <span>
                 {entry.file.name}: {entry.message}

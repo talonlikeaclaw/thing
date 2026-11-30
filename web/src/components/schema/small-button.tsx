@@ -21,7 +21,7 @@ export function SmallButton({
       aria-label={label}
       title={label}
       disabled={disabled}
-      className="min-h-9 min-w-9 px-1.5 text-[12px] pointer-coarse:min-h-11 pointer-coarse:min-w-11"
+      className="min-h-9 min-w-9 px-1.5 text-data pointer-coarse:min-h-11 pointer-coarse:min-w-11"
       onClick={onClick}
     >
       {children}

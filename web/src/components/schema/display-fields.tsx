@@ -143,7 +143,7 @@ export function DisplayFields({
                   aria-checked={selected}
                   disabled={disabled}
                   className={cn(
-                    "min-h-8 rounded-full px-3 text-[12px] transition-colors pointer-coarse:min-h-11",
+                    "min-h-8 rounded-full px-3 text-data transition-colors pointer-coarse:min-h-11",
                     selected
                       ? "bg-accent-wash text-accent-on-wash"
                       : "text-muted hover:text-ink",
@@ -155,7 +155,7 @@ export function DisplayFields({
               );
             })}
           </div>
-          <p className="mt-1.5 text-[12px] text-muted">
+          <p className="mt-1.5 text-data text-muted">
             Auto aligns numbers right, everything else left.
           </p>
         </div>
@@ -221,7 +221,7 @@ export function DisplayFields({
                 <button
                   type="button"
                   disabled={disabled}
-                  className="mt-1.5 text-[12px] text-muted underline decoration-line-strong underline-offset-2 transition-colors hover:text-ink disabled:opacity-50 pointer-coarse:min-h-11"
+                  className="mt-1.5 text-data text-muted underline decoration-line-strong underline-offset-2 transition-colors hover:text-ink disabled:opacity-50 pointer-coarse:min-h-11"
                   onClick={() => set("currency", "")}
                 >
                   Use no currency
@@ -250,7 +250,7 @@ export function DisplayFields({
             </label>
           </>
         ) : null}
-        <p className="text-[12px] leading-[1.5] text-muted">
+        <p className="text-data leading-[1.5] text-muted">
           These settings read in every view.
         </p>
     </div>

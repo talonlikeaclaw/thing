@@ -259,7 +259,7 @@ export function PromoteColumnDialog({
                       <span
                         aria-hidden
                         className={cn(
-                          "flex size-4 items-center justify-center rounded-full border text-[9px]",
+                          "flex size-4 items-center justify-center rounded-full border text-[11px]",
                           current
                             ? "border-accent text-accent"
                             : complete
@@ -364,7 +364,7 @@ export function PromoteColumnDialog({
                   </dl>
 
                   {plan.source.trashed > 0 ? (
-                    <p className="text-[12px] text-muted">
+                    <p className="text-data text-muted">
                       Records include {plan.source.trashed} in Trash; their values migrate too, so
                       a restore keeps them.
                     </p>
@@ -422,10 +422,10 @@ export function PromoteColumnDialog({
                           {plan.target.values.slice(0, SAMPLE_LIMIT).map((value) => (
                             <tr key={value.title} className="border-t rule">
                               <td className="py-1.5 pr-3 text-ink">{value.title}</td>
-                              <td className="tnum py-1.5 pr-3 font-mono text-[12px] text-muted">
+                              <td className="tnum py-1.5 pr-3 font-mono text-data text-muted">
                                 {value.records}
                               </td>
-                              <td className="py-1.5 text-[12px] text-muted">
+                              <td className="py-1.5 text-data text-muted">
                                 {value.exists ? "reuse" : "create"}
                               </td>
                             </tr>
@@ -434,7 +434,7 @@ export function PromoteColumnDialog({
                       </table>
                     </div>
                     {plan.target.values.length > SAMPLE_LIMIT ? (
-                      <p className="mt-1 text-[12px] text-faint">
+                      <p className="mt-1 text-data text-faint">
                         and {plan.target.values.length - SAMPLE_LIMIT} more
                       </p>
                     ) : null}

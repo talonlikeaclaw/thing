@@ -73,7 +73,7 @@ export function PropertyField(props: PropertyFieldProps) {
           label={props.label}
           timeZone={props.timeZone}
         />
-        <span className="text-[12px] text-faint">{props.computed || "Calculated"}</span>
+        <span className="text-data text-faint">{props.computed || "Calculated"}</span>
       </div>
     );
   }
@@ -99,7 +99,7 @@ export function PropertyField(props: PropertyFieldProps) {
           value={props.value}
           label={props.label}
         />
-        <span className="text-[12px] text-faint">{props.locked}</span>
+        <span className="text-data text-faint">{props.locked}</span>
       </div>
     );
   }
@@ -410,7 +410,7 @@ function TextField({
         />
       )}
       {invalid ? (
-        <p role="alert" className="text-[12px] text-danger">
+        <p role="alert" className="text-data text-danger">
           Enter a number.
         </p>
       ) : null}
@@ -418,7 +418,7 @@ function TextField({
         <ThumbRow className="flex-wrap items-center gap-3">
           <button
             type="button"
-            className="text-[12px] text-muted underline decoration-line-strong hover:text-ink pointer-coarse:min-h-11 pointer-coarse:min-w-11 pointer-coarse:px-2 pointer-coarse:text-[13px] max-sm:min-h-11 max-sm:min-w-11 max-sm:px-2 max-sm:text-[13px]"
+            className="text-data text-muted underline decoration-line-strong hover:text-ink pointer-coarse:min-h-11 pointer-coarse:min-w-11 pointer-coarse:px-2 pointer-coarse:text-[13px] max-sm:min-h-11 max-sm:min-w-11 max-sm:px-2 max-sm:text-[13px]"
             onClick={() => {
               setText("");
               setInvalid(false);
@@ -430,7 +430,7 @@ function TextField({
           </button>
           <button
             type="button"
-            className="text-[12px] text-muted underline decoration-line-strong hover:text-ink pointer-coarse:min-h-11 pointer-coarse:min-w-11 pointer-coarse:px-2 pointer-coarse:text-[13px] max-sm:min-h-11 max-sm:min-w-11 max-sm:px-2 max-sm:text-[13px]"
+            className="text-data text-muted underline decoration-line-strong hover:text-ink pointer-coarse:min-h-11 pointer-coarse:min-w-11 pointer-coarse:px-2 pointer-coarse:text-[13px] max-sm:min-h-11 max-sm:min-w-11 max-sm:px-2 max-sm:text-[13px]"
             onClick={() => {
               const zone =
                 timeZone ?? Intl.DateTimeFormat().resolvedOptions().timeZone;
@@ -618,7 +618,7 @@ function SelectField({ spaceId, property, value, onChange }: PropertyFieldProps)
                 ) : null}
               </div>
               {create.error ? (
-                <p role="alert" className="px-2 py-1 text-[12px] text-danger">
+                <p role="alert" className="px-2 py-1 text-data text-danger">
                   {readError(create.error)}
                 </p>
               ) : null}
@@ -789,7 +789,7 @@ function MemberField({ spaceId, property, value, label, onChange }: PropertyFiel
             <ul aria-label="Missing members" className="grid gap-0.5 border-b rule pb-1">
               {absent.map((id) => (
                 <li key={id}>
-                  <ThumbRow className="w-full items-center justify-between gap-2 px-1 py-0.5 text-[12px]">
+                  <ThumbRow className="w-full items-center justify-between gap-2 px-1 py-0.5 text-data">
                     <span className="min-w-0 truncate text-warning">
                       Missing member <span className="font-mono text-[11px]">{shortId(id)}</span>
                     </span>
@@ -807,9 +807,9 @@ function MemberField({ spaceId, property, value, label, onChange }: PropertyFiel
           ) : null}
           <div className="max-h-48 overflow-auto">
             {space.isPending ? (
-              <p className="px-1 py-1 text-[12px] text-muted">Reading members…</p>
+              <p className="px-1 py-1 text-data text-muted">Reading members…</p>
             ) : visible.length === 0 ? (
-              <p className="px-1 py-1 text-[12px] text-muted">No matching people.</p>
+              <p className="px-1 py-1 text-data text-muted">No matching people.</p>
             ) : (
               visible.map((person) => {
                 const picked = selected.includes(person.user);
@@ -846,7 +846,7 @@ function MemberField({ spaceId, property, value, label, onChange }: PropertyFiel
           >
             <button
               type="button"
-              className="text-[12px] text-muted hover:text-ink pointer-coarse:min-h-11 pointer-coarse:text-[13px]"
+              className="text-data text-muted hover:text-ink pointer-coarse:min-h-11 pointer-coarse:text-[13px]"
               onClick={close}
             >
               {multi ? "Done" : "Cancel"}
@@ -976,7 +976,7 @@ function RelationField({ spaceId, property, value, label, onChange }: PropertyFi
           {absent.length > 0 ? (
             <ul aria-label="Missing records" className="grid gap-0.5 border-b rule pb-1">
               {absent.map((id) => (
-                <li key={id} className="px-1 py-0.5 text-[12px]">
+                <li key={id} className="px-1 py-0.5 text-data">
                   <ThumbRow className="w-full items-center justify-between gap-2">
                     <span className="min-w-0 truncate text-warning">
                       Missing record <span className="font-mono text-[11px]">{shortId(id)}</span>
@@ -995,9 +995,9 @@ function RelationField({ spaceId, property, value, label, onChange }: PropertyFi
           ) : null}
           <div className="max-h-48 overflow-auto">
             {loading ? (
-              <p className="px-1 py-1 text-[12px] text-muted">Reading records…</p>
+              <p className="px-1 py-1 text-data text-muted">Reading records…</p>
             ) : visible.length === 0 ? (
-              <p className="px-1 py-1 text-[12px] text-muted">No matching records.</p>
+              <p className="px-1 py-1 text-data text-muted">No matching records.</p>
             ) : (
               visible.map((choice) => {
                 const picked = selected.includes(choice.id);
@@ -1034,7 +1034,7 @@ function RelationField({ spaceId, property, value, label, onChange }: PropertyFi
           >
             <button
               type="button"
-              className="text-[12px] text-muted hover:text-ink pointer-coarse:min-h-11 pointer-coarse:text-[13px]"
+              className="text-data text-muted hover:text-ink pointer-coarse:min-h-11 pointer-coarse:text-[13px]"
               onClick={close}
             >
               {multi ? "Done" : "Cancel"}

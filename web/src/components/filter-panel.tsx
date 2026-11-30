@@ -168,7 +168,7 @@ export function FilterPanel({
       anchor={anchor}
       footer={footer}
     >
-      <p className="text-[12px] text-muted" aria-live="polite">
+      <p className="text-data text-muted" aria-live="polite">
         {matched === undefined
           ? "Reading records…"
           : `${matched} ${matched === 1 ? "record matches" : "records match"}`}
@@ -181,7 +181,7 @@ export function FilterPanel({
               key={short.key}
               type="button"
               aria-pressed={hasConditions(complete, short.conditions)}
-              className="rounded-full border border-line-interactive/70 bg-raised/40 px-2.5 py-1 text-[12px] text-ink transition-colors hover:border-line-strong aria-pressed:border-accent/60 aria-pressed:bg-accent-wash aria-pressed:text-accent-on-wash pointer-coarse:min-h-11"
+              className="rounded-full border border-line-interactive/70 bg-raised/40 px-2.5 py-1 text-data text-ink transition-colors hover:border-line-strong aria-pressed:border-accent/60 aria-pressed:bg-accent-wash aria-pressed:text-accent-on-wash pointer-coarse:min-h-11"
               onClick={() => togglePreset(short.conditions)}
             >
               {short.label}
@@ -206,7 +206,7 @@ export function FilterPanel({
               key={option.op}
               type="button"
               aria-pressed={filter.op === option.op}
-              className="rounded-full px-2.5 py-1 text-[12px] text-muted transition-colors hover:text-ink aria-pressed:bg-accent-wash aria-pressed:text-accent-on-wash pointer-coarse:min-h-11"
+              className="rounded-full px-2.5 py-1 text-data text-muted transition-colors hover:text-ink aria-pressed:bg-accent-wash aria-pressed:text-accent-on-wash pointer-coarse:min-h-11"
               onClick={() => publish(draft, option.op)}
             >
               {option.label}
@@ -238,7 +238,7 @@ export function FilterPanel({
       <Button
         type="button"
         variant="ghost"
-        className="mt-2 min-h-8 px-2 text-[12px] pointer-coarse:min-h-11"
+        className="mt-2 min-h-8 px-2 text-data pointer-coarse:min-h-11"
         onClick={add}
       >
         <Plus aria-hidden size={13} />
@@ -297,7 +297,7 @@ export function FilterChips({
       ))}
       <button
         type="button"
-        className="shrink-0 px-1 text-[12px] text-muted underline decoration-line-strong hover:text-ink pointer-coarse:min-h-11"
+        className="shrink-0 px-1 text-data text-muted underline decoration-line-strong hover:text-ink pointer-coarse:min-h-11"
         onClick={() => onChange({ op: filter.op, conditions: [] })}
       >
         Clear all
@@ -346,7 +346,7 @@ function ConditionChip({
   return (
     <span
       role="listitem"
-      className="inline-flex shrink-0 items-center gap-1 rounded-full border border-line bg-raised/40 py-0.5 pl-2.5 pr-0.5 text-[12px] text-ink"
+      className="inline-flex shrink-0 items-center gap-1 rounded-full border border-line bg-raised/40 py-0.5 pl-2.5 pr-0.5 text-data text-ink"
     >
       <span className="whitespace-nowrap">{label}</span>
       <button

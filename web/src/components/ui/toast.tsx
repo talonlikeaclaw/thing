@@ -125,7 +125,7 @@ function ToastRow({ toast, dismiss }: ToastRowProps) {
         <button
           key={action.label}
           type="button"
-          className="shrink-0 font-mono text-[length:var(--text-label)] uppercase tracking-[0.09em] text-accent underline decoration-accent/50 underline-offset-2 hover:decoration-accent pointer-coarse:min-h-11"
+          className="shrink-0 font-mono text-[length:var(--text-label)] uppercase tracking-[0.09em] text-accent underline decoration-accent/50 underline-offset-2 hover:decoration-accent pointer-coarse:min-h-11 pointer-coarse:min-w-11"
           onClick={() => {
             action.onAction();
             dismiss(toast.id);

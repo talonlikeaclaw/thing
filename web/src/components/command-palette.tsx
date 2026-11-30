@@ -553,7 +553,7 @@ export function CommandPalette({
                                 {item.detail ? (
                                   <span
                                     className={cn(
-                                      "line-clamp-2 text-[12px] leading-[1.5]",
+                                      "line-clamp-2 text-data leading-[1.5]",
                                       selected ? "text-accent-on-wash" : "text-muted",
                                     )}
                                   >

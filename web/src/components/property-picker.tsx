@@ -335,7 +335,7 @@ function PropertyList({
           <span className="truncate font-medium text-accent">{property.name}</span>
           <span className="font-mono text-[11px] text-faint">{property.key}</span>
           {description ? (
-            <span className="w-full text-[12px] text-muted">{description}</span>
+            <span className="w-full text-data text-muted">{description}</span>
           ) : null}
         </span>
         <FormatChip>

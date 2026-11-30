@@ -66,7 +66,7 @@ export function WeekGrid({
 }: WeekGridProps) {
   const byDay = groupByDate(notes, (note) => note.title);
   return (
-    <div className="mt-6 rounded-[22px] border border-line bg-surface p-4 sm:p-5">
+    <div className="mt-6 rounded-card-lg border border-line bg-surface p-4 sm:p-5">
       <CalendarControls
         label={weekLabel(week)}
         previousLabel="Previous week"
@@ -101,7 +101,7 @@ export function WeekGrid({
                     <Link
                       to={`/s/${spaceId}/daily/${day}`}
                       aria-label={`Open ${longDayLabel(day)}`}
-                      className="tnum inline-flex items-center justify-center px-1 font-mono text-[12px] transition-colors hover:text-accent hover:underline pointer-coarse:min-h-11 pointer-coarse:min-w-11"
+                      className="tnum inline-flex items-center justify-center px-1 font-mono text-data transition-colors hover:text-accent hover:underline pointer-coarse:min-h-11 pointer-coarse:min-w-11"
                     >
                       <time dateTime={day} className={isToday ? "text-accent" : "text-muted"}>
                         {Number(day.slice(8, 10))}

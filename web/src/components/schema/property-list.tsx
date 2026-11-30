@@ -218,7 +218,7 @@ export function PropertyCreateForm({
     <section aria-labelledby="property-create" className="mt-3">
       <SectionRule id="property-create" level={3} title="New property" />
       <form className="mt-3 grid gap-3" onSubmit={onCreate}>
-        <p className="border-l border-line-interactive pl-3 text-[12px] text-muted">
+        <p className="border-l border-line-interactive pl-3 text-data text-muted">
           The key is derived from the name, permanent, and used in file paths and CSV
           headers.
         </p>

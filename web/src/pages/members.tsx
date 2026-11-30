@@ -82,13 +82,13 @@ export function MembersPage() {
         }
       />
 
-      <dl className="mt-6 grid gap-x-6 gap-y-3 rounded-[22px] border border-line bg-surface p-5 sm:grid-cols-[8rem_minmax(0,1fr)] sm:p-6">
+      <dl className="mt-6 grid gap-x-6 gap-y-3 rounded-card-lg border border-line bg-surface p-5 sm:grid-cols-[8rem_minmax(0,1fr)] sm:p-6">
         <dt className="label">Space id</dt>
-        <dd className="font-mono text-[12px] break-all text-muted">{detail.id}</dd>
+        <dd className="font-mono text-data break-all text-muted">{detail.id}</dd>
         <dt className="label">Created</dt>
-        <dd className="font-mono text-[12px] text-muted">{formatDate(detail.created_at, detail.timezone)}</dd>
+        <dd className="font-mono text-data text-muted">{formatDate(detail.created_at, detail.timezone)}</dd>
         <dt className="label">Types</dt>
-        <dd className="font-mono text-[12px] tnum text-muted">{detail.type_count}</dd>
+        <dd className="font-mono text-data tnum text-muted">{detail.type_count}</dd>
       </dl>
 
       <MemberList
@@ -156,7 +156,7 @@ function MemberList({
   }
 
   return (
-    <section aria-labelledby="members" className="mt-8 rounded-[22px] border border-line bg-surface p-5 sm:p-6">
+    <section aria-labelledby="members" className="mt-8 rounded-card-lg border border-line bg-surface p-5 sm:p-6">
       <SectionRule id="members" title="Members" count={detail.members.length} />
       <ul>
         {detail.members.map((member) => {
@@ -221,7 +221,7 @@ function MemberList({
               </div>
 
               {owner && lastOwner ? (
-                <p className="text-[12px] text-faint">
+                <p className="text-data text-faint">
                   The last owner cannot be removed or step down. Make someone else an owner
                   first.
                 </p>
@@ -281,7 +281,7 @@ function InvitePanel({ spaceId, timeZone }: { spaceId: string; timeZone: string 
   const used = (invites.data ?? []).filter((invite) => invite.used_at !== null);
 
   return (
-    <section aria-labelledby="invites-heading" id="invites" className="mt-8 scroll-mt-6 rounded-[22px] border border-line bg-surface p-5 sm:p-6">
+    <section aria-labelledby="invites-heading" id="invites" className="mt-8 scroll-mt-6 rounded-card-lg border border-line bg-surface p-5 sm:p-6">
       <SectionRule
         id="invites-heading"
         title="Invite people"

@@ -335,7 +335,7 @@ export function PropertyEditorForm({
                 : "Fixed once values exist."
             }
           >
-            <p className="flex min-h-10 items-center font-mono text-[12px] text-muted">
+            <p className="flex min-h-10 items-center font-mono text-data text-muted">
               {formatLabel(property.format)}
             </p>
           </FieldRow>
@@ -428,7 +428,7 @@ export function PropertyEditorForm({
         {property.format === "relation" ? (
           <Group title="Relation">
             <FieldRow label="Links to">
-              <p className="flex min-h-10 flex-wrap items-center gap-[var(--space-2)] font-mono text-[12px] text-muted">
+              <p className="flex min-h-10 flex-wrap items-center gap-[var(--space-2)] font-mono text-data text-muted">
                 <span>{property.target_type ?? "any type"}</span>
                 <span aria-hidden className="text-faint">·</span>
                 <span>{property.multi ? "several records" : "one record"}</span>
@@ -443,7 +443,7 @@ export function PropertyEditorForm({
               }
             >
               {readByRollups ? (
-                <p className="flex min-h-10 items-center text-[12px] leading-4 text-muted">
+                <p className="flex min-h-10 items-center text-data leading-4 text-muted">
                   {rollupReaders.map((reader) => reader.name).join(", ")}{" "}
                   {rollupReaders.length === 1 ? "decides" : "decide"} which linked
                   records count, so this relation stays open.
@@ -460,11 +460,11 @@ export function PropertyEditorForm({
                   empty="Every record of the linked type."
                 />
               ) : property.target_type ? (
-                <p className="flex min-h-10 items-center text-[12px] text-muted">
+                <p className="flex min-h-10 items-center text-data text-muted">
                   Reading the linked type…
                 </p>
               ) : (
-                <p className="flex min-h-10 items-center text-[12px] text-muted">
+                <p className="flex min-h-10 items-center text-data text-muted">
                   A filter needs a relation that links to one type.
                 </p>
               )}
@@ -593,7 +593,7 @@ export function PropertyEditorForm({
                   Turn into a relation…
                 </Button>
                 {convertBlocker ? (
-                  <p className="text-[12px] text-faint">{convertBlocker}</p>
+                  <p className="text-data text-faint">{convertBlocker}</p>
                 ) : null}
               </div>
             ) : null}

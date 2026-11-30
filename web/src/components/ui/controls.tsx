@@ -77,12 +77,12 @@ export function IconButton({
       ? "action-circle"
       : variant === "quiet"
         ? "text-muted hover:bg-raised hover:text-ink active:bg-raised"
-        : "border border-glass-edge bg-glass text-ink shadow-[0_8px_22px_-16px_rgba(0,0,0,0.8)] backdrop-blur-xl backdrop-saturate-150 hover:bg-raised/70";
+        : "glass text-ink hover:bg-raised/70";
   return (
     <BaseButton
       aria-label={label}
       className={cn(
-        "inline-flex shrink-0 items-center justify-center rounded-full transition-[background-color,border-color,color,transform] duration-[var(--duration-fast)] ease-[var(--ease-out)] active:scale-[0.96] disabled:cursor-not-allowed disabled:opacity-40 pointer-coarse:min-h-11 pointer-coarse:min-w-11",
+        "press-scale inline-flex shrink-0 items-center justify-center rounded-full transition-[background-color,border-color,color,transform] duration-[var(--duration-fast)] ease-[var(--ease-out)] disabled:cursor-not-allowed disabled:opacity-40 pointer-coarse:min-h-11 pointer-coarse:min-w-11",
         look,
         active && "bg-accent-wash text-accent-on-wash",
         focusRing,
@@ -119,7 +119,7 @@ export function Keycap({ children, className }: { children: ReactNode; className
  * when a narrow window reports a fine pointer.
  */
 export const inlineAction =
-  "min-h-[var(--control-fine)] px-[var(--space-2)] text-[12px] pointer-coarse:min-h-[var(--control-coarse)] pointer-coarse:min-w-11 pointer-coarse:text-[length:var(--text-small)] max-sm:min-h-[var(--control-coarse)] max-sm:min-w-11 max-sm:text-[length:var(--text-small)]";
+  "min-h-[var(--control-fine)] px-[var(--space-2)] text-data pointer-coarse:min-h-[var(--control-coarse)] pointer-coarse:min-w-11 pointer-coarse:text-[length:var(--text-small)] max-sm:min-h-[var(--control-coarse)] max-sm:min-w-11 max-sm:text-[length:var(--text-small)]";
 
 /**
  * The action row of a compact editor. The primary action sits at the thumb
@@ -296,6 +296,7 @@ export function SelectField({
 }: SelectFieldProps) {
   const fieldId = id ?? label.toLowerCase().replaceAll(" ", "-");
   const hintId = hint ? `${fieldId}-hint` : undefined;
+  const errorId = error ? `${fieldId}-error` : undefined;
   return (
     <Field.Root className="grid gap-1.5">
       <Field.Label className="label" htmlFor={fieldId}>
@@ -314,6 +315,7 @@ export function SelectField({
         <Select.Trigger
           id={fieldId}
           aria-invalid={error ? true : undefined}
+          aria-describedby={cn(hintId, errorId) || undefined}
           className={cn(
             fieldFrame,
             "flex h-[var(--field-fine)] items-center justify-between gap-[var(--space-2)] text-left pointer-coarse:h-[var(--field-coarse)]",
@@ -341,7 +343,7 @@ export function SelectField({
           </Select.Positioner>
         </Select.Portal>
       </Select.Root>
-      <FieldMessages hint={hint} hintId={hintId} error={error ?? undefined} />
+      <FieldMessages hint={hint} hintId={hintId} error={error ?? undefined} errorId={errorId} />
     </Field.Root>
   );
 }

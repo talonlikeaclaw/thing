@@ -178,7 +178,7 @@ export function GalleryView({
                         return (
                           <div
                             key={key}
-                            className="flex min-w-0 items-baseline gap-1.5 text-[12px]"
+                            className="flex min-w-0 items-baseline gap-1.5 text-data"
                           >
                             <dt className="shrink-0 text-[11px] text-faint">{property.name}</dt>
                             <dd className="min-w-0 truncate text-muted">

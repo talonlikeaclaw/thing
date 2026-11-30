@@ -41,10 +41,10 @@ export type PickerProperty = Pick<
 >;
 
 const VALUE_FRAME =
-  "h-8 min-w-0 flex-1 rounded-[10px] border border-line-interactive/70 bg-raised/40 px-2 text-[12px] text-ink focus:border-accent pointer-coarse:h-11 pointer-coarse:text-[16px]";
+  "h-8 min-w-0 flex-1 rounded-[10px] border border-line-interactive/70 bg-raised/40 px-2 text-data text-ink focus:border-accent pointer-coarse:h-11 pointer-coarse:text-[16px]";
 
 const OP_FRAME =
-  "h-8 shrink-0 rounded-[10px] border border-line-interactive/70 bg-raised/40 px-1.5 text-[12px] text-ink pointer-coarse:h-11 pointer-coarse:text-[16px]";
+  "h-8 shrink-0 rounded-[10px] border border-line-interactive/70 bg-raised/40 px-1.5 text-data text-ink pointer-coarse:h-11 pointer-coarse:text-[16px]";
 
 export interface ConditionRowProps {
   spaceId: string;
@@ -167,7 +167,7 @@ export function ConditionRow({
           ) : null}
         </div>
       ) : (
-        <p className="text-[12px] text-faint">Choose a property to filter by.</p>
+        <p className="text-data text-faint">Choose a property to filter by.</p>
       )}
     </li>
   );
@@ -457,7 +457,7 @@ export function FilterConditions({
               key={option.op}
               type="button"
               aria-pressed={filter.op === option.op}
-              className="rounded-full px-2.5 py-1 text-[12px] text-muted transition-colors hover:text-ink aria-pressed:bg-accent-wash aria-pressed:text-accent-on-wash pointer-coarse:min-h-11"
+              className="rounded-full px-2.5 py-1 text-data text-muted transition-colors hover:text-ink aria-pressed:bg-accent-wash aria-pressed:text-accent-on-wash pointer-coarse:min-h-11"
               onClick={() => publish(draft, option.op)}
             >
               {option.label}
@@ -467,7 +467,7 @@ export function FilterConditions({
       ) : null}
 
       {draft.length === 0 ? (
-        <p className="text-[12px] leading-4 text-muted">{empty}</p>
+        <p className="text-data leading-4 text-muted">{empty}</p>
       ) : (
         <ul>
           {draft.map((condition, index) => (
@@ -489,7 +489,7 @@ export function FilterConditions({
       <Button
         type="button"
         variant="ghost"
-        className="mt-1 min-h-8 w-fit px-2 text-[12px] pointer-coarse:min-h-11"
+        className="mt-1 min-h-8 w-fit px-2 text-data pointer-coarse:min-h-11"
         onClick={add}
       >
         <Plus aria-hidden size={13} />

@@ -144,7 +144,7 @@ export function SpaceLayout() {
 
   if (space.isPending || types.isPending) {
     return (
-      <div className="settle grid max-w-[52ch] gap-2">
+      <div role="status" className="settle grid max-w-[52ch] gap-2">
         <p className="label">space</p>
         <p className="text-[13px] text-muted">Reading the space…</p>
       </div>
@@ -167,7 +167,11 @@ export function SpaceLayout() {
   const detail = space.data;
   const typeList = types.data;
   if (!detail || !typeList) {
-    return <p className="text-[13px] text-muted">Reading the space…</p>;
+    return (
+      <p role="status" className="text-[13px] text-muted">
+        Reading the space…
+      </p>
+    );
   }
 
   return (

@@ -33,7 +33,7 @@ interface SortBarProps {
 }
 
 const MENU_ITEM =
-  "flex w-full items-center gap-2 rounded-[8px] px-2 py-1.5 text-left text-[12px] text-ink hover:bg-[var(--color-accent-wash-hover)] focus:bg-[var(--color-accent-wash-hover)] focus:outline-none pointer-coarse:min-h-11";
+  "flex w-full items-center gap-2 rounded-[8px] px-2 py-1.5 text-left text-data text-ink hover:bg-[var(--color-accent-wash-hover)] focus:bg-[var(--color-accent-wash-hover)] focus:outline-none pointer-coarse:min-h-11";
 
 const ROW_BUTTON =
   "inline-flex size-7 shrink-0 items-center justify-center rounded-full text-faint transition-colors hover:bg-raised hover:text-ink disabled:opacity-40 pointer-coarse:size-11";

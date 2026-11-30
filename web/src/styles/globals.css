@@ -35,7 +35,6 @@
   --color-chrome-faint: oklch(0.861 0.016 150);
   --color-chrome-danger: #ffb4a3;
   --color-chrome-warning: #f2cd7c;
-  --color-glass-hover: rgba(255, 255, 255, 0.07);
   /* The pane's menus sit over pictures, so their fill is the neutral ground
      rather than the themed glass: text needs a tone the cover cannot take away. */
   --color-pane-wash: oklch(0.158 0 0 / 0.62);
@@ -73,6 +72,9 @@
   --text-label: 0.6875rem;
   --text-label--line-height: 1.5;
   --text-label--letter-spacing: 0.09em;
+  /* Ids, timestamps and counts: 12px mono with no tracking of its own, so the
+     utility sets the size alone and inherits the line-height of its row. */
+  --text-data: 0.75rem;
 
   --space-1: 0.25rem;
   --space-2: 0.5rem;
@@ -100,6 +102,8 @@
 
   --radius-field: 12px;
   --radius-card: 18px;
+  /* The cover sheet, rail, ledger card and section panels. */
+  --radius-card-lg: 22px;
   --radius-sheet: 28px;
   /* Frosted chrome: bars, headers, sheets and backdrops blur what passes under
      them. Data surfaces never do. */
@@ -312,13 +316,12 @@
 }
 
 /* Light-scheme tokens that are the same in every theme: the lit edge, the
-   semantic pair, the white hover wash and the shadows stay neutral. */
+   semantic pair and the shadows stay neutral. */
 @media (prefers-color-scheme: light) {
   :root {
     --color-glass-edge: rgba(255, 255, 255, 0.85);
     --color-chrome-danger: #8f2f1f;
     --color-chrome-warning: #6b460a;
-    --color-glass-hover: rgba(255, 255, 255, 0.55);
     --color-danger: #a33a28;
     --color-warning: #7d5410;
     --shadow-float: 0 20px 44px -24px rgba(40, 44, 34, 0.28);
@@ -713,8 +716,10 @@
      without a second trip. */
   .sheet-viewport[data-placement="bottom"] {
     align-items: flex-end;
-    padding: max(0.5rem, env(safe-area-inset-top)) 0.5rem
-      calc(0.5rem + env(safe-area-inset-bottom));
+    padding: max(0.5rem, env(safe-area-inset-top))
+      max(0.5rem, env(safe-area-inset-right))
+      calc(0.5rem + env(safe-area-inset-bottom))
+      max(0.5rem, env(safe-area-inset-left));
   }
 
   .sheet-viewport[data-placement="bottom"] .sheet-popup {
@@ -725,7 +730,7 @@
   /* Sign out is a centred dialog, never a sheet. */
   .sheet-viewport[data-placement="center"] {
     align-items: center;
-    padding: 0 1rem;
+    padding: 0 max(1rem, env(safe-area-inset-right)) 0 max(1rem, env(safe-area-inset-left));
   }
 
   .sheet-popup {
@@ -1058,6 +1063,12 @@
   animation: settle var(--duration-slow) var(--ease-out) backwards;
 }
 
+/* One press feedback for chrome controls: the control dips a fraction under the
+   finger. Colour and ring still carry the press when motion is reduced. */
+.press-scale:active {
+  transform: scale(0.96);
+}
+
 @media (prefers-reduced-motion: reduce) {
   .settle,
   .sheet-popup[data-open],
@@ -1071,6 +1082,10 @@
      motion left on a fine pointer, so it goes too. */
   .row-actions {
     transition: none;
+  }
+
+  .press-scale:active {
+    transform: none;
   }
 }
 

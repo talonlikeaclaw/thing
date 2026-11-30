@@ -86,7 +86,7 @@ export function DayRail({ spaceId, day, today }: DayRailProps) {
  */
 export function DayStrip({ spaceId, day, today }: DayRailProps) {
   return (
-    <header className="glass mb-4 rounded-[22px] px-4 py-3 sm:px-5 sm:py-4">
+    <header className="glass mb-4 rounded-card-lg px-4 py-3 sm:px-5 sm:py-4">
       <DayRail spaceId={spaceId} day={day} today={today} />
     </header>
   );

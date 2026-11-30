@@ -1,142 +1,142 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-11-04T11:45:00Z",
+  "generatedAt": "2026-11-30T12:00:00Z",
   "title": "Design System: thing",
   "extensions": {
     "colorMeta": {
       "ground": {
         "role": "neutral",
         "displayName": "Night Ground",
-        "canonical": "#0a0e0b",
+        "canonical": "#080f09",
         "tonalRamp": [
-          "oklch(15% 0.008 130)",
-          "oklch(26% 0.008 130)",
-          "oklch(37% 0.008 130)",
-          "oklch(48% 0.008 130)",
-          "oklch(59% 0.008 130)",
-          "oklch(70% 0.008 130)",
-          "oklch(83% 0.008 130)",
-          "oklch(95% 0.008 130)"
+          "oklch(15% 0.015 150)",
+          "oklch(26% 0.015 150)",
+          "oklch(37% 0.015 150)",
+          "oklch(48% 0.015 150)",
+          "oklch(59% 0.015 150)",
+          "oklch(70% 0.015 150)",
+          "oklch(83% 0.015 150)",
+          "oklch(95% 0.015 150)"
         ]
       },
       "inset": {
         "role": "neutral",
         "displayName": "Night Inset",
-        "canonical": "#070a08",
+        "canonical": "#060b07",
         "tonalRamp": [
-          "oklch(11% 0.008 130)",
-          "oklch(22% 0.008 130)",
-          "oklch(33% 0.008 130)",
-          "oklch(44% 0.008 130)",
-          "oklch(55% 0.008 130)",
-          "oklch(67% 0.008 130)",
-          "oklch(80% 0.008 130)",
-          "oklch(94% 0.008 130)"
+          "oklch(15% 0.012 150)",
+          "oklch(26% 0.012 150)",
+          "oklch(37% 0.012 150)",
+          "oklch(48% 0.012 150)",
+          "oklch(59% 0.012 150)",
+          "oklch(70% 0.012 150)",
+          "oklch(83% 0.012 150)",
+          "oklch(95% 0.012 150)"
         ]
       },
       "surface": {
         "role": "neutral",
         "displayName": "Understory",
-        "canonical": "#151a16",
+        "canonical": "#131b14",
         "tonalRamp": [
-          "oklch(19% 0.008 130)",
-          "oklch(29% 0.008 130)",
-          "oklch(39% 0.008 130)",
-          "oklch(49% 0.008 130)",
-          "oklch(59% 0.008 130)",
-          "oklch(71% 0.008 130)",
-          "oklch(83% 0.008 130)",
-          "oklch(95% 0.008 130)"
+          "oklch(15% 0.017 150)",
+          "oklch(26% 0.017 150)",
+          "oklch(37% 0.017 150)",
+          "oklch(48% 0.017 150)",
+          "oklch(59% 0.017 150)",
+          "oklch(70% 0.017 150)",
+          "oklch(83% 0.017 150)",
+          "oklch(95% 0.017 150)"
         ]
       },
       "raised": {
         "role": "neutral",
         "displayName": "Canopy Shadow",
-        "canonical": "#1d231e",
+        "canonical": "#1a241c",
         "tonalRamp": [
-          "oklch(21% 0.008 130)",
-          "oklch(30% 0.008 130)",
-          "oklch(40% 0.008 130)",
-          "oklch(50% 0.008 130)",
-          "oklch(60% 0.008 130)",
-          "oklch(72% 0.008 130)",
-          "oklch(84% 0.008 130)",
-          "oklch(96% 0.008 130)"
+          "oklch(15% 0.02 150)",
+          "oklch(26% 0.02 150)",
+          "oklch(37% 0.02 150)",
+          "oklch(48% 0.02 150)",
+          "oklch(59% 0.02 150)",
+          "oklch(70% 0.02 150)",
+          "oklch(83% 0.02 150)",
+          "oklch(95% 0.02 150)"
         ]
       },
       "line": {
         "role": "neutral",
         "displayName": "Hairline",
-        "canonical": "#293029",
+        "canonical": "#263128",
         "tonalRamp": [
-          "oklch(25% 0.010 130)",
-          "oklch(33% 0.010 130)",
-          "oklch(42% 0.010 130)",
-          "oklch(52% 0.010 130)",
-          "oklch(62% 0.010 130)",
-          "oklch(73% 0.010 130)",
-          "oklch(85% 0.010 130)",
-          "oklch(96% 0.010 130)"
+          "oklch(15% 0.022 150)",
+          "oklch(26% 0.022 150)",
+          "oklch(37% 0.022 150)",
+          "oklch(48% 0.022 150)",
+          "oklch(59% 0.022 150)",
+          "oklch(70% 0.022 150)",
+          "oklch(83% 0.022 150)",
+          "oklch(95% 0.022 150)"
         ]
       },
       "line-strong": {
         "role": "neutral",
         "displayName": "Hairline Lit",
-        "canonical": "#3a423a",
+        "canonical": "#364438",
         "tonalRamp": [
-          "oklch(28% 0.010 130)",
-          "oklch(36% 0.010 130)",
-          "oklch(45% 0.010 130)",
-          "oklch(54% 0.010 130)",
-          "oklch(64% 0.010 130)",
-          "oklch(75% 0.010 130)",
-          "oklch(86% 0.010 130)",
-          "oklch(96% 0.010 130)"
+          "oklch(15% 0.026 150)",
+          "oklch(26% 0.026 150)",
+          "oklch(37% 0.026 150)",
+          "oklch(48% 0.026 150)",
+          "oklch(59% 0.026 150)",
+          "oklch(70% 0.026 150)",
+          "oklch(83% 0.026 150)",
+          "oklch(95% 0.026 150)"
         ]
       },
       "ink": {
         "role": "neutral",
         "displayName": "Moon Ink",
-        "canonical": "#edf1e8",
+        "canonical": "#ebf1ec",
         "tonalRamp": [
-          "oklch(18% 0.006 120)",
-          "oklch(30% 0.006 120)",
-          "oklch(42% 0.006 120)",
-          "oklch(54% 0.006 120)",
-          "oklch(66% 0.006 120)",
-          "oklch(78% 0.006 120)",
-          "oklch(88% 0.006 120)",
-          "oklch(96% 0.006 120)"
+          "oklch(15% 0.01 150)",
+          "oklch(26% 0.01 150)",
+          "oklch(37% 0.01 150)",
+          "oklch(48% 0.01 150)",
+          "oklch(59% 0.01 150)",
+          "oklch(70% 0.01 150)",
+          "oklch(83% 0.01 150)",
+          "oklch(95% 0.01 150)"
         ]
       },
       "muted": {
         "role": "neutral",
         "displayName": "Fog",
-        "canonical": "#a2ab9f",
+        "canonical": "#a0aba2",
         "tonalRamp": [
-          "oklch(20% 0.006 125)",
-          "oklch(32% 0.006 125)",
-          "oklch(44% 0.006 125)",
-          "oklch(56% 0.006 125)",
-          "oklch(68% 0.006 125)",
-          "oklch(80% 0.006 125)",
-          "oklch(89% 0.006 125)",
-          "oklch(96% 0.006 125)"
+          "oklch(15% 0.018 150)",
+          "oklch(26% 0.018 150)",
+          "oklch(37% 0.018 150)",
+          "oklch(48% 0.018 150)",
+          "oklch(59% 0.018 150)",
+          "oklch(70% 0.018 150)",
+          "oklch(83% 0.018 150)",
+          "oklch(95% 0.018 150)"
         ]
       },
       "faint": {
         "role": "neutral",
         "displayName": "Distant Fog",
-        "canonical": "#8b948b",
+        "canonical": "#8a948c",
         "tonalRamp": [
-          "oklch(17% 0.006 125)",
-          "oklch(28% 0.006 125)",
-          "oklch(39% 0.006 125)",
-          "oklch(50% 0.006 125)",
-          "oklch(61% 0.006 125)",
-          "oklch(73% 0.006 125)",
-          "oklch(85% 0.006 125)",
-          "oklch(95% 0.006 125)"
+          "oklch(15% 0.016 150)",
+          "oklch(26% 0.016 150)",
+          "oklch(37% 0.016 150)",
+          "oklch(48% 0.016 150)",
+          "oklch(59% 0.016 150)",
+          "oklch(70% 0.016 150)",
+          "oklch(83% 0.016 150)",
+          "oklch(95% 0.016 150)"
         ]
       },
       "accent": {
@@ -232,25 +232,43 @@
       "line-interactive": {
         "role": "neutral",
         "displayName": "line-interactive",
-        "tonalRamp": [],
-        "canonical": "#6a746a"
+        "tonalRamp": [
+          "oklch(15% 0.03 150)",
+          "oklch(26% 0.03 150)",
+          "oklch(37% 0.03 150)",
+          "oklch(48% 0.03 150)",
+          "oklch(59% 0.03 150)",
+          "oklch(70% 0.03 150)",
+          "oklch(83% 0.03 150)",
+          "oklch(95% 0.03 150)"
+        ],
+        "canonical": "#657668"
       },
       "ground-lift": {
         "role": "neutral",
         "displayName": "Ground Lift",
-        "canonical": "#141c16",
-        "tonalRamp": []
+        "canonical": "#121d14",
+        "tonalRamp": [
+          "oklch(15% 0.022 150)",
+          "oklch(26% 0.022 150)",
+          "oklch(37% 0.022 150)",
+          "oklch(48% 0.022 150)",
+          "oklch(59% 0.022 150)",
+          "oklch(70% 0.022 150)",
+          "oklch(83% 0.022 150)",
+          "oklch(95% 0.022 150)"
+        ]
       },
       "glass": {
         "role": "custom",
         "displayName": "Glass",
-        "canonical": "rgba(30,38,32,0.55)",
+        "canonical": "rgba(23,40,27,0.78)",
         "tonalRamp": []
       },
       "glass-strong": {
         "role": "custom",
         "displayName": "Glass Strong",
-        "canonical": "rgba(36,44,38,0.62)",
+        "canonical": "rgba(29,47,32,0.84)",
         "tonalRamp": []
       },
       "glass-edge": {
@@ -395,6 +413,10 @@
       "small": {
         "displayName": "Small",
         "purpose": "Secondary rows, hints, metadata sentences and errors; IBM Plex Sans 13/1.5."
+      },
+      "data": {
+        "displayName": "Data",
+        "purpose": "Ids, timestamps, counts and keys; Maple Mono 12px, tabular numerals, no tracking of its own so it inherits its row's line-height."
       }
     },
     "shadows": [
@@ -469,16 +491,17 @@
       "chip": "999px",
       "card": "18px",
       "sheet": "28px",
-      "record": "24px",
-      "pill": "999px"
+      "record": "22px",
+      "pill": "999px",
+      "card-lg": "22px"
     },
     "chrome": {
       "material": "frosted glass chrome over a top-lit ground",
       "surfaces": [
-        "app header: glass at 55%, blur 24px, saturate 150%, 20px radius, inset 8-12px",
-        "desktop space rail: glass at 55%, 22px radius, sticky under the header",
+        "app header: glass at 78% dark / 82% light, blur 24px, saturate 150%, 20px radius, inset 8-12px",
+        "desktop space rail: glass at 78% dark / 82% light, 22px radius, sticky under the header",
         "phone dock: glass pill at 68px, 12px above the home indicator; 44px destinations with a 32px icon seal and one 56px accent capture circle",
-        "sheets and dialogs: glass-strong at 62%, 28px radius, blur 20px, transparent scrim with a 5px blur and brightness 0.9 (0.96 light), no fill",
+        "sheets and dialogs: glass-strong at 84% dark / 86% light, 28px radius, blur 18-20px, transparent scrim blurred 5px and dimmed 55% dark / 80% light, no fill",
         "command palette, menus, toasts, save row, bulk bar: glass or glass-strong with one lit edge"
       ],
       "blur": "24px chrome / 18-20px menus and sheets, saturate 150-160%",

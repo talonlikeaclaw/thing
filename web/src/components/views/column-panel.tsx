@@ -190,7 +190,7 @@ export function ColumnPanel({
       <Button
         type="button"
         variant="ghost"
-        className="mt-2 min-h-9 w-full justify-start px-2 text-[12px] pointer-coarse:min-h-11"
+        className="mt-2 min-h-9 w-full justify-start px-2 text-data pointer-coarse:min-h-11"
         disabled={disabled}
         onClick={onAddProperty}
       >
@@ -321,7 +321,7 @@ export function ColumnPanel({
       </div>
 
       {coarse ? (
-        <p className="mt-3 text-[12px] text-faint">Column widths are set on a wide screen.</p>
+        <p className="mt-3 text-data text-faint">Column widths are set on a wide screen.</p>
       ) : null}
 
       {promoteProperty ? (

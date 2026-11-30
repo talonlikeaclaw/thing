@@ -913,7 +913,7 @@ export function TableView({
           <div className="min-w-0 flex-1">{compactStatus}</div>
         ) : (
           <p
-            className="min-w-0 flex-1 truncate text-[12px] text-muted"
+            className="min-w-0 flex-1 truncate text-data text-muted"
             title="Swipe the table sideways to see every column. Use the ⋯ menu for row actions."
           >
             {selecting ? "Tap the boxes to select rows" : "Swipe for columns · ⋯ for actions"}
@@ -1100,7 +1100,7 @@ export function TableView({
                 <button
                   type="button"
                   aria-label="New property"
-                  className="inline-flex min-h-8 w-full items-center gap-1 rounded-[8px] px-1 text-[12px] whitespace-nowrap text-faint transition-colors hover:bg-raised hover:text-accent pointer-coarse:min-h-11"
+                  className="inline-flex min-h-8 w-full items-center gap-1 rounded-[8px] px-1 text-data whitespace-nowrap text-faint transition-colors hover:bg-raised hover:text-accent pointer-coarse:min-h-11"
                   onClick={onAddProperty}
                 >
                   <Plus aria-hidden size={13} />
@@ -1390,7 +1390,7 @@ export function TableView({
       </table>
     </div>
     {rows.length > 0 || (!compact && moreRight) ? (
-      <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-[12px] text-muted">
+      <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-data text-muted">
         {rows.length > 0 && footerShown ? (
           <p>
             {total > rows.length

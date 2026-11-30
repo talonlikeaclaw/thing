@@ -423,7 +423,7 @@ export function ViewTabs({
             )
           ) : null}
 
-          <p className="max-w-[62ch] text-[12px] text-muted">
+          <p className="max-w-[62ch] text-data text-muted">
             The new view starts with the current default view's columns, filter and sort.
             The kind is fixed after creation.
           </p>

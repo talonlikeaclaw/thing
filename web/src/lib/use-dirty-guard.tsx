@@ -82,7 +82,7 @@ export function useDirtyGuard(
         aria-modal="true"
         aria-labelledby="dirty-guard-title"
         aria-describedby="dirty-guard-body"
-        className="glass-strong w-full max-w-[26rem] rounded-[22px] p-5"
+        className="glass-strong w-full max-w-[26rem] rounded-card-lg p-5"
       >
         <h2 id="dirty-guard-title" className="text-[16px] font-medium">
           Unsaved changes

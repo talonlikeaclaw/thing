@@ -63,7 +63,7 @@ export function CalendarView({
           <Button
             type="button"
             variant="ghost"
-            className="min-h-8 w-fit px-3 text-[12px] pointer-coarse:min-h-11"
+            className="min-h-8 w-fit px-3 text-data pointer-coarse:min-h-11"
             onClick={onOpenSettings}
           >
             Open view settings
@@ -171,7 +171,7 @@ export function CalendarView({
       }
       onMonthChange={onMonthChange}
       footer={
-        <p className="mt-2 text-[12px] text-faint">
+        <p className="mt-2 text-data text-faint">
           {undated === 0
             ? "Every record in this view has a date."
             : `${undated} ${undated === 1 ? "record has" : "records have"} no ${dateProperty.name}.`}

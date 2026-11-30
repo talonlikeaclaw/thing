@@ -76,16 +76,24 @@ export const CHANGELOG: ChangelogEntry[] = [
         ],
       },
       {
-        title: "Properties panel",
-        intro: "The phone's property band keeps one rhythm.",
+        title: "Touch and reading",
+        intro: "Small controls keep their target and their meaning.",
         items: [
           {
-            lead: "Even padding",
-            body: "The band uses 12px above and below its heading, so the chevron is centered and the actions and fields follow at the same measure.",
+            lead: "The dock clears the edges",
+            body: "On a phone held sideways, the floating dock now clears the notch and the rounded corners on both sides.",
           },
           {
-            lead: "Even margins",
-            body: "The raised property group keeps a 16px gap above and below it, so it no longer floats closer to the record details than to the body.",
+            lead: "Readable counts",
+            body: "The count beside a view tab no longer drops below the smallest text size.",
+          },
+          {
+            lead: "Reorder keeps your place",
+            body: "While the up and down controls rest after a move, the keyboard focus stays on the control instead of falling back to the page.",
+          },
+          {
+            lead: "Named for a screen reader",
+            body: "The Schedule badge now says how many tasks are overdue, and the space's loading line is announced as a status.",
           },
         ],
       },

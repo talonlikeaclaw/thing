@@ -130,7 +130,7 @@ export function IconPicker({
                   ? "border-accent/50 bg-accent-wash text-accent-on-wash hover:border-accent hover:text-accent-on-wash"
                   : "border-line-interactive text-muted hover:border-line-strong hover:text-ink aria-expanded:border-line-strong",
               )
-            : "flex h-8 shrink-0 items-center justify-center gap-1.5 rounded-[10px] border border-dashed border-line-interactive px-1.5 text-[12px] text-muted transition-colors hover:border-line-strong hover:text-ink aria-expanded:border-line-strong disabled:cursor-not-allowed disabled:opacity-50 max-sm:w-full sm:justify-start pointer-coarse:h-11 pointer-coarse:px-2"
+            : "flex h-8 shrink-0 items-center justify-center gap-1.5 rounded-[10px] border border-dashed border-line-interactive px-1.5 text-data text-muted transition-colors hover:border-line-strong hover:text-ink aria-expanded:border-line-strong disabled:cursor-not-allowed disabled:opacity-50 max-sm:w-full sm:justify-start pointer-coarse:h-11 pointer-coarse:px-2"
         : "flex h-10 w-full items-center gap-2 rounded-[10px] border border-line-interactive/70 bg-raised/40 px-2 text-left transition-colors hover:border-line-strong focus:border-accent disabled:cursor-not-allowed disabled:opacity-50 pointer-coarse:h-11",
     ),
   };

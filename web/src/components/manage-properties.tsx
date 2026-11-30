@@ -179,7 +179,7 @@ export function ManageProperties({
                     <Button
                       type="button"
                       variant="ghost"
-                      className="min-h-9 shrink-0 px-2 text-[12px] pointer-coarse:min-h-11"
+                      className="min-h-9 shrink-0 px-2 text-data pointer-coarse:min-h-11"
                       disabled={pendingKey !== null}
                       onClick={() => setAdding(true)}
                     >

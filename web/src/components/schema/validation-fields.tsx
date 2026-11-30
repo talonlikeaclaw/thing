@@ -219,7 +219,7 @@ export function ValidationFields({
         </label>
       ) : null}
 
-      <p className="text-[12px] leading-[1.5] text-muted">
+      <p className="text-data leading-[1.5] text-muted">
         A value that breaks these rules is refused where it is written.
       </p>
     </div>

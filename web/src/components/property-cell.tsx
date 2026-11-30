@@ -187,14 +187,14 @@ export function PropertyCell({
                         <SheetCloseButton label={`Close ${property.name} editor`} />
                         <div className="min-w-0">
                           <SheetTitle className="truncate">{property.name}</SheetTitle>
-                          <p className="mt-0.5 truncate text-[12px] text-muted">{rowTitle}</p>
+                          <p className="mt-0.5 truncate text-data text-muted">{rowTitle}</p>
                         </div>
                       </>
                     ) : (
                       <>
                         <div className="min-w-0">
                           <SheetTitle className="truncate">{property.name}</SheetTitle>
-                          <p className="mt-0.5 truncate text-[12px] text-muted">{rowTitle}</p>
+                          <p className="mt-0.5 truncate text-data text-muted">{rowTitle}</p>
                         </div>
                         <SheetCloseButton label={`Close ${property.name} editor`} />
                       </>
@@ -517,7 +517,7 @@ export function PropertyValue({
           property.format === "date" ||
           property.format === "datetime") &&
           "tnum",
-        property.format === "relation" && "font-mono text-[12px]",
+        property.format === "relation" && "font-mono text-data",
         property.format === "url" || property.format === "email" ? "text-muted" : "",
         due ? dueTone(due.status) : "",
       )}

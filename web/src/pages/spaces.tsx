@@ -50,7 +50,7 @@ function SpaceRow({ space }: { space: SpaceSummary }) {
       {open ? (
         <dl
           id={noteId}
-          className="mb-3 grid grid-cols-[5rem_minmax(0,1fr)] gap-x-3 gap-y-1 border-l border-line pl-3 font-mono text-[12px] text-muted"
+          className="mb-3 grid grid-cols-[5rem_minmax(0,1fr)] gap-x-3 gap-y-1 border-l border-line pl-3 font-mono text-data text-muted"
         >
           <dt className="text-faint">id</dt>
           <dd className="break-all">{space.id}</dd>
@@ -125,7 +125,7 @@ export function SpaceListPage() {
         }
       />
 
-      <div className="mt-4 rounded-[22px] border border-line bg-surface p-5 sm:p-6">
+      <div className="mt-4 rounded-card-lg border border-line bg-surface p-5 sm:p-6">
         <div
           aria-hidden
           className="grid grid-cols-[3.5rem_minmax(0,1fr)] gap-3 border-b rule pb-2 md:grid-cols-[5rem_minmax(0,1fr)]"
@@ -162,7 +162,7 @@ export function SpaceListPage() {
         )}
       </div>
 
-      <section aria-labelledby="new-space" className="glass mt-6 rounded-[22px] p-5 sm:p-6">
+      <section aria-labelledby="new-space" className="glass mt-6 rounded-card-lg p-5 sm:p-6">
         <h2 id="new-space" className="text-[17px] font-medium">
           Start a space
         </h2>

@@ -113,7 +113,7 @@ export function TimezonePicker({
       {showDeviceZone && device !== value ? (
         <button
           type="button"
-          className="w-fit text-left text-[12px] text-muted underline decoration-line-strong underline-offset-2 transition-colors hover:text-ink disabled:opacity-50 pointer-coarse:min-h-11"
+          className="w-fit text-left text-data text-muted underline decoration-line-strong underline-offset-2 transition-colors hover:text-ink disabled:opacity-50 pointer-coarse:min-h-11"
           disabled={disabled}
           onClick={() => onValueChange(device)}
         >

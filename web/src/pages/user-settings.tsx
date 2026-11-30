@@ -38,12 +38,12 @@ export function UserSettingsPage() {
     <div className="settle mx-auto max-w-[64ch]">
       <PageHeader title="Account settings" />
 
-      <section aria-labelledby="account-identity" className="mt-8 rounded-[22px] border border-line bg-surface p-5 sm:p-6">
+      <section aria-labelledby="account-identity" className="mt-8 rounded-card-lg border border-line bg-surface p-5 sm:p-6">
         <SectionRule id="account-identity" title="Account" />
         {user ? (
           <div className="mt-4 grid gap-2">
             <p className="text-[17px]">{user.name}</p>
-            <p className="font-mono text-[12px] text-muted">{user.email}</p>
+            <p className="font-mono text-data text-muted">{user.email}</p>
             <p className="text-[13px] text-muted">
               Sign-in details are managed by the server. The profile theme below is stored with
               your account; handedness stays in this browser.
@@ -54,7 +54,7 @@ export function UserSettingsPage() {
         )}
       </section>
 
-      <section aria-labelledby="account-appearance" className="mt-8 rounded-[22px] border border-line bg-surface p-5 sm:p-6">
+      <section aria-labelledby="account-appearance" className="mt-8 rounded-card-lg border border-line bg-surface p-5 sm:p-6">
         <SectionRule id="account-appearance" title="Appearance" />
         <fieldset className="mt-4">
           <legend id="profile-theme" className="label">

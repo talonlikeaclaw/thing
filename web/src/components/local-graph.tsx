@@ -202,7 +202,7 @@ export function LocalGraph({
             y={centerPoint.y + 26}
             textAnchor="middle"
             fill="currentColor"
-            className="text-[12px] text-ink"
+            className="text-data text-ink"
           >
             {clipLabel(center.title)}
           </text>
@@ -255,7 +255,7 @@ export function LocalGraph({
                   textAnchor={onLeft ? "end" : "start"}
                   dominantBaseline="middle"
                   fill="currentColor"
-                  className="text-[12px] text-muted group-hover:text-accent group-focus-visible:text-accent"
+                  className="text-data text-muted group-hover:text-accent group-focus-visible:text-accent"
                 >
                   {clipLabel(node.title, dense ? labelLimit : LABEL_CHARS)}
                 </text>
@@ -268,7 +268,7 @@ export function LocalGraph({
       {graph.hidden > 0 ? (
         <button
           type="button"
-          className="mt-1 min-h-11 text-left text-[12px] text-muted underline decoration-line-strong transition-colors hover:text-ink pointer-fine:min-h-0"
+          className="mt-1 min-h-11 text-left text-data text-muted underline decoration-line-strong transition-colors hover:text-ink pointer-fine:min-h-0"
           onClick={() => {
             const rows = document.getElementById("links-rows");
             rows?.scrollIntoView({ behavior: "smooth", block: "start" });

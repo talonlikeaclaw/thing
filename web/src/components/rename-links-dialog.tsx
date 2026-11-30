@@ -163,7 +163,7 @@ export function RenameLinksDialog({
                           ×{mention.count}
                         </span>
                       </span>
-                      <span className="text-[12px] text-muted">
+                      <span className="text-data text-muted">
                         {names.get(mention.type) ?? mention.type} ·{" "}
                         {mention.count === 1 ? "1 mention" : `${mention.count} mentions`}
                       </span>

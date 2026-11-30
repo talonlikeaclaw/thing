@@ -67,7 +67,7 @@ export function RecurrenceInput({
   return (
     <div className="grid gap-1.5">
       <div className={row}>
-        <span className="text-[12px] text-muted">Every</span>
+        <span className="text-data text-muted">Every</span>
         <div className="flex items-center gap-1.5">
         <input
           aria-label="Recurrence interval"
@@ -110,7 +110,7 @@ export function RecurrenceInput({
       </div>
 
       {draft.kind === "weekly" ? (
-        <label className={cn(row, "text-[12px] text-muted")}>
+        <label className={cn(row, "text-data text-muted")}>
           on
           <select
             aria-label="Recurrence weekday"
@@ -131,7 +131,7 @@ export function RecurrenceInput({
       ) : null}
 
       {draft.kind === "monthly" ? (
-        <label className={cn(row, "text-[12px] text-muted")}>
+        <label className={cn(row, "text-data text-muted")}>
           on day
           <input
             aria-label="Recurrence day of month"
@@ -151,13 +151,13 @@ export function RecurrenceInput({
       ) : null}
 
       {error ? (
-        <p role="alert" className="text-[12px] text-danger">
+        <p role="alert" className="text-data text-danger">
           {error}
         </p>
       ) : null}
 
       {showHint ? (
-        <p className="max-w-[26rem] text-[12px] leading-snug text-faint">
+        <p className="max-w-[26rem] text-data leading-snug text-faint">
           Completed late? The next date counts from today. Early completion keeps the planned
           date.
         </p>

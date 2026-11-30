@@ -59,7 +59,7 @@ export function DayWriteNote({
       to={`/s/${spaceId}/daily/${day}`}
       aria-label="Write this day's note"
       className={cn(
-        "flex min-h-10 w-full min-w-0 items-center gap-1.5 rounded-[10px] border border-dashed border-line-interactive/70 px-2 py-1.5 text-[12px] text-accent transition-colors hover:border-line-strong hover:bg-raised/60 pointer-coarse:min-h-11",
+        "flex min-h-10 w-full min-w-0 items-center gap-1.5 rounded-[10px] border border-dashed border-line-interactive/70 px-2 py-1.5 text-data text-accent transition-colors hover:border-line-strong hover:bg-raised/60 pointer-coarse:min-h-11",
         className,
       )}
     >

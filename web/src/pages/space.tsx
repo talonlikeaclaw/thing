@@ -124,7 +124,7 @@ export function SpacePage() {
             activity.isSuccess && written.length === 0 && "xl:col-span-12",
           )}
         >
-          <div className="h-full rounded-[22px] border border-line bg-surface p-5 sm:p-6">
+          <div className="h-full rounded-card-lg border border-line bg-surface p-5 sm:p-6">
           <div className="flex items-baseline justify-between gap-3 pb-3">
             <h2 id="space-types" className="label text-faint">
               Types
@@ -161,7 +161,7 @@ export function SpacePage() {
         {activity.isSuccess && written.length === 0 ? null : (
           <aside
             aria-labelledby="space-activity"
-            className="glass rounded-[22px] p-5 xl:col-span-4 xl:col-start-9 xl:row-span-2 xl:row-start-1"
+            className="glass rounded-card-lg p-5 xl:col-span-4 xl:col-start-9 xl:row-span-2 xl:row-start-1"
           >
             <div className="flex items-baseline justify-between gap-3 pb-3">
               <h2 id="space-activity" className="label text-faint">
@@ -210,7 +210,7 @@ export function SpacePage() {
         <section
           aria-labelledby="space-graph"
           className={cn(
-            "rounded-[22px] border border-line bg-surface p-5 sm:p-6 xl:col-span-8 xl:col-start-1 xl:row-start-2",
+            "rounded-card-lg border border-line bg-surface p-5 sm:p-6 xl:col-span-8 xl:col-start-1 xl:row-start-2",
             activity.isSuccess && written.length === 0 && "xl:col-span-12",
           )}
         >
@@ -377,7 +377,7 @@ function Onboarding({ spaceId, canEdit }: { spaceId: string; canEdit: boolean })
           >
             Create your first type
           </Button>
-          <p className="text-[12px] text-faint">
+          <p className="text-data text-faint">
             CSV import appears on a type page once a type exists.
           </p>
         </div>

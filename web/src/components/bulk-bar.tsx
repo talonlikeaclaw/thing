@@ -41,7 +41,7 @@ interface BulkBarProps {
 }
 
 const field =
-  "h-8 rounded-[10px] border border-line-interactive/70 bg-raised/40 px-1.5 text-[12px] text-ink pointer-coarse:h-11 pointer-coarse:text-[16px]";
+  "h-8 rounded-[10px] border border-line-interactive/70 bg-raised/40 px-1.5 text-data text-ink pointer-coarse:h-11 pointer-coarse:text-[16px]";
 
 /**
  * The selection band. Bulk actions fan out over the per-object endpoints, so
@@ -242,7 +242,7 @@ export function BulkBar({
   return (
     <section
       aria-label="Bulk actions"
-      className="glass-strong pointer-events-auto rounded-[22px] px-3 py-2.5"
+      className="glass-strong pointer-events-auto rounded-card-lg px-3 py-2.5"
     >
       <ThumbRow className="flex-wrap items-center gap-x-2 gap-y-2">
         <span className="label tnum mr-1">{count} selected</span>
@@ -315,7 +315,7 @@ export function BulkBar({
         >
           <ThumbRow className="flex-wrap items-start justify-between gap-x-4 gap-y-2">
             <div className="min-w-[16rem] flex-1">
-              <p id="bulk-property-title" className="text-[12px] font-medium text-ink">
+              <p id="bulk-property-title" className="text-data font-medium text-ink">
                 Set a property on {count} {plural(count)}
               </p>
               <p className="mt-0.5 text-[11px] text-muted">
@@ -327,7 +327,7 @@ export function BulkBar({
               <Button
                 type="button"
                 variant="ghost"
-                className="min-h-8 px-3 text-[12px] pointer-coarse:min-h-11"
+                className="min-h-8 px-3 text-data pointer-coarse:min-h-11"
                 onClick={closePanel}
               >
                 Close
@@ -335,7 +335,7 @@ export function BulkBar({
               <Button
                 type="button"
                 variant="ghost"
-                className="min-h-8 px-3 text-[12px] pointer-coarse:min-h-11"
+                className="min-h-8 px-3 text-data pointer-coarse:min-h-11"
                 disabled={busy || required}
                 title={
                   required
@@ -349,7 +349,7 @@ export function BulkBar({
               <Button
                 ref={applyRef}
                 type="button"
-                className="min-h-8 px-3 text-[12px] pointer-coarse:min-h-11"
+                className="min-h-8 px-3 text-data pointer-coarse:min-h-11"
                 disabled={busy}
                 aria-describedby="bulk-property-status"
                 onClick={applyDraft}
@@ -410,7 +410,7 @@ export function BulkBar({
                   <Button
                     type="button"
                     variant="ghost"
-                    className="min-h-8 px-2.5 text-[12px] pointer-coarse:min-h-11"
+                    className="min-h-8 px-2.5 text-data pointer-coarse:min-h-11"
                     disabled={busy}
                     onClick={() => {
                       setEditing(true);

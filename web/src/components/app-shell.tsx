@@ -416,7 +416,7 @@ function AppFrame({ spaceId }: { spaceId: string | undefined }) {
                         render={
                           <Button
                             variant="ghost"
-                            aria-label="Account menu"
+                            aria-label={`Account menu: ${me.data?.email ?? "Account"}`}
                             className="min-h-11 min-w-11 px-2 text-[13px] sm:min-h-8 sm:min-w-0 sm:px-3 pointer-coarse:min-h-11"
                           />
                         }
@@ -521,7 +521,7 @@ function ShellFooter() {
           >
             Changelog
           </Link>
-          <span className="font-mono text-[12px] tnum text-faint">v{__APP_VERSION__}</span>
+          <span className="font-mono text-data tnum text-faint">v{__APP_VERSION__}</span>
         </div>
       </div>
     </footer>

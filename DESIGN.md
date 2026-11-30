@@ -62,9 +62,15 @@ typography:
     fontWeight: 500
     lineHeight: 1.5
     letterSpacing: "0.09em"
+  data:
+    fontFamily: "Maple Mono, ui-monospace, monospace"
+    fontSize: "12px"
+    fontWeight: 400
+    lineHeight: "inherit"
 rounded:
   field: "12px"
   card: "18px"
+  card-lg: "22px"
   sheet: "28px"
   pill: "999px"
 spacing:
@@ -442,7 +448,7 @@ The space map offers one view control of its own beside the zoom cluster: a titl
 five best-connected records; titles off, it draws every record as a dot, because the shape
 is what the hidden names leave room for.
 
-**The Record Sheet.** One matte card at 24px radius. Inside: an identity band, the
+**The Record Sheet.** One matte card at 22px radius. Inside: an identity band, the
 schedule strip, a raised property band, the body glass shell, and Links and History in
 raised bands. On a phone the property band follows the schedule and stays folded to its
 chevron heading until opened; at `xl` it is the 4/12 margin beside the body. It holds one
@@ -853,7 +859,8 @@ margin panel explaining the file-backed model.
 Spacing uses one 4px scale: `--space-1` 4, `--space-2` 8, `--space-3` 12, `--space-4` 16,
 `--space-5` 24, `--space-6` 32, `--space-7` 48, `--space-8` 64. Tight groups use 4–8px,
 a label group 8px, fields 16px, sections 32px, page bands 48–64px. More space above a
-heading than below it.
+heading than below it. A control that must stay compact may use the 6px and 10px
+half-steps; no section, band or card gap does.
 
 ## Materials and elevation
 

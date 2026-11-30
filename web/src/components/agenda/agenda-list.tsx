@@ -79,14 +79,14 @@ export function AgendaList({
   return (
     <div className="mt-6 grid gap-4">
       {filterLabel && rows.length === 0 ? (
-        <div className="max-w-[52ch] rounded-[22px] border border-line bg-surface p-4 sm:p-5">
+        <div className="max-w-[52ch] rounded-card-lg border border-line bg-surface p-4 sm:p-5">
           <p className="text-[13px] text-muted">
             No {filterLabel} work in the next {horizon} days.
           </p>
           {onClearFilter ? <ClearFilterButton onClick={onClearFilter} /> : null}
         </div>
       ) : clear ? (
-        <div className="rounded-[22px] border border-line bg-surface p-4 sm:p-5">
+        <div className="rounded-card-lg border border-line bg-surface p-4 sm:p-5">
           <p className="text-[15px] text-ink">
             Nothing scheduled in the next {horizon} days.
           </p>
@@ -137,17 +137,17 @@ export function AgendaList({
         </>
       )}
       {laterCount > 0 ? (
-        <div className="rounded-[22px] border border-line bg-surface px-4 py-1.5 sm:px-5">
+        <div className="rounded-card-lg border border-line bg-surface px-4 py-1.5 sm:px-5">
           {horizon < 30 ? (
             <button
               type="button"
-              className="inline-flex min-h-11 w-fit items-center font-mono text-[12px] text-faint underline decoration-line-strong underline-offset-2 transition-colors hover:text-ink pointer-coarse:min-h-11"
+              className="inline-flex min-h-11 w-fit items-center font-mono text-data text-faint underline decoration-line-strong underline-offset-2 transition-colors hover:text-ink pointer-coarse:min-h-11"
               onClick={() => onHorizonChange(30)}
             >
               {laterCount} more due later · show 30 days
             </button>
           ) : (
-            <p className="py-2 font-mono text-[12px] text-faint">{laterCount} more due later</p>
+            <p className="py-2 font-mono text-data text-faint">{laterCount} more due later</p>
           )}
         </div>
       ) : null}
@@ -185,7 +185,7 @@ function Bucket({
     return (
       <section
         aria-label={title}
-        className="rounded-[22px] border border-line bg-surface px-4 py-3 sm:px-5 sm:py-4"
+        className="rounded-card-lg border border-line bg-surface px-4 py-3 sm:px-5 sm:py-4"
       >
         <div className="flex items-baseline justify-between gap-3">
           <h2 className="text-[17px] font-medium text-muted">{title}</h2>
@@ -198,7 +198,7 @@ function Bucket({
   return (
     <section
       aria-label={title}
-      className="rounded-[22px] border border-line bg-surface px-4 py-3 sm:px-5 sm:py-4"
+      className="rounded-card-lg border border-line bg-surface px-4 py-3 sm:px-5 sm:py-4"
     >
       <div className="flex items-baseline justify-between gap-3">
         <h2 className="text-[17px] font-medium">{title}</h2>
@@ -270,7 +270,7 @@ function AgendaEntry({
             <span className="min-w-0 truncate text-[15px] font-medium group-hover:underline">
               {row.title}
             </span>
-            <span className="font-mono text-[12px] text-faint">
+            <span className="font-mono text-data text-faint">
               {row.type_icon ? (
                 <span aria-hidden className="mr-1">
                   {row.type_icon}
@@ -280,7 +280,7 @@ function AgendaEntry({
             </span>
           </span>
         </Link>
-        <span className="mt-1 flex flex-wrap items-baseline gap-x-3 gap-y-1 font-mono text-[12px]">
+        <span className="mt-1 flex flex-wrap items-baseline gap-x-3 gap-y-1 font-mono text-data">
           {dayLinks ? (
             <Link
               to={`/s/${spaceId}/daily/${row.due_date}`}

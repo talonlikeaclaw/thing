@@ -35,7 +35,7 @@ export const cardMenuItem =
   "w-full rounded-[8px] px-2 py-1.5 text-left hover:bg-[var(--color-accent-wash-hover)] focus:bg-[var(--color-accent-wash-hover)] focus:outline-none pointer-coarse:min-h-11";
 
 const button =
-  "card-action inline-flex h-8 w-8 items-center justify-center rounded-full transition-[background-color,color,transform] duration-[var(--duration-fast)] ease-[var(--ease-out)] active:scale-[0.96] disabled:cursor-not-allowed disabled:opacity-50 pointer-coarse:h-11 pointer-coarse:w-11";
+  "card-action press-scale inline-flex h-8 w-8 items-center justify-center rounded-full transition-[background-color,color,transform] duration-[var(--duration-fast)] ease-[var(--ease-out)] disabled:cursor-not-allowed disabled:opacity-50 pointer-coarse:h-11 pointer-coarse:w-11";
 
 /** The pane's glyph treatment, then any per-surface modifiers. */
 function buttonClass(onImage: boolean, extra?: string | false) {

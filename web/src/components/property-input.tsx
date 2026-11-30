@@ -38,7 +38,7 @@ export function PropertyInput(props: PropertyInputProps) {
   // A computed property has no editable value. Callers never open this input
   // for one; if a new surface does, the note is the safe answer.
   if (isComputed(props.property)) {
-    return <span className="text-[12px] text-faint">Calculated, not editable.</span>;
+    return <span className="text-data text-faint">Calculated, not editable.</span>;
   }
 
   switch (props.property.format) {
@@ -295,7 +295,7 @@ function SelectInput({
         </button>
       ) : null}
       {create.error ? (
-        <p role="alert" className="px-2 py-1 text-[12px] text-danger">
+        <p role="alert" className="px-2 py-1 text-data text-danger">
           {readError(create.error)}
         </p>
       ) : null}
@@ -356,7 +356,7 @@ function MultiSelectInput({ property, value, onCommit, onCancel }: PropertyInput
     <div className="grid gap-1.5">
       <div className="max-h-52 overflow-auto">
         {(property.options ?? []).length === 0 ? (
-          <p className="text-[12px] text-muted">No options yet; add them in Types & properties.</p>
+          <p className="text-data text-muted">No options yet; add them in Types & properties.</p>
         ) : (
           (property.options ?? []).map((option) => (
             <label
@@ -443,9 +443,9 @@ function MemberInput({ spaceId, property, value, onCommit, onCancel }: PropertyI
       />
       <div className="max-h-52 overflow-auto">
         {space.isPending ? (
-          <p className="px-1 py-1 text-[12px] text-muted">Reading members…</p>
+          <p className="px-1 py-1 text-data text-muted">Reading members…</p>
         ) : visible.length === 0 ? (
-          <p className="px-1 py-1 text-[12px] text-muted">No matching people.</p>
+          <p className="px-1 py-1 text-data text-muted">No matching people.</p>
         ) : (
           visible.map((person) => (
             <button
@@ -470,7 +470,7 @@ function MemberInput({ spaceId, property, value, onCommit, onCancel }: PropertyI
         <button
           type="button"
           className={cn(
-            "mt-2 pt-1 text-[12px] text-faint hover:text-ink pointer-coarse:min-h-11 pointer-coarse:text-[13px] max-sm:min-h-11 max-sm:text-[13px]",
+            "mt-2 pt-1 text-data text-faint hover:text-ink pointer-coarse:min-h-11 pointer-coarse:text-[13px] max-sm:min-h-11 max-sm:text-[13px]",
             handedness === "left" ? "text-left" : "text-right",
           )}
           onClick={() => onCommit(null, "")}
@@ -543,9 +543,9 @@ function RelationInput({ spaceId, property, value, onCommit, onCancel }: Propert
       />
       <div className="max-h-52 overflow-auto">
         {loading ? (
-          <p className="px-1 py-1 text-[12px] text-muted">Reading records…</p>
+          <p className="px-1 py-1 text-data text-muted">Reading records…</p>
         ) : visible.length === 0 ? (
-          <p className="px-1 py-1 text-[12px] text-muted">No matching records.</p>
+          <p className="px-1 py-1 text-data text-muted">No matching records.</p>
         ) : (
           visible.map((choice) => (
             <button
@@ -570,7 +570,7 @@ function RelationInput({ spaceId, property, value, onCommit, onCancel }: Propert
         <button
           type="button"
           className={cn(
-            "mt-2 pt-1 text-[12px] text-faint hover:text-ink pointer-coarse:min-h-11 pointer-coarse:text-[13px] max-sm:min-h-11 max-sm:text-[13px]",
+            "mt-2 pt-1 text-data text-faint hover:text-ink pointer-coarse:min-h-11 pointer-coarse:text-[13px] max-sm:min-h-11 max-sm:text-[13px]",
             handedness === "left" ? "text-left" : "text-right",
           )}
           onClick={() => onCommit(null, "")}

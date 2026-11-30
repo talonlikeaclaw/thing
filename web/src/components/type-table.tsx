@@ -915,7 +915,7 @@ export function TypeTable({
           <Button
             type="button"
             variant="ghost"
-            className="min-h-8 shrink-0 px-2.5 text-[12px] pointer-coarse:min-h-11"
+            className="min-h-8 shrink-0 px-2.5 text-data pointer-coarse:min-h-11"
             onClick={clearQuery}
             title="Clear search, filters and sorts"
           >
@@ -926,7 +926,7 @@ export function TypeTable({
           <Button
             type="button"
             aria-label="Save view"
-            className="min-h-8 shrink-0 px-3 text-[12px] pointer-coarse:min-h-11"
+            className="min-h-8 shrink-0 px-3 text-data pointer-coarse:min-h-11"
             disabled={updateView.isPending}
             onClick={saveQuery}
           >
@@ -969,7 +969,7 @@ export function TypeTable({
         and filter — beside it, then the state of the query and the saved views
         on the card's bottom edge.
       */}
-      <div className="glass mt-2 rounded-[22px] px-3 py-3 sm:px-4">
+      <div className="glass mt-2 rounded-card-lg px-3 py-3 sm:px-4">
         <div className="flex flex-col gap-[var(--space-2)] sm:flex-row sm:items-center">
           <div className="min-w-0 sm:flex-1">{searchNode}</div>
           <div className="grid grid-cols-2 gap-[var(--space-2)] sm:flex sm:shrink-0 sm:items-center">
@@ -1160,7 +1160,7 @@ export function TypeTable({
                   <Button
                     type="button"
                     variant="ghost"
-                    className="min-h-8 px-3 text-[12px] pointer-coarse:min-h-11"
+                    className="min-h-8 px-3 text-data pointer-coarse:min-h-11"
                     onClick={clearFilter}
                   >
                     Clear filters
@@ -1170,7 +1170,7 @@ export function TypeTable({
                   <Button
                     type="button"
                     variant="ghost"
-                    className="min-h-8 px-3 text-[12px] pointer-coarse:min-h-11"
+                    className="min-h-8 px-3 text-data pointer-coarse:min-h-11"
                     onClick={clearSearch}
                   >
                     Clear search
@@ -1327,7 +1327,7 @@ export function TypeTable({
                 type="button"
                 variant="ghost"
                 aria-label="Previous page"
-                className="min-h-8 px-3 text-[12px] pointer-coarse:min-h-11"
+                className="min-h-8 px-3 text-data pointer-coarse:min-h-11"
                 disabled={page <= 1}
                 onClick={() => goPage(page - 1)}
               >
@@ -1337,7 +1337,7 @@ export function TypeTable({
                 type="button"
                 variant="ghost"
                 aria-label="Next page"
-                className="min-h-8 px-3 text-[12px] pointer-coarse:min-h-11"
+                className="min-h-8 px-3 text-data pointer-coarse:min-h-11"
                 disabled={page >= pageCount(total)}
                 onClick={() => goPage(page + 1)}
               >

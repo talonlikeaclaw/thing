@@ -70,7 +70,7 @@ export function InlineError({ error, onRetry }: InlineErrorProps) {
       {onRetry ? (
         <button
           type="button"
-          className="min-h-11 text-[12px] text-muted underline decoration-line-strong hover:text-ink pointer-fine:min-h-0"
+          className="min-h-11 text-data text-muted underline decoration-line-strong hover:text-ink pointer-fine:min-h-0"
           onClick={onRetry}
         >
           Retry

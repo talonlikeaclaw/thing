@@ -656,7 +656,7 @@ export function ComputedFields({
               );
             })}
           </div>
-          <p aria-live="polite" className="text-[12px] leading-4 text-muted">
+          <p aria-live="polite" className="text-data leading-4 text-muted">
             {KIND_STORY[draft.kind]}
           </p>
         </div>
@@ -681,7 +681,7 @@ export function ComputedFields({
         <>
           {draft.kind === "formula" ? (
             <>
-              <div className="[&_textarea]:font-mono [&_textarea]:text-[12px]">
+              <div className="[&_textarea]:font-mono [&_textarea]:text-data">
                 <TextAreaField
                   label="Expression"
                   name={`${idPrefix}-expression`}
@@ -736,7 +736,7 @@ export function ComputedFields({
                   ))}
                 </div>
               ) : null}
-              <div className="rounded-[12px] border border-line/80 bg-raised/30 px-3 py-2 text-[12px]">
+              <div className="rounded-[12px] border border-line/80 bg-raised/30 px-3 py-2 text-data">
                 <div
                   role="tablist"
                   aria-label="Insert categories"
@@ -905,7 +905,7 @@ export function ComputedFields({
           ) : (
             <>
               {relations.length === 0 ? (
-                <p className="max-w-[62ch] rounded-[12px] bg-raised/30 px-3 py-2 text-[12px] leading-5 text-muted">
+                <p className="max-w-[62ch] rounded-[12px] bg-raised/30 px-3 py-2 text-data leading-5 text-muted">
                   This type has no relation column, so there are no linked records to summarise.
                   Add a relation property to this type first — choose{" "}
                   <span className="text-ink">Stored</span> and the Relation format — then
@@ -914,7 +914,7 @@ export function ComputedFields({
               ) : (
                 <>
                   {existing ? (
-                    <p className="max-w-[62ch] rounded-[12px] bg-raised/30 px-3 py-2 text-[12px] leading-5 text-muted">
+                    <p className="max-w-[62ch] rounded-[12px] bg-raised/30 px-3 py-2 text-data leading-5 text-muted">
                       A summary reads the records one relation points at and returns one value
                       per record. It is read-only.
                     </p>
@@ -980,7 +980,7 @@ export function ComputedFields({
                   {draft.aggregate !== "count" &&
                   !allowsTarget(draft.aggregate, "text") &&
                   targetProperties.length === 0 ? (
-                    <p className="text-[12px] leading-4 text-muted">
+                    <p className="text-data leading-4 text-muted">
                       The linked type has no stored{" "}
                       {draft.aggregate === "sum"
                         ? "number"
@@ -1003,7 +1003,7 @@ export function ComputedFields({
                       />
                     </div>
                   ) : relation && !relation.target_type ? (
-                    <p className="text-[12px] leading-4 text-muted">
+                    <p className="text-data leading-4 text-muted">
                       A filter needs a relation that links to one type.
                     </p>
                   ) : null}
@@ -1015,10 +1015,10 @@ export function ComputedFields({
           {existing || (draft.kind === "rollup" && relations.length === 0) ? null : derivedFormat ? (
             <div className="grid gap-1.5">
               <span className="label">Result type</span>
-              <p className="flex min-h-[var(--field-fine)] items-center rounded-[10px] border border-line/80 bg-raised/20 px-[var(--space-3)] font-mono text-[12px] text-muted">
+              <p className="flex min-h-[var(--field-fine)] items-center rounded-[10px] border border-line/80 bg-raised/20 px-[var(--space-3)] font-mono text-data text-muted">
                 {formatLabel(derivedFormat)}
               </p>
-              <p className="text-[12px] leading-4 text-muted">
+              <p className="text-data leading-4 text-muted">
                 Follows the aggregate and the linked property.
               </p>
               {formatProblem ? <FormError message={formatProblem} /> : null}

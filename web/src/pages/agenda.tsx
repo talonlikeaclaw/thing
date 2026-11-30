@@ -212,7 +212,7 @@ export function AgendaPage() {
             />
           </div>
         ) : scheduledTypes.length === 0 ? (
-          <div className="mt-6 max-w-[52ch] rounded-[22px] border border-line bg-surface p-4 sm:p-5">
+          <div className="mt-6 max-w-[52ch] rounded-card-lg border border-line bg-surface p-4 sm:p-5">
             <p className="text-muted">
               No type is scheduled — open Types & properties and turn on Schedule for a
               type.

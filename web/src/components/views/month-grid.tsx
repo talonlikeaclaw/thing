@@ -217,7 +217,7 @@ export function MonthGrid<T>({
     dayOpen === null ? null : (
       <>
         {(byDate.get(dayOpen.date) ?? []).length === 0 && !panelActions ? (
-          <p className="px-1 py-1 text-[12px] text-faint">No records on this day.</p>
+          <p className="px-1 py-1 text-data text-faint">No records on this day.</p>
         ) : null}
         <div className="mt-1 grid min-h-0 flex-1 gap-1 overflow-y-auto overscroll-contain">
           <ul className="grid gap-0.5">
@@ -265,7 +265,7 @@ export function MonthGrid<T>({
      */
     <div
       className={cn(
-        "mt-6 rounded-[22px] border border-line bg-surface p-4 sm:p-5",
+        "mt-6 rounded-card-lg border border-line bg-surface p-4 sm:p-5",
         className,
       )}
     >
@@ -396,7 +396,7 @@ export function MonthGrid<T>({
                 <Dialog.Portal>
                   <Dialog.Backdrop className="fixed inset-0 z-40 scrim" />
                   <SheetViewport>
-                    <SheetPopup className="text-[12px] sm:w-[34rem]">
+                    <SheetPopup className="text-data sm:w-[34rem]">
                       <SheetHeader
                         className={cn(
                           "gap-[var(--space-3)]",
@@ -432,7 +432,7 @@ export function MonthGrid<T>({
                 role="dialog"
                 aria-label={`Records on ${dayLabel}`}
                 tabIndex={-1}
-                className="glass-strong fixed z-50 flex flex-col overflow-hidden rounded-field p-2 text-[12px] focus:outline-none"
+                className="glass-strong fixed z-50 flex flex-col overflow-hidden rounded-field p-2 text-data focus:outline-none"
                 style={{
                   top: dayOpen.top,
                   left: dayOpen.left,

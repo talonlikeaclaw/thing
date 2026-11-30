@@ -356,7 +356,7 @@ export function SchemaPage() {
           className="mt-4 grid gap-4 lg:grid-cols-[minmax(0,400px)_minmax(0,1fr)] lg:gap-6"
         >
           {showTypeList ? (
-            <div className="self-start rounded-[22px] border border-line bg-surface p-4">
+            <div className="self-start rounded-card-lg border border-line bg-surface p-4">
               <TypeList
                 spaceId={detail.id}
                 types={types.data}
@@ -375,7 +375,7 @@ export function SchemaPage() {
           {showTypeEditor ? (
             <div className="min-w-0">
               {/* The record page and the columns panel deep-link to this id. */}
-              <div id="type-editor" className="scroll-mt-[calc(var(--shell-header-h)+1rem)] rounded-[22px] border border-line bg-surface p-5">
+              <div id="type-editor" className="scroll-mt-[calc(var(--shell-header-h)+1rem)] rounded-card-lg border border-line bg-surface p-5">
                 {compact && activeTypeParam ? (
                   <BackButton label="Back to types" onClick={() => back("types")} />
                 ) : null}
@@ -424,7 +424,7 @@ export function SchemaPage() {
           className="mt-4 grid gap-4 lg:grid-cols-[minmax(0,400px)_minmax(0,1fr)] lg:gap-6"
         >
           {showPropertyList ? (
-            <div className="self-start rounded-[22px] border border-line bg-surface p-4">
+            <div className="self-start rounded-card-lg border border-line bg-surface p-4">
               <PropertyList
                 spaceId={detail.id}
                 properties={properties.data}
@@ -443,7 +443,7 @@ export function SchemaPage() {
           ) : null}
           {showPropertyEditor ? (
             <div className="flex min-w-0 flex-col">
-              <div className="flex min-h-[18rem] flex-1 flex-col rounded-[22px] border border-line bg-surface p-5">
+              <div className="flex min-h-[18rem] flex-1 flex-col rounded-card-lg border border-line bg-surface p-5">
                 {compact && selectedPropertyKey ? (
                   <BackButton
                     label="Back to properties"

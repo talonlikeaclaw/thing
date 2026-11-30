@@ -120,7 +120,7 @@ export function HistoryPanel({
                           {formatMoment(revision.at, timeZone)}
                         </span>
                       </span>
-                      <span className="block text-[12px] text-muted">
+                      <span className="block text-data text-muted">
                         {memberName(revision.by)}
                       </span>
                     </span>
@@ -263,7 +263,7 @@ function DiffValue({
       className={cn(
         "flex min-w-0 items-baseline gap-1.5 text-[13px]",
         marker === "+" ? "text-ink" : "text-muted",
-        property?.format === "relation" && "font-mono text-[12px]",
+        property?.format === "relation" && "font-mono text-data",
         (property?.format === "number" ||
           property?.format === "date" ||
           property?.format === "datetime") &&

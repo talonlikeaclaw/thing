@@ -41,7 +41,7 @@ function Block({
           <div className="min-w-0 flex-1">
             <h4 className="text-[13px] font-medium text-ink">{title}</h4>
             {blurb ? (
-              <p className="mt-0.5 text-[12px] leading-[1.5] text-muted">{blurb}</p>
+              <p className="mt-0.5 text-data leading-[1.5] text-muted">{blurb}</p>
             ) : null}
           </div>
           {action ?? null}
@@ -201,7 +201,7 @@ export function ViewSettings({
           <label className="flex cursor-pointer items-start justify-between gap-3">
             <span className="min-w-0">
               <span className="block text-[13px] font-medium text-ink">Summary band</span>
-              <span className="mt-0.5 block text-[12px] leading-[1.5] text-muted">
+              <span className="mt-0.5 block text-data leading-[1.5] text-muted">
                 A row under the records that totals each column. Each view chooses its
                 own measure; the number&apos;s currency and decimals come from the
                 property.
@@ -256,7 +256,7 @@ export function ViewSettings({
                           aria-label={`Summary for ${column.label}`}
                           value={view.footer_summary?.[column.key] ?? ""}
                           disabled={update.isPending || off}
-                          className="h-8 shrink-0 rounded-[10px] border border-line-interactive/70 bg-raised/40 px-2 text-[12px] text-ink transition-colors hover:border-line-strong focus:border-accent disabled:opacity-50 pointer-coarse:h-11 pointer-coarse:text-[14px]"
+                          className="h-8 shrink-0 rounded-[10px] border border-line-interactive/70 bg-raised/40 px-2 text-data text-ink transition-colors hover:border-line-strong focus:border-accent disabled:opacity-50 pointer-coarse:h-11 pointer-coarse:text-[14px]"
                           onChange={(event) => {
                             update.mutate({
                               footer_summary: footerSummaryWith(
@@ -282,7 +282,7 @@ export function ViewSettings({
                   );
                 })}
               </ul>
-              <p className="mt-2 text-[12px] leading-[1.5] text-muted">
+              <p className="mt-2 text-data leading-[1.5] text-muted">
                 A column you leave off keeps its place and reads blank in the band.
               </p>
             </div>
@@ -318,7 +318,7 @@ export function ViewSettings({
             }
           />
           {groupMissing ? (
-            <p className="border-l border-warning pl-3 text-[12px] text-warning">
+            <p className="border-l border-warning pl-3 text-data text-warning">
               The saved group property <span className="font-mono">{view.group_by}</span>{" "}
               no longer exists. Choose another one here.
             </p>
@@ -350,7 +350,7 @@ export function ViewSettings({
             }
           />
           {coverMissing ? (
-            <p className="border-l border-warning pl-3 text-[12px] text-warning">
+            <p className="border-l border-warning pl-3 text-data text-warning">
               The saved cover property <span className="font-mono">{view.cover}</span>{" "}
               {coverProperty === undefined
                 ? "no longer exists."
@@ -389,7 +389,7 @@ export function ViewSettings({
             }
           />
           {dateMissing ? (
-            <p className="border-l border-warning pl-3 text-[12px] text-warning">
+            <p className="border-l border-warning pl-3 text-data text-warning">
               The saved date property{" "}
               <span className="font-mono">{view.date_property}</span> no longer exists.
               Choose another one here.
@@ -402,7 +402,7 @@ export function ViewSettings({
         <div className="grid gap-2">
           <div>
             <h4 className="text-[13px] font-medium text-ink">Delete view</h4>
-            <p className="mt-0.5 text-[12px] leading-[1.5] text-muted">
+            <p className="mt-0.5 text-data leading-[1.5] text-muted">
               {canDelete
                 ? "The view goes; the records it showed stay where they are."
                 : "A type needs at least one view. Create another before deleting this one."}

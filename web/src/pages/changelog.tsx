@@ -103,7 +103,7 @@ export function ChangelogPage() {
       <div className="mt-4 grid gap-6 xl:grid-cols-[minmax(0,1fr)_15rem] xl:items-start xl:gap-12">
         <nav
           aria-label="Versions"
-          className="glass hidden rounded-[22px] p-4 xl:sticky xl:top-[calc(var(--shell-header-h)+0.5rem)] xl:col-start-2 xl:row-start-1 xl:block"
+          className="glass hidden rounded-card-lg p-4 xl:sticky xl:top-[calc(var(--shell-header-h)+0.5rem)] xl:col-start-2 xl:row-start-1 xl:block"
         >
           <p className="label text-faint">Versions</p>
           <ul className="mt-2 grid gap-0.5">
@@ -111,7 +111,7 @@ export function ChangelogPage() {
               <li key={entry.version}>
                 <a
                   href={`#v-${entry.version}`}
-                  className="grid min-h-11 grid-cols-[auto_minmax(0,1fr)] items-center gap-2 rounded-full px-2.5 font-mono text-[12px] text-muted transition-colors hover:bg-raised/60 hover:text-ink xl:min-h-9"
+                  className="grid min-h-11 grid-cols-[auto_minmax(0,1fr)] items-center gap-2 rounded-full px-2.5 font-mono text-data text-muted transition-colors hover:bg-raised/60 hover:text-ink xl:min-h-9"
                 >
                   <span>{entry.version}</span>
                   <span className="min-w-0 truncate text-[11px] text-faint">
@@ -129,7 +129,7 @@ export function ChangelogPage() {
               key={entry.version}
               id={`v-${entry.version}`}
               className={cn(
-                "scroll-mt-[calc(var(--shell-header-h)+1rem)] rounded-[22px] border bg-surface p-4 sm:p-6",
+                "scroll-mt-[calc(var(--shell-header-h)+1rem)] rounded-card-lg border bg-surface p-4 sm:p-6",
                 entry.sections ? "border-accent/25 sm:p-7" : "border-line",
               )}
             >

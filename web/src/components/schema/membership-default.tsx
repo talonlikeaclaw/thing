@@ -95,7 +95,7 @@ export function MembershipDefault({
             {hasDefault && canEdit ? (
               <button
                 type="button"
-                className="text-[12px] text-muted underline decoration-line-strong hover:text-ink pointer-coarse:min-h-11"
+                className="text-data text-muted underline decoration-line-strong hover:text-ink pointer-coarse:min-h-11"
                 onClick={() => {
                   set({ default: null });
                   setEpoch((current) => current + 1);
@@ -120,16 +120,16 @@ export function MembershipDefault({
       ) : null}
       {!applies ? (
         calculated ? (
-          <p className="text-[12px] text-muted">
+          <p className="text-data text-muted">
             A calculated property cannot be required and takes no default.
           </p>
         ) : (
-          <p className="text-[12px] text-muted">
+          <p className="text-data text-muted">
             A unique property takes no default: the second record would always be a duplicate.
           </p>
         )
       ) : !pickable ? (
-        <p className="text-[12px] text-muted">
+        <p className="text-data text-muted">
           A default can be chosen once the property exists; it has no options or targets yet.
         </p>
       ) : null}

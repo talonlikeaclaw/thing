@@ -727,7 +727,7 @@ export function AddPropertyDialog({
                           failed ? "error" : complete ? "done" : active ? "running" : "pending"
                         }
                         className={cn(
-                          "flex items-baseline gap-2 text-[12px]",
+                          "flex items-baseline gap-2 text-data",
                           failed
                             ? "text-danger"
                             : complete

@@ -392,7 +392,7 @@ export function TypeEditorForm({
                     </li>
                   ))}
                 </ul>
-                <p className="mt-2 max-w-[52ch] text-[12px] leading-[1.5] text-muted">
+                <p className="mt-2 max-w-[52ch] text-data leading-[1.5] text-muted">
                   Add Repeats to a view's columns on the{" "}
                   <Link
                     to={`/s/${spaceId}/t/${type.key}`}
@@ -506,7 +506,7 @@ export function TypeEditorForm({
 
         <ThumbRow className="mt-3 flex-wrap items-center gap-3">
           {dirty ? (
-            <span className="text-[12px] text-faint">Save the type first.</span>
+            <span className="text-data text-faint">Save the type first.</span>
           ) : null}
           <Button
             type="button"

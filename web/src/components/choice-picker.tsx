@@ -21,10 +21,10 @@ export interface Choice {
 }
 
 const TRIGGER =
-  "flex h-8 w-full min-w-0 items-center justify-between gap-2 rounded-[10px] border border-line-interactive/70 bg-raised/40 px-2 text-left text-[12px] text-ink transition-colors hover:border-line-strong focus:border-accent aria-expanded:border-accent disabled:cursor-not-allowed disabled:opacity-60 pointer-coarse:h-11 pointer-coarse:text-[16px]";
+  "flex h-8 w-full min-w-0 items-center justify-between gap-2 rounded-[10px] border border-line-interactive/70 bg-raised/40 px-2 text-left text-data text-ink transition-colors hover:border-line-strong focus:border-accent aria-expanded:border-accent disabled:cursor-not-allowed disabled:opacity-60 pointer-coarse:h-11 pointer-coarse:text-[16px]";
 
 const ROW =
-  "flex cursor-pointer items-center gap-2 rounded-[8px] px-2 py-1.5 text-[12px] transition-colors pointer-coarse:min-h-11";
+  "flex cursor-pointer items-center gap-2 rounded-[8px] px-2 py-1.5 text-data transition-colors pointer-coarse:min-h-11";
 
 interface ChoicePickerProps {
   choices: Choice[];
@@ -233,7 +233,7 @@ function ChoiceList({
             setActive(0);
           }}
           onKeyDown={onKeyDown}
-          className="h-7 min-w-0 flex-1 bg-transparent text-[12px] text-ink outline-none placeholder:text-faint pointer-coarse:h-11 pointer-coarse:text-[16px]"
+          className="h-7 min-w-0 flex-1 bg-transparent text-data text-ink outline-none placeholder:text-faint pointer-coarse:h-11 pointer-coarse:text-[16px]"
         />
       </div>
 
@@ -244,9 +244,9 @@ function ChoiceList({
         className={cn("max-h-40 overflow-y-auto overscroll-contain", loading && "min-h-24")}
       >
         {loading ? (
-          <p className="px-2 py-3 text-[12px] text-muted">Reading values…</p>
+          <p className="px-2 py-3 text-data text-muted">Reading values…</p>
         ) : rows.length === 0 ? (
-          <p className="px-2 py-3 text-[12px] text-muted">
+          <p className="px-2 py-3 text-data text-muted">
             {needle === "" ? "No values to choose from." : `No value matches “${query.trim()}”.`}
           </p>
         ) : (

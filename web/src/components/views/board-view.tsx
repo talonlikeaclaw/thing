@@ -56,7 +56,7 @@ export function BoardView({
           <Button
             type="button"
             variant="ghost"
-            className="min-h-8 w-fit px-3 text-[12px] pointer-coarse:min-h-11"
+            className="min-h-8 w-fit px-3 text-data pointer-coarse:min-h-11"
             onClick={onOpenSettings}
           >
             Open view settings
@@ -145,7 +145,7 @@ export function BoardView({
                             return (
                               <div
                                 key={key}
-                                className="flex min-w-0 items-baseline gap-1.5 text-[12px]"
+                                className="flex min-w-0 items-baseline gap-1.5 text-data"
                               >
                                 <dt className="shrink-0 text-[11px] text-faint">
                                   {property.name}

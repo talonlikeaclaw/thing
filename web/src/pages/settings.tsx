@@ -91,7 +91,7 @@ export function SettingsPage() {
       <Button
         key="reset"
         variant="ghost"
-        className="min-h-8 px-2 py-0 text-[12px]"
+        className="min-h-8 px-2 py-0 text-data"
         disabled={accentPending}
         onClick={resetAccent}
       >
@@ -168,7 +168,7 @@ export function SettingsPage() {
       />
 
       <div className="mt-8 grid gap-4 xl:grid-cols-2 xl:items-start">
-      <section aria-labelledby="space-identity" className="rounded-[22px] border border-line bg-surface p-5 sm:p-6">
+      <section aria-labelledby="space-identity" className="rounded-card-lg border border-line bg-surface p-5 sm:p-6">
         <SectionRule
           id="space-identity"
           title="Identity"
@@ -263,7 +263,7 @@ export function SettingsPage() {
               <ThingIcon icon={detail.icon} name={detail.name} size="md" />
               <span className="text-[17px]">{detail.name}</span>
             </div>
-            <p className="font-mono text-[12px] text-muted">{detail.timezone}</p>
+            <p className="font-mono text-data text-muted">{detail.timezone}</p>
             <p className="text-[13px] text-muted">
               Only an owner can change the name, icon, timezone, daily note or delete this space.
             </p>
@@ -283,7 +283,7 @@ export function SettingsPage() {
         </div>
       </section>
 
-      <section aria-labelledby="space-appearance" className="rounded-[22px] border border-line bg-surface p-5 sm:p-6">
+      <section aria-labelledby="space-appearance" className="rounded-card-lg border border-line bg-surface p-5 sm:p-6">
         <SectionRule
           id="space-appearance"
           title="Appearance"
@@ -309,7 +309,7 @@ export function SettingsPage() {
       {guard}
 
       {owner ? (
-        <section aria-labelledby="space-danger" className="mt-8 rounded-[22px] border border-danger/30 bg-surface p-5 sm:p-6">
+        <section aria-labelledby="space-danger" className="mt-8 rounded-card-lg border border-danger/30 bg-surface p-5 sm:p-6">
           <SectionRule id="space-danger" tone="danger" title="Delete space" />
           <p className="mt-4 text-[13px] text-muted">
             Deletes <span className="font-mono">{detail.id}</span> and every file inside it. This
@@ -371,7 +371,7 @@ export function StorageSection({ spaceId, owner }: { spaceId: string; owner: boo
   return (
     <section
       aria-labelledby="space-storage"
-      className="rounded-[22px] border border-line bg-surface p-5 sm:p-6"
+      className="rounded-card-lg border border-line bg-surface p-5 sm:p-6"
     >
       <SectionRule
         id="space-storage"
@@ -392,12 +392,12 @@ export function StorageSection({ spaceId, owner }: { spaceId: string; owner: boo
           <FormError message={collect.error ? readError(collect.error) : null} />
           {owner ? (
             <ThumbRow className="mt-4 flex-wrap items-center gap-3">
-              <span className="text-[12px] text-faint">
+              <span className="text-data text-faint">
                 Removes only the bytes no record, cover or body names.
               </span>
               <Button
                 variant="ghost"
-                className="min-h-9 px-3 text-[12px] pointer-coarse:min-h-11"
+                className="min-h-9 px-3 text-data pointer-coarse:min-h-11"
                 disabled={collect.isPending || library.data.unused_bytes === 0}
                 onClick={onCollect}
               >

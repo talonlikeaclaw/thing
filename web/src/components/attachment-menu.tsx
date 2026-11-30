@@ -44,7 +44,7 @@ export function AttachmentMenu({
         title="Actions"
         disabled={disabled}
         className={cn(
-          "inline-flex size-8 shrink-0 items-center justify-center rounded-full transition-[background-color,color,transform] duration-[var(--duration-fast)] ease-[var(--ease-out)] active:scale-[0.96] disabled:cursor-not-allowed disabled:opacity-50 pointer-coarse:size-11",
+          "press-scale inline-flex size-8 shrink-0 items-center justify-center rounded-full transition-[background-color,color,transform] duration-[var(--duration-fast)] ease-[var(--ease-out)] disabled:cursor-not-allowed disabled:opacity-50 pointer-coarse:size-11",
           onImage ? "card-action card-action-photo" : "card-action",
           focusRing,
           className,

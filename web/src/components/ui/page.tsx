@@ -79,7 +79,7 @@ export function PageHeader({
   return (
     <header
       className={cn(
-        "glass rounded-[22px] px-4 py-3 sm:px-5 sm:py-4",
+        "glass rounded-card-lg px-4 py-3 sm:px-5 sm:py-4",
         sticky && "lg:sticky lg:top-[calc(var(--shell-header-h)+0.5rem)] lg:z-20",
         className,
       )}
@@ -222,7 +222,7 @@ export function EmptyState({ sentence, action, inline = false, className }: Empt
     <div
       className={cn(
         !inline &&
-          "rounded-[22px] border border-line bg-surface px-4 py-4 sm:px-5 sm:py-5",
+          "rounded-card-lg border border-line bg-surface px-4 py-4 sm:px-5 sm:py-5",
         inline && "py-[var(--space-4)]",
         className,
       )}
@@ -296,7 +296,7 @@ export function Group({ title, hint, id, children, className }: GroupProps) {
     <section id={id} className={cn("pt-4 pb-1", className)}>
       <h3 className="label">{title}</h3>
       {hint ? (
-        <p className="mt-1 max-w-[52ch] text-[12px] leading-[1.5] text-muted">{hint}</p>
+        <p className="mt-1 max-w-[52ch] text-data leading-[1.5] text-muted">{hint}</p>
       ) : null}
       <div className="mt-1 grid">{children}</div>
     </section>

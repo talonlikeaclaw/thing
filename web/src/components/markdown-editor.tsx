@@ -907,7 +907,7 @@ export function MarkdownEditor({
           {onSave ? (
             <Button
               type="button"
-              className="min-h-9 px-3 text-[12px] pointer-coarse:min-h-11"
+              className="min-h-9 px-3 text-data pointer-coarse:min-h-11"
               disabled={disabled || saving || !dirty}
               onClick={onSave}
             >
@@ -924,7 +924,7 @@ export function MarkdownEditor({
       */}
       <div
         className={cn(
-          "glass rounded-[22px] p-2",
+          "glass rounded-card-lg p-2",
           immersed && "flex min-h-0 flex-1 flex-col",
         )}
       >
@@ -1022,7 +1022,7 @@ export function MarkdownEditor({
           )}
         >
           {uploading ? (
-            <div className="mb-2 flex flex-wrap items-center gap-2 text-[12px]">
+            <div className="mb-2 flex flex-wrap items-center gap-2 text-data">
               <span role="status" className="text-muted">
                 Uploading image…
               </span>
@@ -1106,7 +1106,7 @@ export function MarkdownEditor({
 
       {menu ? (
         <div
-          className="glass-strong absolute z-30 flex flex-col overflow-hidden rounded-[22px] p-2"
+          className="glass-strong absolute z-30 flex flex-col overflow-hidden rounded-card-lg p-2"
           style={{
             top: placement?.top ?? 0,
             left: placement?.left ?? 0,
@@ -1118,7 +1118,7 @@ export function MarkdownEditor({
             {menu.mode === "wiki" ? "Link to a record" : "Formatting commands"}
           </p>
           {createError ? (
-            <p role="alert" className="border-b rule px-2 pb-1.5 text-[12px] text-danger">
+            <p role="alert" className="border-b rule px-2 pb-1.5 text-data text-danger">
               {createError}
             </p>
           ) : null}

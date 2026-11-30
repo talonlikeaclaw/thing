@@ -296,7 +296,7 @@ function TrashList({
           }
         />
       ) : (
-        <div className="mt-6 rounded-[22px] border border-line bg-surface p-5 sm:p-6">
+        <div className="mt-6 rounded-card-lg border border-line bg-surface p-5 sm:p-6">
           {canEdit ? (
             <ThumbRow className="flex-wrap items-center gap-3 border-y rule py-2.5">
               <span className="flex flex-wrap items-center gap-3">

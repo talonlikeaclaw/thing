@@ -427,7 +427,7 @@ export function CalendarPage() {
         }
       />
       {dailyType && !type && types.data ? (
-        <p className="mt-3 rounded-[22px] border border-line bg-surface px-4 py-3 text-[12px] text-muted">
+        <p className="mt-3 rounded-card-lg border border-line bg-surface px-4 py-3 text-data text-muted">
           The space&apos;s daily note type ({dailyType}) is missing; an owner can choose another
           in space settings.
         </p>
