@@ -96,9 +96,9 @@ running app notices the change.
 
 ## Features
 
-### Types and properties
+### Types & properties
 
-- Types and properties are edited on the record or on the schema page, and both can be searched.
+- Types and properties are edited from a record or from the Types & properties page, and both can be searched.
 - Formats are text, number, checkbox, date, date-time, select, multi-select, relation, recurrence,
   URL, email, file, image and attachments. `list` is computed-only.
 - A calculated property is a **formula** over the record (`days(last_completed_at, today())`,
@@ -210,7 +210,7 @@ command and the account CLI.
 
 ## Status
 
-`0.9.3`, schema 8. Every schema-1…7 file still loads. `thing` is pre-1.0: the file format is
+`0.9.4`, schema 8. Every schema-1…7 file still loads. `thing` is pre-1.0: the file format is
 versioned, an unknown schema is refused rather than guessed at, and CI runs the Rust and web gates
 plus Semgrep on every push.
 

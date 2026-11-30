@@ -1,13 +1,16 @@
 # Features
 
-This is the complete feature list for the current release (`0.9.3`). The plan each milestone shipped against is
+This is the complete feature list for the current release (`0.9.4`). The plan each milestone shipped against is
 in [`docs/plan/`](plan/).
 
-## Schema and properties
+## Types & properties
 
-- **Schema editing.** A record's Properties header adds or manages fields and searches the list
+- **Type and property editing.** A record's Properties header adds or manages fields and searches the list
   once it grows past eight; a property is chosen by typing its name rather than scrolling a native
-  select. The schema page has Types and Properties tabs with search and a phone master-detail flow.
+  select. The Types & properties page has Types and Properties tabs with search and a phone
+  master-detail flow.
+- **One front door.** New type and New property open from the Types & properties header, the rail,
+  the phone sheet, the command palette, the Overview and space settings, with the name focused.
 - **Formats.** Text, number, checkbox, date, date-time, select, multi-select, relation, recurrence,
   URL, email, file, image and attachments, plus the computed-only `list` format.
 - **Column promotion.** A text, select or multi-select column can be converted into a relation to a

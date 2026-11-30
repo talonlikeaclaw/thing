@@ -8,15 +8,18 @@ describe("ChangelogPage", () => {
   it("groups the newest release under headings with context", () => {
     renderWithProviders(<ChangelogPage />, { route: "/changelog" });
 
-    const newest = document.getElementById("v-0.9.2");
+    const newest = document.getElementById("v-0.9.4");
     expect(newest).not.toBeNull();
     expect(
-      within(newest as HTMLElement).getByRole("heading", { name: "Accent-tinted palette" }).closest(
-        "details",
-      ),
+      within(newest as HTMLElement)
+        .getByRole("heading", { name: "One front door" })
+        .closest("details"),
     ).not.toBeNull();
     expect(
-      within(newest as HTMLElement).getByRole("heading", { name: "Profile theme" }),
+      within(newest as HTMLElement).getByRole("heading", { name: "The mark" }),
+    ).toBeInTheDocument();
+    expect(
+      within(newest as HTMLElement).getByText(/four-cell table/),
     ).toBeInTheDocument();
 
     const first = screen.getByRole("heading", { name: "Add, edit and find properties" });

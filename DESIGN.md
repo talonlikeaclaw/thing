@@ -424,7 +424,7 @@ changelog link and version — rather than printing a second `<footer>` above it
 
 A ledger row names its type once. The mono key appears only when it differs from
 `keyFromName(name)` — a key minted from the name says nothing the name has not said, and
-it is the schema page, not the cover, that teaches it. The count is generic (`4 records`),
+it is Types & properties, not the cover, that teaches it. The count is generic (`4 records`),
 never the type's own plural, for the same reason. A type page's masthead follows the same
 rule: the key joins the fact line under the name only when it differs from `keyFromName(name)`.
 
@@ -551,7 +551,7 @@ card is, and the search is what the second is for. The header is the type's, ord
 read — the identity first (icon, name, the key when it differs from the minted one, record
 count, description), then the type's chips and create in the same cluster every page uses:
 `Edit type`, `Properties`, then the primary `New …` at the trailing edge. On a phone the create
-owns a line and the schema pair splits the row beneath it; a journal adds `Calendar` beside the
+owns a line and the `Edit type` and `Properties` pair splits the row beneath it; a journal adds `Calendar` beside the
 create. A name wider than the identity wraps inside the card; no action leaves the card's edge
 to make room for it.
 The view's card follows, read in one order: the search in the shared pill frame at the leading
@@ -672,7 +672,7 @@ introduces no new material or motion.
 
 **The Property Identity Rule.** A property is named by its accent-coloured title and a
 format pill — a mono, pill-shaped marker on the 12% accent wash with the accent edge. The
-capture sheet's other fields, the record's property margin, the schema property list and a
+capture sheet's other fields, the record's property margin, the property list on Types & properties and a
 type's member list share it; the record title and the ledger stay ink. In a ledger the
 accent marks state — the sorted arrow, the active row, the selection — never the column
 label: a header is muted at rest, ink when its column is sorted, and the format key stays
@@ -692,7 +692,7 @@ their chapter label, so no group shows an empty column. A group explains itself 
 control. Only the settings that change in use sit in the list; renaming the key and
 turning the column into a relation wait under one `More tools` disclosure, and the
 delete section stands apart behind an Ember rule with its own consequence and confirm.
-The same rule holds inline on the schema page and in the manage sheet.
+The same rule holds inline on Types & properties and in the manage sheet.
 
 **The Property Picker.** Every surface that chooses a property asks one searchable list:
 a glass-strong popover under its trigger on a fine pointer, the shared sheet on a phone.
@@ -745,7 +745,7 @@ size. An `Unused` chip marks bytes no record names, and a trashed use reads `In 
 without navigating. A tinted, untinted and image card share one radius, one hairline and
 one caption rhythm; the page never becomes a second gallery.
 
-**Quiet surfaces.** Schema, the library, members, settings, trash, the Overview, a journal day,
+**Quiet surfaces.** Types & properties, the library, members, settings, trash, the Overview, a journal day,
 account settings, All spaces and Changelog share one glass page header and one section rhythm.
 The type page shares that header and keeps a second card for its view controls; a record keeps its own sheet.
 Sections are matte cards at 22px; the danger section
@@ -841,7 +841,7 @@ opens washes the neutral ground behind its own blur, never the themed glass, bec
 sit behind it. An image opens the
 one lightbox: the picture at reading size, its caption, Escape and focus back on the tile.
 
-**Quiet surfaces.** Schema, the library, members, settings, trash, the Overview, a journal day,
+**Quiet surfaces.** Types & properties, the library, members, settings, trash, the Overview, a journal day,
 account settings, All spaces and Changelog share one glass page header and one section rhythm.
 The type page shares that header and keeps a second card for its view controls; a record keeps its own sheet.
 Sections are matte cards at 22px; the danger section
@@ -982,7 +982,7 @@ dock and space sheet; the cover sheet; the record sheet and its save row; the jo
 its rail and the day card; the ledger
 table, view tabs, filter/sort bars and bulk bar; the command palette, capture, shortcuts,
 sign-out and icon sheets; the schedule list, the space calendar's month and week; the record's attachment set, the
-space library and the storage section of space settings; schema, members, settings,
+space library and the storage section of space settings; Types & properties, members, settings,
 trash, account settings, auth, join, changelog and not-found. The shell owns the one
 footer rule; a page's line joins it through `usePageFooter`. The accent picker and the
 file-backed colophon are unchanged in meaning.

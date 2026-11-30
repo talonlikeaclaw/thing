@@ -37,62 +37,245 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
-    version: "Unreleased",
-    title: "Types at hand",
-    upcoming: true,
-    highlights: [
-      "The browser tab, bookmark and home-screen icon now show a four-cell table with one cell in the accent.",
-      "New type and New property open a form with the name field focused, from the page header, the home page and quick capture.",
-      "Overview, a journal day, Types & properties, Library, Members, Trash, Settings, All spaces and Changelog now share the Calendar and Schedule's glass header.",
-      "An empty page states what is missing inside a card, never in a sentence on the bare ground.",
-      "The Overview now carries a breadcrumb trail like every other space page.",
-      "The Overview's header lists every space destination, two per row on a phone and four on a desktop, with Capture closing the phone card.",
-    ],
-    details: [
-      "The icon switches between light and dark with the system.",
-      "The type and property library is called Types & properties in the rail, the breadcrumb and the browser title.",
-      "The Overview's quick links follow the rail's order and hide Today or Calendar when the space has nothing dated.",
-      "A phone cell says Types for the rail's Types & properties, so the name never truncates.",
-      "The page header names a viewer's role only; an owner or editor sees no role label.",
-      "Every page header reads the same way: the page's name, its count, zone or role directly under it, then its chips and main action in one cluster at the title row's trailing edge.",
-      "The header no longer carries a sentence explaining the page; only a page that has to explain a bad address keeps one.",
-      "A page's range or shape switch sits left of its Filter and door, so the Calendar's Schedule button and the Schedule's Calendar button share the same right edge and one click toggles between them.",
-      "On a phone a page's action comes before its chips; the chips split their row and the range switch or tabs take a full-width track.",
-      "The Library's kind switch, type filter, sort and name search sit inside the header card, each in the same pill frame and so the same height.",
-      "Types & properties keeps one New type button at the title row's trailing edge, beside the tabs.",
-      "A type page now wears the same header as every other page: Edit type and Properties sit just left of the create at the title row's trailing edge.",
-      "The type page's search, View settings and Filter sit in the same pill frames as the rest of the app, with the search at the leading edge.",
-      "On a phone the sort direction pills share one full-width frame and centre their words.",
-      "The Schedule's empty Today and Next days buckets keep their heading and a zero count in a card.",
-      "The Schedule's later-due line, the Members page's space id, created date and type count, the Trash's empty state, the library's empty states and a calendar's empty week all sit in cards.",
-      "A journal day's header carries the day rail and the date.",
-      "A record keeps its own sheet.",
-      "A record's schedule sits in a raised band.",
-      "The Properties section is a raised band holding one container per property.",
-      "On a phone, a record's properties sit above the body and stay folded to a chevron heading until opened.",
-      "The table header's select-all checkbox is vertically centered like a record's checkbox.",
-      "On a phone, a table column widens to fit the longest word in its header, so a name never splits into a single letter.",
-      "Links and History sit in raised bands instead of being divided by rules.",
-      "The Write and Preview switch now draws both segments as the same pill.",
-      "An inline property editor's action row separates by space instead of a rule.",
-      "The Overview's type list no longer marks a scheduled type with a Scheduled label.",
-      "The Types and Properties tabs move with the arrow keys, Home and End.",
-      "The rail's Types header and the phone sheet's Types section offer New type.",
-      "A pencil beside each rail type opens that type's editor; it shows on hover or focus and always on a touch screen.",
-      "The command palette offers New type and New property, each opening its form with the name focused.",
-      "Space settings links to Types & properties beside the daily-note setting.",
-      "The property tab offers New property when nothing is selected.",
-      "The type list counts properties, never props.",
-      "A record's Manage link now says Manage properties.",
-      "A record, a table header and the Columns panel call their create action New property.",
-      "The Properties tab opens the first property on a wide screen instead of a blank editor.",
-      "On a phone, the way back from a type or property editor sits inside the editor's card, so the card no longer drops when it opens.",
-      "A search that finds nothing says No results match.",
+    version: "0.9.4",
+    title: "Types and properties",
+    date: "2026-11-30",
+    summary:
+      "Types and properties get one named front door, and every quiet page opens with the Calendar and Schedule's header. The tab, bookmark and home-screen icon now carry the product's ledger mark.",
+    sections: [
+      {
+        title: "The mark",
+        intro: "The ledger cell is the product's mark at every size.",
+        items: [
+          {
+            lead: "The ledger cell",
+            body: "The browser tab, bookmark and home-screen icon now show a four-cell table with one cell in the accent.",
+          },
+          {
+            lead: "Light and dark",
+            body: "The icon switches between light and dark with the system.",
+          },
+        ],
+      },
+      {
+        title: "One front door",
+        intro: "Every create and edit action starts from the same named place.",
+        items: [
+          {
+            lead: "One name",
+            body: "The type and property library is called Types & properties in the rail, the breadcrumb and the browser title.",
+          },
+          {
+            lead: "New type and New property anywhere",
+            body: "New type and New property open a form with the name field focused, from the page header, the home page and quick capture.",
+          },
+          {
+            lead: "The rail and the phone sheet",
+            body: "The rail's Types header and the phone sheet's Types section offer New type.",
+          },
+          {
+            lead: "The rail's pencil",
+            body: "A pencil beside each rail type opens that type's editor; it shows on hover or focus and always on a touch screen.",
+          },
+          {
+            lead: "Two keyboard stops",
+            body: "A rail type row is one keyboard stop and its Edit pencil is the next.",
+          },
+          {
+            lead: "The command palette",
+            body: "The command palette offers New type and New property, each opening its form with the name focused.",
+          },
+          {
+            lead: "Settings",
+            body: "Space settings links to Types & properties beside the daily-note setting.",
+          },
+          {
+            lead: "The tabs' keys",
+            body: "The Types and Properties tabs move with the arrow keys, Home and End.",
+          },
+          {
+            lead: "A phone label",
+            body: "A phone cell says Types for the rail's Types & properties, so the name never truncates.",
+          },
+          {
+            lead: "A viewer reads",
+            body: "A viewer sees no New type, New property or edit pencil.",
+          },
+        ],
+      },
+      {
+        title: "One header",
+        intro: "The Calendar and Schedule's glass card becomes every quiet page's first card.",
+        items: [
+          {
+            lead: "One glass card",
+            body: "Overview, a journal day, Types & properties, Library, Members, Trash, Settings, All spaces and Changelog now share the Calendar and Schedule's glass header.",
+          },
+          {
+            lead: "The page's name",
+            body: "Every page header reads the same way: the page's name, its count, zone or role directly under it, then its chips and main action in one cluster at the title row's trailing edge.",
+          },
+          {
+            lead: "The role",
+            body: "The page header names a viewer's role only; an owner or editor sees no role label.",
+          },
+          {
+            lead: "No explainer",
+            body: "The header no longer carries a sentence explaining the page; only a page that has to explain a bad address keeps one.",
+          },
+          {
+            lead: "One action cluster",
+            body: "A page's range or shape switch sits left of its Filter and door, so the Calendar's Schedule button and the Schedule's Calendar button share the same right edge and one click toggles between them.",
+          },
+          {
+            lead: "A phone's order",
+            body: "On a phone a page's action comes before its chips; the chips split their row and the range switch or tabs take a full-width track.",
+          },
+          {
+            lead: "The Overview's trail",
+            body: "The Overview now carries a breadcrumb trail like every other space page.",
+          },
+          {
+            lead: "The Overview's destinations",
+            body: "The Overview's header lists every space destination, two per row on a phone and four on a desktop, with Capture closing the phone card.",
+          },
+          {
+            lead: "The Overview's links",
+            body: "The Overview's quick links follow the rail's order and hide Today or Calendar when the space has nothing dated.",
+          },
+          {
+            lead: "Empty pages are cards",
+            body: "An empty page states what is missing inside a card, never in a sentence on the bare ground.",
+          },
+          {
+            lead: "The Schedule's empty buckets",
+            body: "The Schedule's empty Today and Next days buckets keep their heading and a zero count in a card.",
+          },
+          {
+            lead: "The other empty states",
+            body: "The Schedule's later-due line, the Members page's space id, created date and type count, the Trash's empty state, the library's empty states and a calendar's empty week all sit in cards.",
+          },
+          {
+            lead: "A journal day",
+            body: "A journal day's header carries the day rail and the date.",
+          },
+        ],
+      },
+      {
+        title: "Pages and controls",
+        intro: "The type page, the library and the Overview settle into the same controls.",
+        items: [
+          {
+            lead: "The type page",
+            body: "A type page now wears the same header as every other page: Edit type and Properties sit just left of the create at the title row's trailing edge.",
+          },
+          {
+            lead: "The type page's controls",
+            body: "The type page's search, View settings and Filter sit in the same pill frames as the rest of the app, with the search at the leading edge.",
+          },
+          {
+            lead: "The Library's controls",
+            body: "The Library's kind switch, type filter, sort and name search sit inside the header card, each in the same pill frame and so the same height.",
+          },
+          {
+            lead: "The sort pills",
+            body: "On a phone the sort direction pills share one full-width frame and centre their words.",
+          },
+          {
+            lead: "Types & properties' action",
+            body: "Types & properties keeps one New type button at the title row's trailing edge, beside the tabs.",
+          },
+          {
+            lead: "The Overview's type list",
+            body: "The Overview's type list no longer marks a scheduled type with a Scheduled label.",
+          },
+        ],
+      },
+      {
+        title: "The record and table",
+        intro: "The record keeps its sheet; its bands and the ledger lose their dividing rules.",
+        items: [
+          {
+            lead: "A record keeps its sheet",
+            body: "A record keeps its own sheet.",
+          },
+          {
+            lead: "A raised schedule",
+            body: "A record's schedule sits in a raised band.",
+          },
+          {
+            lead: "A raised properties band",
+            body: "The Properties section is a raised band holding one container per property.",
+          },
+          {
+            lead: "Folded on a phone",
+            body: "On a phone, a record's properties sit above the body and stay folded to a chevron heading until opened.",
+          },
+          {
+            lead: "Links and History",
+            body: "Links and History sit in raised bands instead of being divided by rules.",
+          },
+          {
+            lead: "One pill switch",
+            body: "The Write and Preview switch now draws both segments as the same pill.",
+          },
+          {
+            lead: "The inline editor's actions",
+            body: "An inline property editor's action row separates by space instead of a rule.",
+          },
+          {
+            lead: "The select-all box",
+            body: "The table header's select-all checkbox is vertically centered like a record's checkbox.",
+          },
+          {
+            lead: "A phone column",
+            body: "On a phone, a table column widens to fit the longest word in its header, so a name never splits into a single letter.",
+          },
+        ],
+      },
+      {
+        title: "Words and state",
+        intro: "One action has one name, and an empty editor never stands without a way forward.",
+        items: [
+          {
+            lead: "The property tab",
+            body: "The property tab offers New property when nothing is selected.",
+          },
+          {
+            lead: "One word for the list",
+            body: "The type list counts properties, never props.",
+          },
+          {
+            lead: "Manage properties",
+            body: "A record's Manage link now says Manage properties.",
+          },
+          {
+            lead: "One create verb",
+            body: "A record, a table header and the Columns panel call their create action New property.",
+          },
+          {
+            lead: "The create forms",
+            body: "The create forms' submit buttons read Create type and Create property.",
+          },
+          {
+            lead: "The first property",
+            body: "The Properties tab opens the first property on a wide screen instead of a blank editor.",
+          },
+          {
+            lead: "The way back",
+            body: "On a phone, the way back from a type or property editor sits inside the editor's card, so the card no longer drops when it opens.",
+          },
+          {
+            lead: "No results",
+            body: "A search that finds nothing says No results match.",
+          },
+        ],
+      },
     ],
   },
   {
     version: "0.9.3",
-    title: "A daily note for any day",
+    title: "Daily notes",
     date: "2026-11-25",
     summary:
       "A daily note opens for any date in its journal, not only today. A date without a note shows the record's page with one Write this day's note button. The journal type's create button opens today's note. A Calendar shows the space's month or week with the notes and the work still due on each day. The type page leads with its name, the view card with its search, and the dated pages share one header.",
@@ -394,7 +577,7 @@ export const CHANGELOG: ChangelogEntry[] = [
   },
   {
     version: "0.9.2",
-    title: "Accent-tinted theme and profile theme",
+    title: "Accent themes",
     date: "2026-11-23",
     summary:
       "The neutral palette takes its hue from the space accent, in both light and dark. Account settings can store a profile theme and apply it inside spaces; without one, the Spaces list uses the accent of the last space opened.",
@@ -479,7 +662,7 @@ export const CHANGELOG: ChangelogEntry[] = [
   },
   {
     version: "0.9.1",
-    title: "Property rules, defaults and member fields",
+    title: "Property depth",
     date: "2026-11-22",
     summary:
       "Properties can validate values, types can set starting values and require fields, and member columns name people in the space. Relations and rollups gain filters, formulas gain text and date functions, and a space can name a daily-note type.",
@@ -670,7 +853,7 @@ export const CHANGELOG: ChangelogEntry[] = [
   },
   {
     version: "0.9.0",
-    title: "Number formatting, alignment and summary controls",
+    title: "Number formatting",
     date: "2026-11-13",
     summary:
       "Number properties can set currency, decimals, separators and alignment. Table views can turn the summary band off, blank individual cells and choose each column's measure. The view sheet is one View button at every width and follows handedness.",
@@ -813,7 +996,7 @@ export const CHANGELOG: ChangelogEntry[] = [
   },
   {
     version: "0.8.1",
-    title: "Table navigation, copy and totals",
+    title: "Grid interaction",
     date: "2026-11-11",
     summary:
       "The type table supports Tab and Shift+Tab between cells, Shift+arrow range selection, TSV and markdown copy, and a summary band over the displayed rows.",
@@ -1012,7 +1195,7 @@ export const CHANGELOG: ChangelogEntry[] = [
   },
   {
     version: "0.7.1",
-    title: "Workspace craft",
+    title: "Workspace UX",
     date: "2026-11-10",
     summary:
       "Properties can now be added and edited from the records they belong to, filtering and sorting happen over the table, and a text, select or multi-select column can be converted into a relation to a new type.",
@@ -1105,7 +1288,7 @@ export const CHANGELOG: ChangelogEntry[] = [
   },
   {
     version: "0.7.0",
-    title: "Files and photos",
+    title: "Attachments UX",
     highlights: [
       "A record holds a set of files and photos in one field, not one at a time.",
       "Photos in a set read as a grid of thumbnails, and any of them opens full size.",
@@ -1287,7 +1470,7 @@ export const CHANGELOG: ChangelogEntry[] = [
   },
   {
     version: "0.5.0",
-    title: "Search links",
+    title: "Search and links",
     highlights: [
       "Search every record's title and text from the command palette, with the sentence the match came from.",
       "See every record that points at the one you are reading, through a relation or a sentence that names it.",
@@ -1393,7 +1576,7 @@ export const CHANGELOG: ChangelogEntry[] = [
   },
   {
     version: "0.4.3",
-    title: "Touch follow-through",
+    title: "Touch interactions",
     highlights: [
       "On a phone the emoji picker opens in front of the form, drops the keyboard and fills the screen with the grid.",
       "The picker remembers recent emoji and opens at the current icon.",
@@ -1415,7 +1598,7 @@ export const CHANGELOG: ChangelogEntry[] = [
   },
   {
     version: "0.4.2",
-    title: "Mobile craft",
+    title: "Mobile UX",
     highlights: [
       "Every sheet — search, capture, shortcuts, menus — opens above the on-screen keyboard instead of behind it.",
       "Search from the phone bar puts the caret in the field on the first tap.",
@@ -1439,7 +1622,7 @@ export const CHANGELOG: ChangelogEntry[] = [
   },
   {
     version: "0.4.1",
-    title: "Usability follow-ups",
+    title: "Usability fixes",
     highlights: [
       "Choose one shared highlight accent for a space; an owner sets it and everyone's open space changes live.",
       "Give a record an icon from its header or when you create it, and see it everywhere the record appears.",

@@ -111,10 +111,10 @@ export function ChangelogPage() {
               <li key={entry.version}>
                 <a
                   href={`#v-${entry.version}`}
-                  className="flex min-h-11 items-center justify-between gap-2 rounded-full px-2.5 font-mono text-[12px] text-muted transition-colors hover:bg-raised/60 hover:text-ink xl:min-h-9"
+                  className="grid min-h-11 grid-cols-[auto_minmax(0,1fr)] items-center gap-2 rounded-full px-2.5 font-mono text-[12px] text-muted transition-colors hover:bg-raised/60 hover:text-ink xl:min-h-9"
                 >
                   <span>{entry.version}</span>
-                  <span className="max-w-[9rem] truncate text-right text-[11px] text-faint">
+                  <span className="min-w-0 truncate text-[11px] text-faint">
                     {entry.upcoming ? "in progress" : entry.title}
                   </span>
                 </a>
