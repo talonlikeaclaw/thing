@@ -299,7 +299,7 @@ export function SchemaPage() {
         actions={
           canEdit && !creatingType && !creatingProperty ? (
             <Button
-              variant="ghost"
+              variant="primary"
               render={
                 <Link
                   to={`/s/${detail.id}/schema?new=${tab === "types" ? "type" : "property"}`}

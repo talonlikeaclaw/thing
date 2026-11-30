@@ -76,6 +76,32 @@ export const CHANGELOG: ChangelogEntry[] = [
         ],
       },
       {
+        title: "Calendars and the index",
+        intro: "A month reads at a glance, and the space index keeps its create action out of the way.",
+        items: [
+          {
+            lead: "The month fits",
+            body: "On a laptop or tablet, the Calendar page sizes its six weeks to the screen, so the whole month is visible without scrolling.",
+          },
+          {
+            lead: "New space in a sheet",
+            body: "All spaces now offers New space in its header and opens the form over the page, instead of leaving the form open under the index.",
+          },
+          {
+            lead: "One create action",
+            body: "New type and New property are the same filled accent as every other page's create button.",
+          },
+          {
+            lead: "The board says how it scrolls",
+            body: "A phone prints one line under the board, matching the table's, that lanes scroll sideways and card actions sit behind the menu.",
+          },
+          {
+            lead: "Gallery tiles lead with the title",
+            body: "When a gallery's cover is a text or select property, the record's title comes first and the cover value reads as a caption beneath it.",
+          },
+        ],
+      },
+      {
         title: "Touch and reading",
         intro: "Small controls keep their target and their meaning.",
         items: [

@@ -440,6 +440,7 @@ export function CalendarPage() {
         <MonthGrid
           month={state.month}
           today={today}
+          fill
           items={notes}
           dateOf={(note) => note.title}
           keyOf={(note) => note.id}

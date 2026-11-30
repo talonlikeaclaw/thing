@@ -22,6 +22,8 @@ import { addMonths, groupByDate, monthGrid, monthLabel, monthOf } from "@/lib/vi
 /** The Monday-first weekday row both calendar shapes print. */
 export const WEEKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 const DEFAULT_MAX_CHIPS = 3;
+/** Six weeks at 64px: below this the month scrolls instead of shrinking. */
+const MIN_FILL_HEIGHT = 6 * 64;
 const DAY_PANEL_WIDTH = 272;
 const DAY_PANEL_MARGIN = 8;
 
@@ -62,6 +64,13 @@ export interface MonthGridProps<T> {
   dayHref?(date: string): string;
   /** Extra classes on the card, when the caller must change its spacing. */
   className?: string;
+  /**
+   * Size the week rows to the viewport below the grid, so the whole month is
+   * visible without scrolling when the window has room for six 64px rows.
+   * The type calendar leaves it off: its cells carry chips and keep their
+   * 6.5rem floor.
+   */
+  fill?: boolean;
   onMonthChange(month: string): void;
 }
 
@@ -91,6 +100,7 @@ export function MonthGrid<T>({
   dayActions,
   dayHref,
   className,
+  fill = false,
   onMonthChange,
 }: MonthGridProps<T>) {
   const handedness = useThumbHandedness();
@@ -105,7 +115,43 @@ export function MonthGrid<T>({
   const dayPanel = useRef<HTMLDivElement | null>(null);
   const dayAnchor = useRef<HTMLElement | null>(null);
   const todayCell = useRef<HTMLDivElement | null>(null);
+  const gridRef = useRef<HTMLDivElement | null>(null);
+  const [calHeight, setCalHeight] = useState<number | null>(null);
   const currentMonth = monthOf(today);
+
+  // The fill month keeps every week in view: the grid takes the height left
+  // below its own top edge and its own header, above the phone dock when one is
+  // on screen, and its six rows share that height. A narrow phone cannot give
+  // six chip-bearing rows 64px each, so below that the grid keeps its floor and
+  // the page scrolls; so does a very short window.
+  useEffect(() => {
+    if (!fill) {
+      setCalHeight(null);
+      return;
+    }
+    const grid = gridRef.current;
+    if (!grid) {
+      return;
+    }
+    const measure = () => {
+      const top = grid.getBoundingClientRect().top + window.scrollY;
+      const dock = document.querySelector("[data-phone-bar]");
+      const dockRect = dock?.getBoundingClientRect();
+      const dockTop =
+        dockRect && dockRect.height > 0 ? dockRect.top : window.innerHeight;
+      const inset = Math.max(16, window.innerHeight - dockTop + 8);
+      const height = window.innerHeight - top - inset;
+      setCalHeight(height >= MIN_FILL_HEIGHT ? Math.round(height) : null);
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(grid);
+    window.addEventListener("resize", measure);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("resize", measure);
+    };
+  }, [fill, month]);
 
   /**
    * `nearest` brings a today that is off screen back into view when the reader
@@ -289,7 +335,18 @@ export function MonthGrid<T>({
 
       {items.length === 0 ? above : null}
 
-      <div className="mt-2 grid grid-cols-7 border-t border-l rule">
+      <div
+        ref={gridRef}
+        className="mt-2 grid grid-cols-7 border-t border-l rule"
+        style={
+          calHeight === null
+            ? undefined
+            : {
+                height: calHeight,
+                gridTemplateRows: `auto repeat(${Math.ceil(weeks.flat().length / 7)}, minmax(0, 1fr))`,
+              }
+        }
+      >
         {WEEKDAYS.map((day) => (
           <div key={day} className="border-r border-b rule px-1.5 py-1">
             <span className="label">{day}</span>
@@ -303,7 +360,8 @@ export function MonthGrid<T>({
               key={cell.date}
               ref={isToday ? todayCell : undefined}
               className={cn(
-                "calendar-day relative min-h-[6.5rem] scroll-mt-24 border-r border-b rule p-1.5 max-sm:p-1",
+                "calendar-day relative scroll-mt-24 border-r border-b rule p-1.5 max-sm:p-1",
+                calHeight !== null ? "min-h-0" : "min-h-[6.5rem]",
                 cell.inMonth ? "" : "bg-surface/40",
               )}
             >

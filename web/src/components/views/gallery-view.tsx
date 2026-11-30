@@ -136,16 +136,32 @@ export function GalleryView({
                     className="flex min-h-28 items-end justify-between gap-2 border-b rule bg-raised px-3 py-2.5"
                     style={tint ? { backgroundColor: tint } : undefined}
                   >
-                    {coverLabel ? (
-                      <span
-                        className="display line-clamp-2 min-w-0 text-[length:var(--text-heading)] leading-[1.2] text-ink"
-                        title={coverLabel}
-                      >
-                        {coverLabel}
+                    <span className="flex min-w-0 flex-col gap-0.5">
+                      <span className="flex min-w-0 items-start gap-1.5">
+                        {row.icon ? (
+                          <ThingIcon
+                            icon={row.icon}
+                            name={row.title}
+                            size="sm"
+                            className="mt-0.5"
+                          />
+                        ) : null}
+                        <span
+                          className="display line-clamp-2 min-w-0 text-[length:var(--text-heading)] leading-[1.2] text-ink"
+                          title={row.title}
+                        >
+                          {row.title}
+                        </span>
                       </span>
-                    ) : (
-                      <span />
-                    )}
+                      {coverLabel ? (
+                        <span
+                          className="label min-w-0 truncate text-faint"
+                          title={coverLabel}
+                        >
+                          {coverLabel}
+                        </span>
+                      ) : null}
+                    </span>
                     {tint ? null : <ThingIcon icon={type.icon} name={type.name} size="lg" />}
                   </Link>
                 )}
@@ -153,17 +169,24 @@ export function GalleryView({
                   to={`/s/${spaceId}/o/${row.id}`}
                   className="grid gap-1.5 px-3 py-2.5 pointer-coarse:min-h-11"
                 >
-                  <span className="flex items-start gap-1.5">
-                    {row.icon ? (
-                      <ThingIcon icon={row.icon} name={row.title} size="sm" className="mt-0.5" />
-                    ) : null}
-                    <span
-                      title={row.title}
-                      className="line-clamp-2 min-w-0 text-[length:var(--text-small)] font-medium leading-snug text-ink"
-                    >
-                      {row.title}
+                  {imagePath ? (
+                    <span className="flex items-start gap-1.5">
+                      {row.icon ? (
+                        <ThingIcon
+                          icon={row.icon}
+                          name={row.title}
+                          size="sm"
+                          className="mt-0.5"
+                        />
+                      ) : null}
+                      <span
+                        title={row.title}
+                        className="line-clamp-2 min-w-0 text-[length:var(--text-small)] font-medium leading-snug text-ink"
+                      >
+                        {row.title}
+                      </span>
                     </span>
-                  </span>
+                  ) : null}
                   {cards.length > 0 ? (
                     <dl className="grid gap-0.5">
                       {cards.map((key) => {

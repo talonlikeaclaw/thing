@@ -1,3 +1,5 @@
+import { Dialog } from "@base-ui/react/dialog";
+import { Plus } from "lucide-react";
 import { type FormEvent, useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router";
 
@@ -8,6 +10,14 @@ import { ThingIcon } from "@/components/thing-icon";
 import { ErrorState } from "@/components/error-state";
 import { TimezonePicker } from "@/components/timezone-picker";
 import { Button, FormError, TextField } from "@/components/ui/controls";
+import {
+  SheetCloseButton,
+  SheetFooter,
+  SheetHeader,
+  SheetPopup,
+  SheetTitle,
+  SheetViewport,
+} from "@/components/ui/sheet";
 import { PageHeader } from "@/components/ui/page";
 import { readError, shortId } from "@/lib/display";
 import { defaultSpaceTimezone, timezoneNames } from "@/lib/timezone";
@@ -81,6 +91,7 @@ export function SpaceListPage() {
   const navigate = useNavigate();
   const [timezone, setTimezone] = useState(defaultSpaceTimezone);
   const [icon, setIcon] = useState("");
+  const [createOpen, setCreateOpen] = useState(false);
   const [visits, setVisits] = useState<Visits>({});
   const userId = me.data?.id;
 
@@ -105,6 +116,7 @@ export function SpaceListPage() {
         onSuccess: (space) => {
           form.reset();
           setIcon("");
+          setCreateOpen(false);
           navigate(`/s/${space.id}`);
         },
       },
@@ -114,6 +126,13 @@ export function SpaceListPage() {
   const sorted = spaces.data ? sortByVisit(spaces.data, visits) : [];
   const count = spaces.data?.length;
 
+  // With no space at all there is no index to read, so the form is the page.
+  useEffect(() => {
+    if (spaces.isSuccess && spaces.data.length === 0) {
+      setCreateOpen(true);
+    }
+  }, [spaces.isSuccess, spaces.data]);
+
   return (
     <div className="settle">
       <PageHeader
@@ -122,6 +141,12 @@ export function SpaceListPage() {
           count !== undefined
             ? `${count} ${count === 1 ? "space" : "spaces"}`
             : undefined
+        }
+        actions={
+          <Button type="button" onClick={() => setCreateOpen(true)}>
+            <Plus aria-hidden size={15} className="shrink-0" />
+            New space
+          </Button>
         }
       />
 
@@ -151,7 +176,8 @@ export function SpaceListPage() {
           </div>
         ) : sorted.length === 0 ? (
           <p className="max-w-[52ch] border-b rule py-6 text-muted">
-            No spaces yet. Start one below; you can invite people once it exists.
+            No spaces yet. Use New space to start one; you can invite people once it
+            exists.
           </p>
         ) : (
           <ul>
@@ -162,36 +188,52 @@ export function SpaceListPage() {
         )}
       </div>
 
-      <section aria-labelledby="new-space" className="glass mt-6 rounded-card-lg p-5 sm:p-6">
-        <h2 id="new-space" className="text-[17px] font-medium">
-          Start a space
-        </h2>
-        <form className="mt-5 grid gap-4" onSubmit={onCreate}>
-          <TextField
-            label="Name"
-            name="name"
-            required
-            maxLength={200}
-            placeholder="Garden"
-            hint="Name it for what you track, not for the app."
-          />
-          <IconPicker label="Icon" value={icon} onChange={setIcon} />
-          <TimezonePicker
-            label="Timezone"
-            value={timezone}
-            zones={timezoneNames(timezone)}
-            onValueChange={setTimezone}
-            showDeviceZone={false}
-            hint="Due and overdue are calendar days in this zone."
-          />
-          <Button type="submit" disabled={create.isPending} className="justify-self-start">
-            {create.isPending ? "Creating…" : "Create space"}
-          </Button>
-        </form>
-        <div className="mt-3">
-          <FormError message={create.error ? readError(create.error) : null} />
-        </div>
-      </section>
+      <Dialog.Root open={createOpen} onOpenChange={setCreateOpen}>
+        <Dialog.Portal>
+          <Dialog.Backdrop className="fixed inset-0 z-40 scrim" />
+          <SheetViewport>
+            <SheetPopup className="sm:w-[32rem]">
+              <SheetHeader>
+                <div className="min-w-0">
+                  <SheetTitle>Start a space</SheetTitle>
+                  <Dialog.Description className="mt-1 text-[length:var(--text-small)] leading-[var(--text-small--line-height)] text-muted">
+                    A space holds its own types, records and members.
+                  </Dialog.Description>
+                </div>
+                <SheetCloseButton label="Close new space" />
+              </SheetHeader>
+              <form className="flex min-h-0 flex-1 flex-col" onSubmit={onCreate}>
+                <div className="grid min-h-0 flex-1 gap-4 overflow-y-auto overscroll-contain px-4 py-3">
+                  <TextField
+                    label="Name"
+                    name="name"
+                    required
+                    autoFocus
+                    maxLength={200}
+                    placeholder="Garden"
+                    hint="Name it for what you track, not for the app."
+                  />
+                  <IconPicker label="Icon" value={icon} onChange={setIcon} />
+                  <TimezonePicker
+                    label="Timezone"
+                    value={timezone}
+                    zones={timezoneNames(timezone)}
+                    onValueChange={setTimezone}
+                    showDeviceZone={false}
+                    hint="Due and overdue are calendar days in this zone."
+                  />
+                  <FormError message={create.error ? readError(create.error) : null} />
+                </div>
+                <SheetFooter className="flex justify-end">
+                  <Button type="submit" disabled={create.isPending}>
+                    {create.isPending ? "Creating…" : "Create space"}
+                  </Button>
+                </SheetFooter>
+              </form>
+            </SheetPopup>
+          </SheetViewport>
+        </Dialog.Portal>
+      </Dialog.Root>
     </div>
   );
 }
