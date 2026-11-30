@@ -275,7 +275,7 @@ export function ViewSheet({
                       <Icon aria-hidden size={13} />
                       {label}
                       {count > 0 ? (
-                        <span className="tnum font-mono text-[11px] opacity-70">{count}</span>
+                        <span className="tnum self-center font-mono text-[11px] leading-none opacity-70">{count}</span>
                       ) : null}
                     </button>
                   </span>

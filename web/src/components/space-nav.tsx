@@ -501,6 +501,7 @@ export function SpaceNav({
 
       <aside
         id="space-rail"
+        aria-label="Space navigation"
         className={cn(
           "glass hidden rounded-card-lg duration-[180ms] ease-[cubic-bezier(0.2,0,0,1)] motion-safe:transition-[padding] motion-reduce:transition-none lg:sticky lg:top-[calc(var(--shell-header-h)+0.5rem)] lg:block lg:max-h-[calc(100dvh-var(--shell-header-h)-1.5rem)] lg:self-start lg:overflow-y-auto lg:overscroll-contain",
           folded ? "p-2" : "p-4",

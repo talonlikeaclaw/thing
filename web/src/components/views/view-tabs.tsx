@@ -97,6 +97,8 @@ export function ViewTabs({
   const [dateProperty, setDateProperty] = useState("");
 
   const keyboardNav = useRef(false);
+  const stripRef = useRef<HTMLDivElement | null>(null);
+  const [stripOverflow, setStripOverflow] = useState(false);
 
   // A selected tab that is scrolled out of the strip must become visible at
   // every width, and an arrow-key selection moves focus with it.
@@ -108,6 +110,24 @@ export function ViewTabs({
       tab?.focus();
     }
   }, [selectedKey]);
+
+  // The phone strip feathers its ends only while it actually scrolls; a strip
+  // that fits keeps crisp edges.
+  useEffect(() => {
+    const strip = stripRef.current;
+    if (!strip) {
+      return;
+    }
+    const measure = () => setStripOverflow(strip.scrollWidth > strip.clientWidth + 1);
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(strip);
+    strip.addEventListener("scroll", measure, { passive: true });
+    return () => {
+      observer.disconnect();
+      strip.removeEventListener("scroll", measure);
+    };
+  }, [type.views.length]);
 
   function start() {
     setOpen(true);
@@ -222,103 +242,107 @@ export function ViewTabs({
     <div className="mt-4">
       <div className="flex min-w-0 max-w-full items-center justify-center gap-1.5">
         {handedness === "left" ? newViewSlot : reorderSlot}
-        <div
-          role="tablist"
-          aria-label="Saved views"
-          className="flex w-fit min-w-0 max-w-full flex-nowrap items-center gap-1 overflow-x-auto overscroll-x-contain rounded-full border border-line/80 bg-inset/60 p-1"
-          onKeyDown={(event) => {
-            const index = type.views.findIndex((view) => view.key === selectedKey);
-            if (event.key === "ArrowRight" || event.key === "ArrowLeft") {
-              event.preventDefault();
-              keyboardNav.current = true;
-              const delta = event.key === "ArrowRight" ? 1 : -1;
-              const next = type.views[(index + delta + type.views.length) % type.views.length];
-              if (next) {
-                onSelect(next.key);
-              }
-            } else if (event.key === "Home" && type.views[0]) {
-              event.preventDefault();
-              keyboardNav.current = true;
-              onSelect(type.views[0].key);
-            } else if (event.key === "End") {
-              const last = type.views[type.views.length - 1];
-              if (last) {
+        <div className="w-fit min-w-0 max-w-full rounded-full border border-line/80 bg-inset/60 p-1">
+          <div
+            ref={stripRef}
+            role="tablist"
+            aria-label="Saved views"
+            data-overflow={stripOverflow ? "" : undefined}
+            className="view-strip flex w-fit min-w-0 max-w-full flex-nowrap items-center gap-1 overflow-x-auto overscroll-x-contain"
+            onKeyDown={(event) => {
+              const index = type.views.findIndex((view) => view.key === selectedKey);
+              if (event.key === "ArrowRight" || event.key === "ArrowLeft") {
                 event.preventDefault();
                 keyboardNav.current = true;
-                onSelect(last.key);
+                const delta = event.key === "ArrowRight" ? 1 : -1;
+                const next = type.views[(index + delta + type.views.length) % type.views.length];
+                if (next) {
+                  onSelect(next.key);
+                }
+              } else if (event.key === "Home" && type.views[0]) {
+                event.preventDefault();
+                keyboardNav.current = true;
+                onSelect(type.views[0].key);
+              } else if (event.key === "End") {
+                const last = type.views[type.views.length - 1];
+                if (last) {
+                  event.preventDefault();
+                  keyboardNav.current = true;
+                  onSelect(last.key);
+                }
               }
-            }
-          }}
-        >
-          {type.views.map((view, index) => {
-            const Icon = viewKindIcon(view.kind);
-            const selected = view.key === selectedKey;
-            const isDefault = view.key === type.default_view;
-            const tab = (
-              <button
-                id={`view-tab-${view.key}`}
-                type="button"
-                role="tab"
-                aria-selected={selected}
-                aria-controls={`view-panel-${type.key}`}
-                tabIndex={selected ? 0 : -1}
-                title={`${viewKindLabel(view.kind)} view`}
-                className={cn(
-                  "flex touch-pan-x items-center gap-1.5 rounded-full px-3 py-1.5 text-[length:var(--text-small)] transition-colors pointer-coarse:min-h-11",
-                  // One row: the strip scrolls sideways rather than wrapping a
-                  // second line under the first.
-                  "shrink-0",
-                  selected
-                    ? "bg-accent-wash text-accent-on-wash"
-                    : "text-muted hover:bg-raised/60 hover:text-ink",
-                )}
-                onClick={() => onSelect(view.key)}
-              >
-                <Icon aria-hidden size={14} className="shrink-0" />
-                <span className="max-w-[14rem] truncate">{view.name}</span>
-                {isDefault ? (
-                  <span className="font-mono text-[11px] tracking-[0.09em] text-muted">
-                    DEFAULT
+            }}
+          >
+            {type.views.map((view, index) => {
+              const Icon = viewKindIcon(view.kind);
+              const selected = view.key === selectedKey;
+              const isDefault = view.key === type.default_view;
+              const tab = (
+                <button
+                  id={`view-tab-${view.key}`}
+                  type="button"
+                  role="tab"
+                  aria-selected={selected}
+                  aria-controls={`view-panel-${type.key}`}
+                  tabIndex={selected ? 0 : -1}
+                  title={`${viewKindLabel(view.kind)} view`}
+                  className={cn(
+                    "flex touch-pan-x items-center gap-1.5 rounded-full px-3 py-1.5 text-[length:var(--text-small)] transition-colors pointer-coarse:min-h-11",
+                    // One row: the strip scrolls sideways rather than wrapping a
+                    // second line under the first.
+                    "shrink-0",
+                    selected
+                      ? "bg-accent-wash text-accent-on-wash"
+                      : "text-muted hover:bg-raised/60 hover:text-ink",
+                  )}
+                  onClick={() => onSelect(view.key)}
+                >
+                  <Icon aria-hidden size={14} className="shrink-0" />
+                  <span className="max-w-[14rem] truncate">{view.name}</span>
+                  {isDefault ? (
+                    <span className="font-mono text-[11px] tracking-[0.09em] text-muted">
+                      DEFAULT
+                    </span>
+                  ) : null}
+                </button>
+              );
+              if (!reordering) {
+                return <Fragment key={view.key}>{tab}</Fragment>;
+              }
+              // The default opens the type and sits first; only the views after
+              // it can move, and 1 is the earliest slot they may take.
+              const pinned = isDefault;
+              return (
+                <div
+                  key={view.key}
+                  role="none"
+                  className={cn("flex items-stretch", compact ? "w-full" : "shrink-0")}
+                >
+                  {tab}
+                  <span className="flex shrink-0 items-center">
+                    <button
+                      type="button"
+                      aria-label={`Move ${view.name} up`}
+                      disabled={pinned || index <= 1 || move.isPending}
+                      className={MOVE_BUTTON}
+                      onClick={() => shift(view, -1)}
+                    >
+                      <ChevronUp aria-hidden size={13} />
+                    </button>
+                    <button
+                      type="button"
+                      aria-label={`Move ${view.name} down`}
+                      disabled={pinned || index === type.views.length - 1 || move.isPending}
+                      className={MOVE_BUTTON}
+                      onClick={() => shift(view, 1)}
+                    >
+                      <ChevronDown aria-hidden size={13} />
+                    </button>
                   </span>
-                ) : null}
-              </button>
-            );
-            if (!reordering) {
-              return <Fragment key={view.key}>{tab}</Fragment>;
-            }
-            // The default opens the type and sits first; only the views after
-            // it can move, and 1 is the earliest slot they may take.
-            const pinned = isDefault;
-            return (
-              <div
-                key={view.key}
-                role="none"
-                className={cn("flex items-stretch", compact ? "w-full" : "shrink-0")}
-              >
-                {tab}
-                <span className="flex shrink-0 items-center">
-                  <button
-                    type="button"
-                    aria-label={`Move ${view.name} up`}
-                    disabled={pinned || index <= 1 || move.isPending}
-                    className={MOVE_BUTTON}
-                    onClick={() => shift(view, -1)}
-                  >
-                    <ChevronUp aria-hidden size={13} />
-                  </button>
-                  <button
-                    type="button"
-                    aria-label={`Move ${view.name} down`}
-                    disabled={pinned || index === type.views.length - 1 || move.isPending}
-                    className={MOVE_BUTTON}
-                    onClick={() => shift(view, 1)}
-                  >
-                    <ChevronDown aria-hidden size={13} />
-                  </button>
-                </span>
-              </div>
-            );
-          })}
+                </div>
+              );
+            })}
+          </div>
         </div>
         {handedness === "left" ? reorderSlot : newViewSlot}
       </div>

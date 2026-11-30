@@ -1063,6 +1063,36 @@
   animation: settle var(--duration-slow) var(--ease-out) backwards;
 }
 
+/* A phone's view strip scrolls sideways. Once it scrolls, its ends feather so a
+   tab is never cut mid-word; the pill's edge lives on the wrapper and never
+   fades. A tab strip carries no scrollbar: the clipped tab is the affordance. */
+.view-strip {
+  scrollbar-width: none;
+}
+
+.view-strip::-webkit-scrollbar {
+  display: none;
+}
+
+@media (max-width: 639px) {
+  .view-strip[data-overflow] {
+    -webkit-mask-image: linear-gradient(
+      to right,
+      transparent,
+      #000 12px,
+      #000 calc(100% - 12px),
+      transparent
+    );
+    mask-image: linear-gradient(
+      to right,
+      transparent,
+      #000 12px,
+      #000 calc(100% - 12px),
+      transparent
+    );
+  }
+}
+
 /* One press feedback for chrome controls: the control dips a fraction under the
    finger. Colour and ring still carry the press when motion is reduced. */
 .press-scale:active {

@@ -452,7 +452,7 @@ export function DailyDayPage() {
         only when the day has outstanding rows, so a clear day is one column
         rather than a sheet with half of it blank.
       */}
-      <div className="rounded-[24px] border border-line bg-surface p-5 sm:p-6" data-day-card>
+      <div className="rounded-card-lg border border-line bg-surface p-5 sm:p-6" data-day-card>
         <div className="xl:grid xl:grid-cols-12 xl:gap-x-10">
           <div
             className={cn(

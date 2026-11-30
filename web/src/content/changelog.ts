@@ -92,8 +92,24 @@ export const CHANGELOG: ChangelogEntry[] = [
             body: "While the up and down controls rest after a move, the keyboard focus stays on the control instead of falling back to the page.",
           },
           {
+            lead: "Even corners",
+            body: "The record sheet and a daily note's card now use the same 22px corner as every other card.",
+          },
+          {
+            lead: "Readable compact actions",
+            body: "The primary action in a compact editor, such as Apply on a multi-select, is legible again instead of painting light text on the accent fill.",
+          },
+          {
+            lead: "Full-size day targets",
+            body: "On a normal phone, a calendar day number is a 44px target, so a day is easy to open with a thumb.",
+          },
+          {
+            lead: "A feathered view strip",
+            body: "On a phone, the saved-view strip fades its ends instead of cutting a tab mid-word, and it no longer shows a scrollbar.",
+          },
+          {
             lead: "Named for a screen reader",
-            body: "The Schedule badge now says how many tasks are overdue, and the space's loading line is announced as a status.",
+            body: "The Schedule badge now says how many tasks are overdue, the space's loading line is announced as a status, and the rail is named as space navigation.",
           },
         ],
       },

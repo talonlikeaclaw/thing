@@ -265,7 +265,10 @@ function AgendaEntry({
           leftHanded && "max-lg:col-start-2",
         )}
       >
-        <Link to={`/s/${spaceId}/o/${row.id}`} className="group block min-w-0 text-ink">
+        <Link
+          to={`/s/${spaceId}/o/${row.id}`}
+          className="group block min-w-0 text-ink pointer-coarse:flex pointer-coarse:min-h-11 pointer-coarse:items-center"
+        >
           <span className="flex flex-wrap items-baseline gap-x-2.5 gap-y-1">
             <span className="min-w-0 truncate text-[15px] font-medium group-hover:underline">
               {row.title}

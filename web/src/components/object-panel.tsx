@@ -1129,7 +1129,7 @@ export function ObjectPanel({
   );
 
   return (
-    <div className="settle rounded-[24px] border border-line bg-surface p-5 sm:p-6" data-record-panel>
+    <div className="settle rounded-card-lg border border-line bg-surface p-5 sm:p-6" data-record-panel>
       <input
         ref={coverInput}
         aria-label="Upload cover image"

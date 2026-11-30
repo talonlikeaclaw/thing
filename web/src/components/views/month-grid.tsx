@@ -321,11 +321,11 @@ export function MonthGrid<T>({
                   aria-label={`Records on ${formatDay(cell.date)}`}
                   className={cn(
                     // Seven 44px targets cannot fit a 320px phone (7×44 is
-                    // wider than the grid's 254px), so below `sm` the number
-                    // keeps its full height and 36px of width: exactly the
-                    // track, so no two day targets overlap. From `sm` the
-                    // grid has room for the coarse floor.
-                    "tnum -ml-1 inline-flex min-h-6 min-w-6 items-center justify-center rounded-[6px] px-1 font-mono text-[11px] transition-colors hover:bg-raised hover:text-ink pointer-coarse:min-h-11 pointer-coarse:min-w-9 sm:pointer-coarse:min-w-11",
+                    // wider than the grid's 254px), so the narrowest phones
+                    // keep the number at 36px, exactly the track, so no two day
+                    // targets overlap. From 390px the grid has room for the
+                    // coarse floor, which is the width most phones report.
+                    "tnum -ml-1 inline-flex min-h-6 min-w-6 items-center justify-center rounded-[6px] px-1 font-mono text-[11px] transition-colors hover:bg-raised hover:text-ink pointer-coarse:min-h-11 pointer-coarse:min-w-9 min-[390px]:pointer-coarse:min-w-11",
                     cell.inMonth ? "text-muted" : "text-faint",
                     // `TODAY` is carried from `sm`; below it the ring is the
                     // second, non-colour cue on a cell too narrow for the word.
