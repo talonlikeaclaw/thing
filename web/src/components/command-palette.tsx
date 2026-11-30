@@ -484,7 +484,7 @@ export function CommandPalette({
                       ? "Searching this space…"
                       : trimmed === ""
                         ? "No matches. Try a type, a record title, or an action."
-                        : `No record or action matches “${trimmed}”.`}
+                        : `No results match “${trimmed}”.`}
                 </p>
               ) : (
                 // The entrance explains the sheet opening, not each keystroke:

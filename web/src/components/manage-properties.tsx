@@ -184,7 +184,7 @@ export function ManageProperties({
                       onClick={() => setAdding(true)}
                     >
                       <Plus aria-hidden size={14} />
-                      Add property
+                      New property
                     </Button>
                   ) : null}
                 </ThumbRow>

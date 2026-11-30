@@ -466,7 +466,7 @@ export function TypeEditorForm({
       <div className="mt-8">
         <SectionRule level={3} title="Properties" count={type.properties.length} />
         {type.properties.length === 0 ? (
-          <EmptyState inline sentence="This type has no properties yet. Manage them to add one." />
+          <EmptyState inline sentence="This type has no properties yet. Add one to give its records a field." />
         ) : (
           <ul>
             {type.properties.map((member) => {

@@ -1,6 +1,6 @@
 import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { Route, Routes, useLocation } from "react-router";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 // The property editor's dirty guard needs a data router; these tests cover the
 // page's tabs, search and navigation, not the discard prompt.
@@ -165,6 +165,8 @@ function stubMedia(phone: boolean) {
   );
 }
 
+afterEach(() => vi.restoreAllMocks());
+
 function listRows(label: string): HTMLElement[] {
   const region = screen.getByRole("region", { name: label });
   return [...region.querySelectorAll<HTMLElement>("ul > li")];
@@ -186,6 +188,30 @@ describe("SchemaPage", () => {
     expect(screen.getByRole("region", { name: "Properties" })).toBeInTheDocument();
     expect(document.getElementById("type-editor")).toBeNull();
     expect(screen.queryByRole("region", { name: "Types" })).toBeNull();
+    expect(await screen.findByDisplayValue("Room")).toBeInTheDocument();
+  });
+
+  it("opens the first property on a wide screen", async () => {
+    stubSchema();
+    renderSchema("/s/s1/schema?tab=properties");
+
+    expect(await screen.findByDisplayValue("Room")).toBeInTheDocument();
+    expect(
+      within(screen.getByRole("region", { name: "Properties" })).getByRole("button", {
+        name: /Room/,
+      }),
+    ).toHaveAttribute("aria-current", "true");
+    expect(screen.queryByText("Select a property to edit it.", { exact: false })).toBeNull();
+  });
+
+  it("keeps the property list on a phone until a property is opened", async () => {
+    stubMedia(true);
+    stubSchema();
+    renderSchema("/s/s1/schema?tab=properties");
+
+    expect(await screen.findByRole("region", { name: "Properties" })).toBeInTheDocument();
+    expect(screen.queryByDisplayValue("Room")).toBeNull();
+    expect(screen.queryByRole("button", { name: "Back to properties" })).toBeNull();
   });
 
   it("lets a selected property win over the tab parameter", async () => {

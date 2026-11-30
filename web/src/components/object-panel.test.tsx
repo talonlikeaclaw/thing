@@ -633,8 +633,8 @@ describe("ObjectPanel property surface", () => {
       />,
     );
 
-    expect(screen.queryByRole("button", { name: "Add property" })).not.toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: "Manage" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "New property" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Manage properties" })).not.toBeInTheDocument();
     expect(
       screen.queryByRole("button", { name: "Edit Room property" }),
     ).not.toBeInTheDocument();
@@ -705,7 +705,7 @@ describe("ObjectPanel property surface", () => {
       />,
     );
 
-    fireEvent.click(screen.getByRole("button", { name: "Add property" }));
+    fireEvent.click(screen.getByRole("button", { name: "New property" }));
     const form = await screen.findByRole("form", { name: "Add property" });
     fireEvent.click(within(form).getByRole("button", { name: "Add property" }));
 

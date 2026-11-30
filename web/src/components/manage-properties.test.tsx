@@ -242,7 +242,7 @@ describe("ManageProperties", () => {
       />,
     );
 
-    fireEvent.click(screen.getByRole("button", { name: "Add property" }));
+    fireEvent.click(screen.getByRole("button", { name: "New property" }));
     expect(
       await screen.findByRole("heading", { name: "Add property" }),
     ).toBeInTheDocument();

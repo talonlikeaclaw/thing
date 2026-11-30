@@ -73,6 +73,12 @@ export const CHANGELOG: ChangelogEntry[] = [
       "The command palette offers New type and New property, each opening its form with the name focused.",
       "Space settings links to Types & properties beside the daily-note setting.",
       "The property tab offers New property when nothing is selected.",
+      "The type list counts properties, never props.",
+      "A record's Manage link now says Manage properties.",
+      "A record, a table header and the Columns panel call their create action New property.",
+      "The Properties tab opens the first property on a wide screen instead of a blank editor.",
+      "On a phone, the way back from a type or property editor sits inside the editor's card, so the card no longer drops when it opens.",
+      "A search that finds nothing says No results match.",
     ],
   },
   {

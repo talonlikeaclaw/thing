@@ -801,8 +801,8 @@ export function TableView({
       {compact && canEdit ? (
         <button
           type="button"
-          aria-label="Add property"
-          title="Add property"
+          aria-label="New property"
+          title="New property"
           className="mx-auto inline-flex h-8 w-8 items-center justify-center rounded-full text-faint transition-colors hover:bg-raised hover:text-accent pointer-coarse:h-11 pointer-coarse:w-11 max-sm:h-11 max-sm:w-11"
           onClick={onAddProperty}
         >
@@ -1081,12 +1081,12 @@ export function TableView({
               <th scope="col" className="p-0 pr-2 text-left">
                 <button
                   type="button"
-                  aria-label="Add property"
+                  aria-label="New property"
                   className="inline-flex min-h-8 w-full items-center gap-1 rounded-[8px] px-1 text-[12px] whitespace-nowrap text-faint transition-colors hover:bg-raised hover:text-accent pointer-coarse:min-h-11"
                   onClick={onAddProperty}
                 >
                   <Plus aria-hidden size={13} />
-                  Add property
+                  New property
                 </button>
               </th>
             ) : null}

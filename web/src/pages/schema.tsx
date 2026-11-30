@@ -18,7 +18,7 @@ import { TypeEditor } from "@/components/schema/type-editor";
 import { TypeCreateForm, TypeList } from "@/components/schema/type-list";
 import { Breadcrumbs } from "@/components/breadcrumbs";
 import { ErrorState } from "@/components/error-state";
-import { Button } from "@/components/ui/controls";
+import { Button, focusRing } from "@/components/ui/controls";
 import { EmptyState, PageHeader } from "@/components/ui/page";
 import { cn } from "@/lib/cn";
 import { useCompactWidth } from "@/lib/media";
@@ -48,15 +48,14 @@ export function SchemaPage() {
   const creatingType = requestedNew === "type" && canEdit;
   const creatingProperty = requestedNew === "property" && canEdit;
   const selectedTypeParam = params.get("type") ?? undefined;
-  const selectedPropertyKey = params.get("property") ?? undefined;
+  const selectedPropertyParam = params.get("property") ?? undefined;
   const activeTypeParam = creatingType ? undefined : selectedTypeParam;
-  const activePropertyKey = creatingProperty ? undefined : selectedPropertyKey;
   const tab: SchemaTab =
     requestedNew === "property"
       ? "properties"
       : requestedNew === "type"
         ? "types"
-        : selectedPropertyKey
+        : selectedPropertyParam
           ? "properties"
           : selectedTypeParam
             ? "types"
@@ -83,8 +82,17 @@ export function SchemaPage() {
       ? selectedTypeParam
       : (selectedTypeParam ?? types.data?.[0]?.key);
   const type = useType(spaceId, selectedTypeKey);
+  // Properties mirror types: a wide screen opens the first definition when the
+  // URL names none, while a phone waits for a row so its list keeps the screen.
+  // An unknown `?property=` falls back the same way instead of a blank editor.
+  const requestedProperty = properties.data?.find(
+    (property) => property.key === selectedPropertyParam,
+  );
+  const selectedPropertyKey =
+    requestedProperty?.key ??
+    (creatingProperty || compact ? undefined : properties.data?.[0]?.key);
   const selectedProperty = properties.data?.find(
-    (property) => property.key === activePropertyKey,
+    (property) => property.key === selectedPropertyKey,
   );
 
   useEffect(() => {
@@ -273,8 +281,8 @@ export function SchemaPage() {
   }
   const showTypeList = !compact || !activeTypeParam;
   const showTypeEditor = compact ? Boolean(activeTypeParam) : true;
-  const showPropertyList = !compact || !activePropertyKey;
-  const showPropertyEditor = compact ? Boolean(activePropertyKey) : true;
+  const showPropertyList = !compact || !selectedPropertyKey;
+  const showPropertyEditor = compact ? Boolean(selectedPropertyKey) : true;
 
   return (
     <div className="settle">
@@ -366,11 +374,11 @@ export function SchemaPage() {
           ) : null}
           {showTypeEditor ? (
             <div className="min-w-0">
-              {compact && activeTypeParam ? (
-                <BackButton label="Back to types" onClick={() => back("types")} />
-              ) : null}
               {/* The record page and the columns panel deep-link to this id. */}
               <div id="type-editor" className="scroll-mt-[calc(var(--shell-header-h)+1rem)] rounded-[22px] border border-line bg-surface p-5">
+                {compact && activeTypeParam ? (
+                  <BackButton label="Back to types" onClick={() => back("types")} />
+                ) : null}
                 {creatingType ? (
                   <TypeCreateForm
                     spaceId={detail.id}
@@ -421,7 +429,7 @@ export function SchemaPage() {
                 spaceId={detail.id}
                 properties={properties.data}
                 types={types.data}
-                selectedKey={activePropertyKey}
+                selectedKey={selectedPropertyKey}
                 canEdit={canEdit}
                 onSelect={selectProperty}
                 onCreated={selectProperty}
@@ -435,13 +443,13 @@ export function SchemaPage() {
           ) : null}
           {showPropertyEditor ? (
             <div className="flex min-w-0 flex-col">
-              {compact && activePropertyKey ? (
-                <BackButton
-                  label="Back to properties"
-                  onClick={() => back("properties")}
-                />
-              ) : null}
               <div className="flex min-h-[18rem] flex-1 flex-col rounded-[22px] border border-line bg-surface p-5">
+                {compact && selectedPropertyKey ? (
+                  <BackButton
+                    label="Back to properties"
+                    onClick={() => back("properties")}
+                  />
+                ) : null}
                 {creatingProperty ? (
                   <PropertyCreateForm
                     spaceId={detail.id}
@@ -526,13 +534,16 @@ function SchemaTabButton({
   );
 }
 
-/** The phone's way out of a master-detail editor, back to its list. */
+/** The phone's way out of a master-detail editor, inside the editor's card. */
 function BackButton({ label, onClick }: { label: string; onClick: () => void }) {
   return (
     <button
       type="button"
       onClick={onClick}
-      className="mb-3 flex min-h-9 items-center gap-1.5 rounded-full px-2 text-[13px] text-muted transition-colors hover:text-ink pointer-coarse:min-h-11"
+      className={cn(
+        "mb-4 inline-flex min-h-9 items-center gap-1.5 self-start rounded-full border border-line-interactive/70 bg-raised/40 py-1 pl-2 pr-3 text-[13px] text-muted transition-[background-color,border-color,color] duration-[var(--duration-fast)] ease-[var(--ease-out)] hover:border-line-strong hover:bg-raised hover:text-ink pointer-coarse:min-h-11",
+        focusRing,
+      )}
     >
       <ArrowLeft aria-hidden size={15} />
       {label}

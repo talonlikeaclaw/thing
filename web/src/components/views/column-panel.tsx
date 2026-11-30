@@ -195,7 +195,7 @@ export function ColumnPanel({
         onClick={onAddProperty}
       >
         <Plus aria-hidden size={14} />
-        Add property
+        New property
       </Button>
 
       <ul className="mt-1">

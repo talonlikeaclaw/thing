@@ -281,9 +281,9 @@ function InvitePanel({ spaceId, timeZone }: { spaceId: string; timeZone: string 
   const used = (invites.data ?? []).filter((invite) => invite.used_at !== null);
 
   return (
-    <section aria-labelledby="invites" id="invites" className="mt-8 scroll-mt-6 rounded-[22px] border border-line bg-surface p-5 sm:p-6">
+    <section aria-labelledby="invites-heading" id="invites" className="mt-8 scroll-mt-6 rounded-[22px] border border-line bg-surface p-5 sm:p-6">
       <SectionRule
-        id="invites"
+        id="invites-heading"
         title="Invite people"
         count={`${pending.length} pending`}
       />

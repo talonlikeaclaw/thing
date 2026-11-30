@@ -117,7 +117,8 @@ export function TypeList({
                     >
                       <span className="truncate">{type.key}</span>
                       <span className="tnum shrink-0">
-                        {type.property_count} {type.property_count === 1 ? "prop" : "props"} ·{" "}
+                        {type.property_count}{" "}
+                        {type.property_count === 1 ? "property" : "properties"} ·{" "}
                         {type.object_count} {type.object_count === 1 ? "record" : "records"}
                       </span>
                     </span>

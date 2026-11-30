@@ -1493,7 +1493,7 @@ export function ObjectPanel({
                 onClick={() => setAddingProperty(true)}
               >
                 <Plus aria-hidden size={13} />
-                Add property
+                New property
               </button>
               <button
                 type="button"
@@ -1501,7 +1501,7 @@ export function ObjectPanel({
                 onClick={() => setManageOpen(true)}
               >
                 <Settings2 aria-hidden size={13} />
-                Manage
+                Manage properties
               </button>
             </div>
           ) : null}
