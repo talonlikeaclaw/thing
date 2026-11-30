@@ -2,7 +2,7 @@ import { useParams, useSearchParams } from "react-router";
 
 import { useObject, useProperties, useSpace, useType } from "@/api/queries";
 import { Breadcrumbs } from "@/components/breadcrumbs";
-import { DayDue } from "@/components/day-due";
+import { DayDue, useDayDue } from "@/components/day-due";
 import { DayStrip, useDayHotkeys } from "@/components/day-strip";
 import { ErrorState } from "@/components/error-state";
 import { HistoryPanel } from "@/components/history-panel";
@@ -38,6 +38,8 @@ export function ObjectPage() {
     dailyType && type.data?.key === dailyType && isDayTitle(noteTitle) ? noteTitle : null;
   const spaceToday = space.data ? todayIn(space.data.timezone) : "";
   useDayHotkeys({ spaceId: spaceId ?? "", day: dailyDay, today: spaceToday });
+  const dayDue = useDayDue(spaceId && dailyDay ? spaceId : undefined, dailyDay ?? "");
+  const hasDayDue = (dayDue.data?.rows.length ?? 0) > 0;
 
   if (
     properties.isPending ||
@@ -103,7 +105,7 @@ export function ObjectPage() {
         reloadObject={async () => (await object.refetch()).data}
         highlight={highlight}
         dayContext={
-          dailyDay ? (
+          dailyDay && hasDayDue ? (
             <DayDue
               spaceId={detail.id}
               day={dailyDay}

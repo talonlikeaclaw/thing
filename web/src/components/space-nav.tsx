@@ -191,9 +191,6 @@ export function SpaceNav({
   const [reorderHeld, setReorderHeld] = useState(false);
   const holdTimer = useRef<number | undefined>(undefined);
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [typesBelow, setTypesBelow] = useState(false);
-  const sheetRef = useRef<HTMLDivElement | null>(null);
-  const typesRef = useRef<HTMLDivElement | null>(null);
   // The shell owns the header; the space sheet owns its trigger. The trigger
   // is portalled into the header slot after mount, because the header is not
   // in the DOM yet when this component first renders.
@@ -201,41 +198,6 @@ export function SpaceNav({
   useLayoutEffect(() => {
     setPhoneSlot(document.getElementById(PHONE_SPACE_SLOT_ID));
   }, []);
-
-  // When the type list sits below the sheet's fold, say so at the bottom edge
-  // and make that strip a jump to it. The section heading alone is not enough:
-  // a phone at 85dvh can hide it entirely behind the space and page links.
-  useEffect(() => {
-    if (!mobileOpen || typeof IntersectionObserver === "undefined") {
-      setTypesBelow(false);
-      return;
-    }
-    let observer: IntersectionObserver | null = null;
-    let frame = 0;
-    const attach = () => {
-      const scrollport = sheetRef.current;
-      const section = typesRef.current;
-      if (!scrollport || !section) {
-        frame = requestAnimationFrame(attach);
-        return;
-      }
-      // Pixels only: IntersectionObserver refuses `rem` in `rootMargin`.
-      observer = new IntersectionObserver(
-        (entries) => setTypesBelow(!entries.some((entry) => entry.isIntersecting)),
-        { root: scrollport, rootMargin: "0px 0px -56px 0px" },
-      );
-      observer.observe(section);
-    };
-    attach();
-    return () => {
-      cancelAnimationFrame(frame);
-      observer?.disconnect();
-    };
-  }, [mobileOpen, types.length]);
-
-  function showTypes() {
-    typesRef.current?.scrollIntoView({ block: "start", behavior: "smooth" });
-  }
 
   useEffect(() => {
     setReordering(false);
@@ -474,7 +436,6 @@ export function SpaceNav({
                 </Dialog.Description>
               </div>
               <div
-                ref={sheetRef}
                 className="min-h-0 flex-1 overflow-y-auto overscroll-contain pt-3 pb-3 pl-[max(1.5rem,env(safe-area-inset-left))] pr-[max(1.5rem,env(safe-area-inset-right))]"
               >
                 <SpaceSwitcher
@@ -502,7 +463,7 @@ export function SpaceNav({
                     showReorderControl={false}
                   />
                 </div>
-                <div ref={typesRef} className="mt-4 border-t rule pt-3">
+                <div className="mt-4 border-t rule pt-3">
                   <TypesList
                     spaceId={spaceId}
                     types={types}
@@ -512,32 +473,12 @@ export function SpaceNav({
                   />
                 </div>
               </div>
-              {typesBelow ? (
-                <button
-                  type="button"
-                  aria-label={`Show ${types.length === 1 ? "the type" : `${types.length} types`} below`}
-                  className="flex min-h-12 shrink-0 items-center justify-between gap-3 border-t rule bg-raised/60 pl-[max(1.5rem,env(safe-area-inset-left))] pr-[max(1.5rem,env(safe-area-inset-right))] pb-2 pt-2 text-left transition-colors hover:bg-raised"
-                  onClick={showTypes}
-                >
-                  {handedness === "left" ? (
-                    <ChevronDown aria-hidden size={16} className="text-muted" />
-                  ) : null}
-                  <span className="flex items-baseline gap-2">
-                    <span className="label">Types</span>
-                    <span className="tnum text-[12px] text-accent">{types.length}</span>
-                    <span className="text-[13px] text-muted">below</span>
-                  </span>
-                  {handedness === "left" ? null : (
-                    <ChevronDown aria-hidden size={16} className="text-muted" />
-                  )}
-                </button>
-              ) : null}
               {/* A phone has no `?` key. The sheet's footer is the one place
                   the shortcut list can be reached from the thumb, and it
                   stays put while the list above it scrolls. */}
               <div
                 className={cn(
-                  "flex shrink-0 items-center border-t rule pl-[max(1.5rem,env(safe-area-inset-left))] pr-[max(1.5rem,env(safe-area-inset-right))] pb-[calc(0.75rem+env(safe-area-inset-bottom))] pt-2",
+                  "flex shrink-0 items-center border-t rule pl-[max(1.5rem,env(safe-area-inset-left))] pr-[max(1.5rem,env(safe-area-inset-right))] pb-2 pt-2",
                   handedness === "left" ? "justify-start" : "justify-end",
                 )}
               >

@@ -446,7 +446,9 @@ is what the hidden names leave room for.
 schedule strip, a raised property band, the body glass shell, and Links and History in
 raised bands. On a phone the property band follows the schedule and stays folded to its
 chevron heading until opened; at `xl` it is the 4/12 margin beside the body. It holds one
-matte container per property. Bands, not rules, divide the sheet: property, link and
+matte container per property. On a daily note, the day's outstanding work is its own raised
+band above the property band; a day with none has only the property band, so its heading
+keeps equal space above and below. Bands, not rules, divide the sheet: property, link and
 revision rows separate by space, and the trash action closes on space alone. The clean
 `Saved` seal is a small glass pill in the identity band. While dirty, one glass action
 row sticks above the dock on a phone; from `lg` the identity band carries the unsaved
@@ -895,6 +897,8 @@ sheets 28px. A single control never mixes corners.
   blurs 5px and dims to 55% (80% in light) — no colour fill, so the page stays
   recognisable around and under the material, a 240ms rise from 18px, one close control (a 36px circle, 44px
   coarse) on the handed edge. The phone sheet floats 8px from the side and bottom edges. The
+  space sheet fills the height between its safe insets; its list scrolls and its
+  Keyboard shortcuts footer stays pinned. The
   identity line names what is being edited — its accent name over its file key — and a form
   that saves from a sheet puts its action row in the panel's footer: one opaque strip with a
   top hairline, never a second glass card floating over the form.

@@ -1533,11 +1533,15 @@ export function ObjectPanel({
         </div>
       ) : null}
 
-      <aside className="mt-8 min-w-0 rounded-[16px] bg-raised/45 p-3.5 sm:p-4 xl:col-span-4 xl:col-start-9 xl:mt-0 xl:[grid-row:1/span_99]">
+      <aside className="mt-4 min-w-0 xl:col-span-4 xl:col-start-9 xl:mt-0 xl:[grid-row:1/span_99]">
         {dayContext ? (
-          <div className="mb-4">{dayContext}</div>
+          <div className="mb-3 rounded-[16px] bg-raised/45 p-3 sm:p-4">{dayContext}</div>
         ) : null}
-        <fieldset aria-label="Properties" disabled={update.isPending} className="m-0 min-w-0">
+        <fieldset
+          aria-label="Properties"
+          disabled={update.isPending}
+          className="m-0 min-w-0 rounded-[16px] bg-raised/45 p-3 sm:p-4"
+        >
           {wide ? (
             <div className="xl:sticky xl:top-[calc(var(--shell-header-h)+1rem)]">
               <div className="flex flex-wrap items-center justify-between gap-2">
@@ -1590,7 +1594,7 @@ export function ObjectPanel({
         </fieldset>
       </aside>
 
-      <section aria-label="Body" className="mt-10 xl:col-span-8 xl:col-start-1 xl:mt-8">
+      <section aria-label="Body" className="mt-4 xl:col-span-8 xl:col-start-1">
         <div className="mb-3 flex flex-wrap items-end justify-between gap-3 border-b rule pb-2">
           <div className="min-w-0">
             <h2 className="label flex flex-wrap items-center gap-x-1.5 gap-y-1">

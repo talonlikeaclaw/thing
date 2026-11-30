@@ -708,10 +708,18 @@
   }
 
   /* The space drawer is a phone sheet at every width it renders at. It floats
-     clear of the screen edge so its glass edge and shadow are visible. */
+     clear of the screen edge so its glass edge and shadow are visible, and it
+     takes the whole space between those insets so the type list is reachable
+     without a second trip. */
   .sheet-viewport[data-placement="bottom"] {
     align-items: flex-end;
-    padding: 0 0.5rem calc(0.5rem + env(safe-area-inset-bottom));
+    padding: max(0.5rem, env(safe-area-inset-top)) 0.5rem
+      calc(0.5rem + env(safe-area-inset-bottom));
+  }
+
+  .sheet-viewport[data-placement="bottom"] .sheet-popup {
+    height: 100%;
+    max-height: 100%;
   }
 
   /* Sign out is a centred dialog, never a sheet. */

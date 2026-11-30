@@ -724,4 +724,51 @@ describe("ObjectPanel property surface", () => {
       body: { columns: ["title", "artist"], widths: {} },
     });
   });
+
+  it("keeps the day's work in its own band above the properties", () => {
+    renderWithProviders(
+      <ObjectPanel
+        spaceId="s1"
+        type={plantType}
+        object={targetDetail()}
+        properties={[]}
+        library={[]}
+        canEdit
+        timeZone="UTC"
+        reloadObject={async () => targetDetail()}
+        dayContext={<div>Due that day</div>}
+      />,
+    );
+
+    const properties = screen.getByRole("group", { name: "Properties" });
+    const aside = properties.parentElement;
+    const day = screen.getByText("Due that day");
+
+    expect(aside?.children).toHaveLength(2);
+    expect(aside?.children[0]).toContainElement(day);
+    expect(aside?.children[1]).toBe(properties);
+    expect(aside?.children[0]).toHaveClass("rounded-[16px]");
+    expect(properties).toHaveClass("rounded-[16px]");
+  });
+
+  it("leaves only the properties band when the day has no work", () => {
+    renderWithProviders(
+      <ObjectPanel
+        spaceId="s1"
+        type={plantType}
+        object={targetDetail()}
+        properties={[]}
+        library={[]}
+        canEdit
+        timeZone="UTC"
+        reloadObject={async () => targetDetail()}
+      />,
+    );
+
+    const properties = screen.getByRole("group", { name: "Properties" });
+    const aside = properties.parentElement;
+
+    expect(aside?.children).toHaveLength(1);
+    expect(aside?.children[0]).toBe(properties);
+  });
 });
