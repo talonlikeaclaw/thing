@@ -128,7 +128,7 @@ export const inlineAction =
  */
 export function InlineActions({ children }: { children: ReactNode }) {
   return (
-    <ThumbRow className="flex-wrap items-center gap-1.5 border-t rule pt-1.5">
+    <ThumbRow className="mt-2 flex-wrap items-center gap-1.5">
       {children}
     </ThumbRow>
   );

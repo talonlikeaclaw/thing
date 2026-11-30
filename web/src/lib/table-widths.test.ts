@@ -8,6 +8,7 @@ import {
   dragDelta,
   dragMoved,
   dragWidth,
+  headerMinimum,
   savedWidth,
   savedWidths,
   widthPlan,
@@ -55,6 +56,19 @@ describe("saved widths", () => {
       room: COMPACT_COLUMN_WIDTH,
       due_date: COMPACT_COLUMN_WIDTH,
     });
+  });
+
+  it("widens a phone column to keep its longest header word whole", () => {
+    expect(headerMinimum("Related plants", { format: true, calculated: true })).toBe(108);
+    expect(headerMinimum("Replacement", { format: true })).toBe(123);
+    expect(headerMinimum("Price", { format: true })).toBeLessThan(COMPACT_COLUMN_WIDTH);
+    expect(
+      savedWidths(table, ["title", "room", "due_date"], true, {
+        room: 123,
+        due_date: 96,
+      }),
+    ).toEqual({ title: COMPACT_TITLE_WIDTH, room: 123, due_date: COMPACT_COLUMN_WIDTH });
+    expect(savedWidths(table, ["room"], false, { room: 300 }).room).toBe(120);
   });
 });
 

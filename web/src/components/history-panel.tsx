@@ -58,7 +58,7 @@ export function HistoryPanel({
   const rows = current ? revisionDiff(current, previous) : [];
 
   return (
-    <section aria-label="History" className="mt-10 border-t rule pt-4">
+    <section aria-label="History" className="mt-6 rounded-[16px] bg-raised/45 p-3.5 sm:p-4">
       <details className="group">
         <summary className="flex min-h-11 cursor-pointer list-none flex-wrap items-center justify-between gap-x-3 gap-y-1 pointer-fine:min-h-8 [&::-webkit-details-marker]:hidden">
           <span className="flex min-w-0 items-center gap-1.5">
@@ -98,16 +98,16 @@ export function HistoryPanel({
         <p className="mt-3 text-[13px] text-muted">No revisions yet.</p>
       ) : current ? (
         <div className="mt-2 grid gap-6 lg:grid-cols-[16rem_minmax(0,1fr)]">
-          <ol className="max-h-[24rem] overflow-auto overscroll-contain border-t rule">
+          <ol className="max-h-[24rem] overflow-auto overscroll-contain">
             {revisions.map((revision, index) => {
               const active = index === at;
               return (
-                <li key={`${revision.rev}:${revision.at}:${index}`} className="border-b rule">
+                <li key={`${revision.rev}:${revision.at}:${index}`} className="rounded-[10px]">
                   <button
                     type="button"
                     aria-current={active ? "true" : undefined}
                     className={cn(
-                      "grid w-full grid-cols-[4.5rem_minmax(0,1fr)] items-baseline gap-2 py-2 pr-1 text-left transition-colors hover:text-accent pointer-coarse:min-h-11",
+                      "grid w-full grid-cols-[4.5rem_minmax(0,1fr)] items-baseline gap-2 rounded-[10px] px-2 py-2 text-left transition-colors hover:bg-raised/40 hover:text-accent pointer-coarse:min-h-11",
                       active ? "text-accent" : "text-ink",
                     )}
                     onClick={() => setSelectedKey(keyOf(revision))}
@@ -140,8 +140,8 @@ export function HistoryPanel({
               </span>
             </div>
 
-            <div className="mt-2 border-t rule">
-              <div className="hidden gap-4 border-b rule py-1 sm:grid sm:grid-cols-[10rem_minmax(0,1fr)]">
+            <div className="mt-2">
+              <div className="hidden gap-4 px-2 py-1 sm:grid sm:grid-cols-[10rem_minmax(0,1fr)]">
                 <span className="label">Property</span>
                 <div className="grid grid-cols-2 gap-3">
                   <span className="label">Before</span>
@@ -153,7 +153,7 @@ export function HistoryPanel({
                 return (
                   <div
                     key={row.key}
-                    className="grid gap-1 border-b rule py-2 sm:grid-cols-[10rem_minmax(0,1fr)] sm:gap-4"
+                    className="grid gap-1 rounded-[10px] px-2 py-2 odd:bg-raised/25 sm:grid-cols-[10rem_minmax(0,1fr)] sm:gap-4"
                   >
                     <div>
                       <span className="block text-[13px]">

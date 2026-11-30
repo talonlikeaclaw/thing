@@ -470,7 +470,7 @@ function MemberInput({ spaceId, property, value, onCommit, onCancel }: PropertyI
         <button
           type="button"
           className={cn(
-            "border-t rule pt-1 text-[12px] text-faint hover:text-ink pointer-coarse:min-h-11 pointer-coarse:text-[13px] max-sm:min-h-11 max-sm:text-[13px]",
+            "mt-2 pt-1 text-[12px] text-faint hover:text-ink pointer-coarse:min-h-11 pointer-coarse:text-[13px] max-sm:min-h-11 max-sm:text-[13px]",
             handedness === "left" ? "text-left" : "text-right",
           )}
           onClick={() => onCommit(null, "")}
@@ -570,7 +570,7 @@ function RelationInput({ spaceId, property, value, onCommit, onCancel }: Propert
         <button
           type="button"
           className={cn(
-            "border-t rule pt-1 text-[12px] text-faint hover:text-ink pointer-coarse:min-h-11 pointer-coarse:text-[13px] max-sm:min-h-11 max-sm:text-[13px]",
+            "mt-2 pt-1 text-[12px] text-faint hover:text-ink pointer-coarse:min-h-11 pointer-coarse:text-[13px] max-sm:min-h-11 max-sm:text-[13px]",
             handedness === "left" ? "text-left" : "text-right",
           )}
           onClick={() => onCommit(null, "")}

@@ -959,7 +959,7 @@ export function ObjectPanel({
       return (
         <div
           key={key}
-          className="grid gap-1 border-b rule py-3 last:border-b-0 sm:grid-cols-[12rem_minmax(0,1fr)] sm:gap-6 xl:grid-cols-1 xl:gap-1"
+          className="grid gap-1 rounded-[12px] bg-surface px-3 py-3 sm:grid-cols-[12rem_minmax(0,1fr)] sm:gap-6 xl:grid-cols-1 xl:gap-1"
         >
           <span className="font-mono text-[length:var(--text-label)] tracking-[0.09em] text-faint uppercase">
             {key}
@@ -973,7 +973,7 @@ export function ObjectPanel({
         key={key}
         role="group"
         aria-label={`${property.name} — key ${key}${member?.required ? ", required" : ""}`}
-        className="group/property grid gap-1 border-b rule py-3 last:border-b-0 sm:grid-cols-[12rem_minmax(0,1fr)] sm:items-start sm:gap-6 xl:grid-cols-1 xl:gap-1"
+        className="group/property grid gap-1 rounded-[12px] bg-surface px-3 py-3 sm:grid-cols-[12rem_minmax(0,1fr)] sm:items-start sm:gap-6 xl:grid-cols-1 xl:gap-1"
       >
         <div className="pt-1 xl:pt-0">
           <div className="flex items-center justify-between gap-2">
@@ -1072,6 +1072,61 @@ export function ObjectPanel({
       </div>
     );
   }
+
+  const propertyActionButtons =
+    canEdit && type ? (
+      <>
+        <button
+          type="button"
+          className="inline-flex min-h-8 items-center gap-1 rounded-full px-2 text-[12px] text-muted transition-colors hover:bg-raised hover:text-ink pointer-coarse:min-h-11"
+          onClick={() => setAddingProperty(true)}
+        >
+          <Plus aria-hidden size={13} />
+          New property
+        </button>
+        <button
+          type="button"
+          className="inline-flex min-h-8 items-center gap-1 rounded-full px-2 text-[12px] text-muted transition-colors hover:bg-raised hover:text-ink pointer-coarse:min-h-11"
+          onClick={() => setManageOpen(true)}
+        >
+          <Settings2 aria-hidden size={13} />
+          Manage properties
+        </button>
+      </>
+    ) : null;
+
+  const propertySearch = searchableProperties ? (
+    <div className="mt-3 flex items-center gap-2 rounded-[10px] border border-line-interactive/70 bg-raised/40 px-2.5">
+      <Search aria-hidden size={13} className="shrink-0 text-faint" />
+      <input
+        type="search"
+        value={propertyQuery}
+        aria-label="Search properties"
+        placeholder="Search properties."
+        onChange={(event) => setPropertyQuery(event.target.value)}
+        className="h-9 min-w-0 flex-1 bg-transparent text-[13px] text-ink outline-none placeholder:text-faint pointer-coarse:h-11 pointer-coarse:text-base"
+      />
+      <span className="tnum shrink-0 font-mono text-[11px] text-faint">
+        {visibleKeys.length} of {keys.length}
+      </span>
+    </div>
+  ) : null;
+
+  const propertyCards = (
+    <div className="mt-3 grid gap-2">
+      {type && keys.length === 0 ? (
+        <p className="rounded-[12px] bg-surface px-3 py-3 text-[13px] text-muted">
+          This type has no properties yet. Add one here or in Types & properties.
+        </p>
+      ) : visibleKeys.length === 0 ? (
+        <p className="rounded-[12px] bg-surface px-3 py-3 text-[13px] text-muted">
+          No property matches “{propertyQuery.trim()}”.
+        </p>
+      ) : (
+        visibleKeys.map(field)
+      )}
+    </div>
+  );
 
   return (
     <div className="settle rounded-[24px] border border-line bg-surface p-5 sm:p-6" data-record-panel>
@@ -1197,7 +1252,7 @@ export function ObjectPanel({
         </p>
       ) : null}
       <div className="xl:grid xl:grid-cols-12 xl:gap-x-10">
-      <div className="border-b rule pb-3 xl:col-span-8 xl:col-start-1">
+      <div className="xl:col-span-8 xl:col-start-1">
         <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
           <span className="flex min-w-0 items-center gap-2">
             {/* A type without an icon renders no slot at all: the stand-in box
@@ -1302,74 +1357,81 @@ export function ObjectPanel({
       {type?.schedule && object.schedule ? (
         <section
           aria-label="Schedule"
-          className="mt-4 border-y rule py-2.5 xl:col-span-8 xl:col-start-1"
+          className="mt-4 rounded-[16px] bg-raised/45 px-3.5 py-3 sm:px-4 xl:col-span-8 xl:col-start-1"
         >
-          <ThumbRow className="items-center gap-4">
-            <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-3 gap-y-1 text-[length:var(--text-small)] sm:gap-x-5">
-            <span className={cn("label", dueTone(object.schedule.status))}>
-              {STATUS_LABELS[object.schedule.status]}
-            </span>
-            {object.schedule.due_date ? (
-              <span className="text-muted">
-                {dueLabel}{" "}
-                {dayLinks && isDayTitle(object.schedule.due_date) ? (
-                  <Link
-                    to={`/s/${spaceId}/daily/${object.schedule.due_date}`}
-                    className={cn(
-                      "tnum underline-offset-4 hover:underline",
-                      dueTone(object.schedule.status),
-                    )}
-                  >
-                    {formatDay(object.schedule.due_date)}
-                  </Link>
-                ) : (
-                  <span className={cn("tnum", dueTone(object.schedule.status))}>
-                    {formatDay(object.schedule.due_date)}
-                  </span>
-                )}
-              </span>
-            ) : null}
-            {object.schedule.status === "overdue" &&
-            object.schedule.days_until_due !== undefined ? (
-              <span className="text-danger tnum">
-                {Math.abs(object.schedule.days_until_due)}d overdue
-              </span>
-            ) : null}
-            {object.schedule.status === "upcoming" &&
-            object.schedule.days_until_due !== undefined ? (
-              <span className="text-muted tnum">
-                in {object.schedule.days_until_due}d
-              </span>
-            ) : null}
-            {type.schedule && object.properties.recurrence?.label ? (
-              <span className="text-muted">
-                {object.properties.recurrence.label}
-              </span>
-            ) : null}
-            {object.schedule.completed_at ? (
-              <span className="text-faint">
-                {completedLabel}{" "}
-                <span className="tnum">
-                  {formatDateTime(object.schedule.completed_at, timeZone)}
+          <div className="grid gap-1.5">
+            <ThumbRow className="items-start gap-3">
+              <div className="flex min-w-0 flex-1 flex-wrap items-baseline gap-x-3 gap-y-1 text-[length:var(--text-small)] sm:gap-x-5">
+                <span className={cn("label", dueTone(object.schedule.status))}>
+                  {STATUS_LABELS[object.schedule.status]}
                 </span>
-              </span>
+                {object.schedule.due_date ? (
+                  <span className="text-muted">
+                    {dueLabel}{" "}
+                    {dayLinks && isDayTitle(object.schedule.due_date) ? (
+                      <Link
+                        to={`/s/${spaceId}/daily/${object.schedule.due_date}`}
+                        className={cn(
+                          "tnum underline-offset-4 hover:underline",
+                          dueTone(object.schedule.status),
+                        )}
+                      >
+                        {formatDay(object.schedule.due_date)}
+                      </Link>
+                    ) : (
+                      <span className={cn("tnum", dueTone(object.schedule.status))}>
+                        {formatDay(object.schedule.due_date)}
+                      </span>
+                    )}
+                  </span>
+                ) : null}
+                {object.schedule.status === "overdue" &&
+                object.schedule.days_until_due !== undefined ? (
+                  <span className="text-danger tnum">
+                    {Math.abs(object.schedule.days_until_due)}d overdue
+                  </span>
+                ) : null}
+                {object.schedule.status === "upcoming" &&
+                object.schedule.days_until_due !== undefined ? (
+                  <span className="text-muted tnum">
+                    in {object.schedule.days_until_due}d
+                  </span>
+                ) : null}
+              </div>
+              {canEdit && object.schedule.status !== "done" ? (
+                <Button
+                  type="button"
+                  title={verb}
+                  className="min-h-8 min-w-0 max-w-[45%] shrink-0 px-3 text-[length:var(--text-small)] sm:max-w-[12rem] pointer-coarse:min-h-11"
+                  disabled={complete.isPending || confirmComplete}
+                  onClick={onComplete}
+                >
+                  {/* A user-set verb can be a sentence; the strip keeps its width. */}
+                  <span className="min-w-0 truncate">
+                    {complete.isPending ? "Saving…" : verb}
+                  </span>
+                </Button>
+              ) : null}
+            </ThumbRow>
+            {object.properties.recurrence?.label ||
+            object.schedule.completed_at ? (
+              <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1 text-[length:var(--text-small)]">
+                {object.properties.recurrence?.label ? (
+                  <span className="text-muted">
+                    {object.properties.recurrence.label}
+                  </span>
+                ) : null}
+                {object.schedule.completed_at ? (
+                  <span className="text-faint">
+                    {completedLabel}{" "}
+                    <span className="tnum">
+                      {formatDateTime(object.schedule.completed_at, timeZone)}
+                    </span>
+                  </span>
+                ) : null}
+              </div>
             ) : null}
           </div>
-          {canEdit && object.schedule.status !== "done" ? (
-            <Button
-              type="button"
-              title={verb}
-              className="min-h-8 min-w-0 max-w-[45%] shrink-0 px-3 text-[length:var(--text-small)] sm:max-w-[12rem] pointer-coarse:min-h-11"
-              disabled={complete.isPending || confirmComplete}
-              onClick={onComplete}
-            >
-              {/* A user-set verb can be a sentence; the strip keeps its width. */}
-              <span className="min-w-0 truncate">
-                {complete.isPending ? "Saving…" : verb}
-              </span>
-            </Button>
-          ) : null}
-          </ThumbRow>
         </section>
       ) : null}
 
@@ -1471,71 +1533,60 @@ export function ObjectPanel({
         </div>
       ) : null}
 
-      <aside className="mt-6 min-w-0 border-t rule pt-4 xl:col-span-4 xl:col-start-9 xl:mt-0 xl:border-t-0 xl:border-l xl:border-line xl:pt-0 xl:pl-8 xl:[grid-row:1/span_99]">
+      <aside className="mt-8 min-w-0 rounded-[16px] bg-raised/45 p-3.5 sm:p-4 xl:col-span-4 xl:col-start-9 xl:mt-0 xl:[grid-row:1/span_99]">
         {dayContext ? (
-          <div className="mb-5 border-b rule pb-4">{dayContext}</div>
+          <div className="mb-4">{dayContext}</div>
         ) : null}
         <fieldset aria-label="Properties" disabled={update.isPending} className="m-0 min-w-0">
-        <div className="xl:sticky xl:top-[calc(var(--shell-header-h)+1rem)]">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 className="flex items-center gap-2 text-heading font-medium">
-            <SlidersHorizontal aria-hidden size={15} strokeWidth={1.5} className="text-muted" />
-            Properties
-            <span className="font-mono text-[length:var(--text-small)] font-normal text-faint tnum">
-              {keys.length}
-            </span>
-          </h2>
-          {canEdit && type ? (
-            <div className="flex items-center gap-1">
-              <button
-                type="button"
-                className="inline-flex min-h-8 items-center gap-1 rounded-full px-2 text-[12px] text-muted transition-colors hover:bg-raised hover:text-ink pointer-coarse:min-h-11"
-                onClick={() => setAddingProperty(true)}
-              >
-                <Plus aria-hidden size={13} />
-                New property
-              </button>
-              <button
-                type="button"
-                className="inline-flex min-h-8 items-center gap-1 rounded-full px-2 text-[12px] text-muted transition-colors hover:bg-raised hover:text-ink pointer-coarse:min-h-11"
-                onClick={() => setManageOpen(true)}
-              >
-                <Settings2 aria-hidden size={13} />
-                Manage properties
-              </button>
+          {wide ? (
+            <div className="xl:sticky xl:top-[calc(var(--shell-header-h)+1rem)]">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h2 className="flex items-center gap-2 text-heading font-medium">
+                  <SlidersHorizontal aria-hidden size={15} strokeWidth={1.5} className="text-muted" />
+                  Properties
+                  <span className="font-mono text-[length:var(--text-small)] font-normal text-faint tnum">
+                    {keys.length}
+                  </span>
+                </h2>
+                {propertyActionButtons ? (
+                  <div className="flex items-center gap-1">{propertyActionButtons}</div>
+                ) : null}
+              </div>
+              {propertySearch}
+              {propertyCards}
             </div>
-          ) : null}
-        </div>
-        {searchableProperties ? (
-          <div className="mt-2 flex items-center gap-2 border-b rule px-1 pb-2">
-            <Search aria-hidden size={13} className="shrink-0 text-faint" />
-            <input
-              type="search"
-              value={propertyQuery}
-              aria-label="Search properties"
-              placeholder="Search properties."
-              onChange={(event) => setPropertyQuery(event.target.value)}
-              className="h-8 min-w-0 flex-1 bg-transparent text-[13px] text-ink outline-none placeholder:text-faint pointer-coarse:h-11 pointer-coarse:text-base"
-            />
-            <span className="tnum shrink-0 font-mono text-[11px] text-faint">
-              {visibleKeys.length} of {keys.length}
-            </span>
-          </div>
-        ) : null}
-        <div className="mt-1 border-t rule">
-          {type && keys.length === 0 ? (
-            <p className="py-4 text-[13px] text-muted">
-              This type has no properties yet. Add one here or in Types & properties.
-            </p>
-          ) : visibleKeys.length === 0 ? (
-            <p className="py-4 text-[13px] text-muted">
-              No property matches “{propertyQuery.trim()}”.
-            </p>
           ) : (
-            visibleKeys.map(field)
+            <details className="group" key={object.id}>
+              <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 pointer-coarse:min-h-12 [&::-webkit-details-marker]:hidden">
+                <span className="flex min-w-0 items-center gap-2">
+                  <ChevronRight
+                    aria-hidden
+                    size={14}
+                    className="shrink-0 text-muted motion-safe:transition-transform group-open:rotate-90"
+                  />
+                  <SlidersHorizontal
+                    aria-hidden
+                    size={15}
+                    strokeWidth={1.5}
+                    className="text-muted"
+                  />
+                  <span className="text-heading font-medium">Properties</span>
+                  <span className="font-mono text-[length:var(--text-small)] font-normal text-faint tnum">
+                    {keys.length}
+                  </span>
+                </span>
+              </summary>
+              <div className="mt-3">
+                {propertyActionButtons ? (
+                  <div className="mb-1 flex flex-wrap items-center gap-1">
+                    {propertyActionButtons}
+                  </div>
+                ) : null}
+                {propertySearch}
+                {propertyCards}
+              </div>
+            </details>
           )}
-        </div>
-        </div>
         </fieldset>
       </aside>
 
@@ -1625,7 +1676,7 @@ export function ObjectPanel({
       {canEdit ? (
         <section
           aria-label="Trash"
-          className="mt-10 border-t rule pt-4 xl:col-span-8 xl:col-start-1"
+          className="mt-8 xl:col-span-8 xl:col-start-1"
         >
           {confirmingTrash ? (
             <div

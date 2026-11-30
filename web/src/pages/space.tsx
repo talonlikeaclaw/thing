@@ -346,9 +346,6 @@ function TypeRow({ spaceId, type }: { spaceId: string; type: TypeSummary }) {
             </span>
           )}
           <span className="tnum shrink-0 text-[13px] text-muted">{records}</span>
-          {type.schedule ? (
-            <span className="label hidden shrink-0 text-accent sm:inline">Scheduled</span>
-          ) : null}
           <ArrowRight
             aria-hidden
             size={14}

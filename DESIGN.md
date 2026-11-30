@@ -443,11 +443,14 @@ five best-connected records; titles off, it draws every record as a dot, because
 is what the hidden names leave room for.
 
 **The Record Sheet.** One matte card at 24px radius. Inside: an identity band, the
-schedule strip, a body section, links and history. The 4/12 property margin is a
-divided column — a left rule and padding at `xl`, a top rule and padding below it — not
-a second card. The clean `Saved` seal is a small glass pill in the identity band. While
-dirty, one glass action row sticks above the dock on a phone; from `lg` the identity band
-carries the unsaved count and Save.
+schedule strip, a raised property band, the body glass shell, and Links and History in
+raised bands. On a phone the property band follows the schedule and stays folded to its
+chevron heading until opened; at `xl` it is the 4/12 margin beside the body. It holds one
+matte container per property. Bands, not rules, divide the sheet: property, link and
+revision rows separate by space, and the trash action closes on space alone. The clean
+`Saved` seal is a small glass pill in the identity band. While dirty, one glass action
+row sticks above the dock on a phone; from `lg` the identity band carries the unsaved
+count and Save.
 
 **The Journal.** A day is a record whose title is its date (`YYYY-MM-DD`), so its note is
 the record sheet unchanged; the journal adds one rail and the day's own margin. The rail
@@ -567,8 +570,10 @@ included. A pinned column keeps its rule and never changes fill to prove it is p
 The band is a lid over the card, not a second surface; the selection and hover washes
 overlay both band and body. A header names its property in the ledger's mono label voice,
 starts at the band's top edge on every column, and may wrap onto up to three lines when the
-column is narrow, so shrinking a numeric column never costs the name; the full name stays
-the native tooltip and the sort control's accessible name. The format line sits on the band's
+column is narrow, so shrinking a numeric column never costs the name; a name wraps only
+between words, and on a phone its column widens to the longest word rather than splitting
+it. The full name stays the native tooltip and the sort control's accessible name. The
+format line sits on the band's
 bottom edge on every column, so every type reads at one height however tall the names are.
 It becomes its glyph when the words no longer fit — the calculated kind's glyph first, then
 the format's — and keeps the full spelling as its tooltip. The Title column is the table's
@@ -854,8 +859,9 @@ heading than below it.
 |---|---|---|---|---|
 | Glass | `--color-glass` | `--color-glass-edge` | blur 24px, saturate 150%, `--shadow-float` | header, rail, dock, menus, save row, bulk bar |
 | Glass strong | `--color-glass-strong` | same | blur 18–20px, saturate 160%, `--shadow-float` | sheets, palette, menus, toasts |
-| Matte card | `--color-surface` | `--color-line` | none | ledger card, record sheet, table card, sections |
+| Matte card | `--color-surface` | `--color-line` | none | ledger card, record sheet, table card, sections, each property container |
 | Field | `--color-raised` at 40% | `--color-line-interactive` at 70% | none | every input, select and textarea |
+| Raised band | `--color-raised` at 45% | none | none | record schedule, property band, Links, History |
 | Inset band | `--color-inset` | none | none | table header, recessed code |
 
 **The Edge or the Cards Rule.** A matte card declares one hairline and no shadow. A glass

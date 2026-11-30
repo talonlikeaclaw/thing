@@ -67,6 +67,9 @@ import { computeDescription, formatLabel, isComputed } from "@/lib/schema";
 import {
   dragMoved,
   dragWidth,
+  HEADER_LABEL_ADVANCE,
+  HEADER_RIGHT_PADDING,
+  headerMinimum,
   savedWidths,
   widthPlan,
 } from "@/lib/table-widths";
@@ -82,10 +85,6 @@ const COMPACT_VIEWER_WIDTH_COARSE = 52;
 const SELECT_WIDTH = 44;
 /** The trailing add-property header is a control, not a data column. */
 const ADD_PROPERTY_WIDTH = 132;
-/** One character's advance in the header's mono label size and tracking. */
-const FORMAT_TEXT_ADVANCE = 7.6;
-/** The header cell's right padding; the format words must clear it. */
-const HEADER_RIGHT_PADDING = 8;
 /** Breathing room between a revealed cell and the sticky chrome around it. */
 const CELL_CLEARANCE = 6;
 /** The two spellings a copy writes: a TSV block, or a markdown table. */
@@ -232,7 +231,26 @@ export function TableView({
   // title and the properties stay in their schema order beside it.
   const handedness = useThumbHandedness();
   const railBefore = handedness === "left";
-  const saved = savedWidths(view, flexKeys, compact);
+  const saved = savedWidths(
+    view,
+    flexKeys,
+    compact,
+    Object.fromEntries(
+      flexKeys.map((key) => {
+        if (key === TITLE_COLUMN_KEY) {
+          return [key, headerMinimum("Title", { format: true })];
+        }
+        const property = propertyByKey.get(key);
+        return [
+          key,
+          headerMinimum(property?.name ?? key, {
+            format: Boolean(property?.format),
+            calculated: Boolean(property?.compute?.kind),
+          }),
+        ];
+      }),
+    ),
+  );
   // On a phone the checkbox column is hidden until the reader asks to select,
   // so the title starts at the left edge and the freed width goes to content.
   const [selecting, setSelecting] = useState(false);
@@ -978,7 +996,7 @@ export function TableView({
             {showSelect ? (
               <th
                 scope="col"
-                className="sticky z-30 bg-raised p-0 text-center"
+                className="sticky z-30 bg-raised p-0 text-center align-middle!"
                 style={{ left: railBefore ? openWidth : 0 }}
               >
                 <label className="inline-flex min-h-8 min-w-8 items-center justify-center pointer-coarse:min-h-11 pointer-coarse:min-w-11">
@@ -1667,7 +1685,7 @@ function HeaderSort({
           shifts the sort indicator down with it: every column's arrow reads at
           one height, the same as the name's first line. */}
       <span className="flex w-full min-w-0 items-start gap-1">
-        <span className={cn("line-clamp-3 min-w-0 flex-1 break-words", sort && "text-ink")}>
+        <span className={cn("line-clamp-3 min-w-0 flex-1 break-normal", sort && "text-ink")}>
           {label}
         </span>
         {!showKey && formatText ? (
@@ -1728,7 +1746,7 @@ function HeaderFormat({
   // character; when the words cannot fit inside the cell's padding the header
   // falls back to the format's glyph instead of clipping the spelling.
   const formatFits =
-    width - HEADER_RIGHT_PADDING >= Math.ceil(formatText.length * FORMAT_TEXT_ADVANCE);
+    width - HEADER_RIGHT_PADDING >= Math.ceil(formatText.length * HEADER_LABEL_ADVANCE);
   const FormatGlyph = FORMAT_ICONS[format];
   const CalculatedGlyph = calculated === "rollup" ? Sigma : SquareFunction;
   return (

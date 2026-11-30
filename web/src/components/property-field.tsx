@@ -840,7 +840,7 @@ function MemberField({ spaceId, property, value, label, onChange }: PropertyFiel
           </div>
           <div
             className={cn(
-              "flex border-t rule pt-1",
+              "mt-2 flex pt-1",
               handedness === "left" ? "justify-start" : "justify-end",
             )}
           >
@@ -1028,7 +1028,7 @@ function RelationField({ spaceId, property, value, label, onChange }: PropertyFi
           </div>
           <div
             className={cn(
-              "flex border-t rule pt-1",
+              "mt-2 flex pt-1",
               handedness === "left" ? "justify-start" : "justify-end",
             )}
           >

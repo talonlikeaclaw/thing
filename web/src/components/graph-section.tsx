@@ -106,7 +106,7 @@ export function GraphSection({
 
   return (
     <details className="group mt-3">
-      <summary className="flex min-h-11 w-full cursor-pointer list-none items-center justify-between gap-3 border-y rule py-2 transition-colors hover:text-ink [&::-webkit-details-marker]:hidden">
+      <summary className="flex min-h-11 w-full cursor-pointer list-none items-center justify-between gap-3 rounded-[10px] py-2 transition-colors hover:bg-raised/40 hover:text-ink [&::-webkit-details-marker]:hidden">
         {summaryLabel}
         {chevron}
       </summary>

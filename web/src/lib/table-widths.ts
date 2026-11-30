@@ -7,11 +7,51 @@ export const DRAG_THRESHOLD = 3;
 /**
  * Phone widths. A phone paints these regardless of the view's saved desktop
  * widths: 168 shows a whole short record name beside the editor rail without
- * spending the next column's width, and 104 is the narrowest column where a
- * 12 px mono value shows six characters.
+ * spending the next column's width, and 104 is the floor where a 12 px mono
+ * value shows six characters. A header whose longest word needs more widens
+ * its column through `headerMinimum`, so no name splits inside a word.
  */
 export const COMPACT_TITLE_WIDTH = 168;
 export const COMPACT_COLUMN_WIDTH = 104;
+
+/** One character's advance in the header's mono label size and tracking. */
+export const HEADER_LABEL_ADVANCE = 7.6;
+/** The header cell's right padding; the format words must clear it. */
+export const HEADER_RIGHT_PADDING = 8;
+/** The sort arrow, a format glyph and the gaps that separate them from a name. */
+const HEADER_SORT_ADVANCE = 11;
+const HEADER_GLYPH_ADVANCE = 11;
+const HEADER_GAP = 4;
+
+/**
+ * The narrowest phone column that keeps every word of a header whole. A name
+ * wraps only between words; the longest word sets the floor. A calculated
+ * column carries two format glyphs, a stored one carries one, and both sit
+ * beside the name on a phone.
+ */
+export function headerMinimum(
+  label: string,
+  { format = false, calculated = false }: { format?: boolean; calculated?: boolean } = {},
+): number {
+  const longest = label
+    .trim()
+    .split(/\s+/)
+    .reduce((width, word) => Math.max(width, [...word].length), 0);
+  const glyphs = format
+    ? calculated
+      ? HEADER_GLYPH_ADVANCE * 2 + HEADER_GAP
+      : HEADER_GLYPH_ADVANCE
+    : 0;
+  const gaps = format ? HEADER_GAP * 2 : HEADER_GAP;
+  return (
+    Math.ceil(longest * HEADER_LABEL_ADVANCE) +
+    HEADER_RIGHT_PADDING +
+    gaps +
+    glyphs +
+    HEADER_SORT_ADVANCE +
+    1
+  );
+}
 
 /**
  * The width one column paints: its saved width, clamped. There is no
@@ -27,13 +67,15 @@ export function savedWidths(
   view: ViewDef,
   keys: readonly string[],
   compact = false,
+  minimums: Readonly<Record<string, number>> = {},
 ): Record<string, number> {
   const widths: Record<string, number> = {};
   for (const key of keys) {
     widths[key] = compact
-      ? key === "title"
-        ? COMPACT_TITLE_WIDTH
-        : COMPACT_COLUMN_WIDTH
+      ? Math.max(
+          key === "title" ? COMPACT_TITLE_WIDTH : COMPACT_COLUMN_WIDTH,
+          minimums[key] ?? 0,
+        )
       : savedWidth(view, key);
   }
   return widths;

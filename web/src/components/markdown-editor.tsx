@@ -1268,7 +1268,7 @@ function BodyModeSwitch({
           type="button"
           aria-pressed={mode === choice}
           className={cn(
-            "label rounded-[10px] py-1 transition-colors hover:text-ink aria-pressed:bg-accent-wash aria-pressed:text-accent-on-wash max-sm:min-h-11 pointer-coarse:min-h-11",
+            "label rounded-full py-1 transition-colors hover:text-ink aria-pressed:bg-accent-wash aria-pressed:text-accent-on-wash max-sm:min-h-11 pointer-coarse:min-h-11",
             tight ? "px-1" : "px-2.5",
             mode === choice ? "" : "text-faint",
           )}
