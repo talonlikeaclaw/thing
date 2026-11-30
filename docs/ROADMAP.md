@@ -108,6 +108,17 @@ its spec is at [`docs/plan/m8-computed-properties.md`](plan/m8-computed-properti
 grid-interaction patch landed as `0.8.1`, also at schema 7, with no format, route or dependency
 change; its spec is at [`docs/plan/m8.1-grid-interaction.md`](plan/m8.1-grid-interaction.md).
 
+**Revised 2026-11-30 (0.9.5 landed):** a shell and calendar patch, web only, schema 8 unchanged.
+The Calendar page sizes its six weeks to the viewport so a month reads at a glance, and declines
+on a phone too short for six 64px rows. All spaces moves its create form into the shared sheet
+behind a header action, Types & properties prints the same filled create as every page, a phone's
+board says its lanes scroll, and gallery tiles lead with the record title while a text cover reads
+as a caption. The shell fixes the phone dock's and sheets' lateral safe areas, restores the accent
+text on compact primary buttons (the class merger filed the theme's size steps as colours), widens
+calendar day numbers to 44px from 390, feathers the saved-view strip, keeps keyboard focus through
+a reorder hold, and names the rail and the overdue badge for screen readers. No format, route or
+dependency change; the notes are the `0.9.5` entry in `web/src/content/changelog.ts`.
+
 **Revised 2026-11-27 (M9.5 planned):** the last `0.9.x` before M10 is an access and UX patch at
 `0.9.4`, not a model change. Types and properties get one plain-language front door — the surface
 is named **Types & properties**, `?new=type` and `?new=property` open focused create forms, and the

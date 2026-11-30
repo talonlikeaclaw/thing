@@ -37,11 +37,11 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
-    version: "Unreleased",
-    title: "Mobile navigation and daily notes",
-    upcoming: true,
+    version: "0.9.5",
+    title: "A month at a glance",
+    date: "2026-11-30",
     summary:
-      "The space sheet uses the phone's full height, and a daily note keeps its schedule and properties in separate bands.",
+      "The Calendar page fits a whole month on screen, a new space opens in a sheet, and a phone's small targets, dock and saved-view strip are corrected. The space sheet uses the phone's full height, and a daily note keeps its work and its properties in separate bands.",
     sections: [
       {
         title: "Space sheet",
@@ -72,6 +72,20 @@ export const CHANGELOG: ChangelogEntry[] = [
           {
             lead: "A centered property heading",
             body: "A day with nothing outstanding renders only the property band, so its chevron heading keeps equal space above and below.",
+          },
+        ],
+      },
+      {
+        title: "Properties panel",
+        intro: "The phone's property band keeps one rhythm.",
+        items: [
+          {
+            lead: "Even padding",
+            body: "The band uses 12px above and below its heading, so the chevron is centered and the actions and fields follow at the same measure.",
+          },
+          {
+            lead: "Even margins",
+            body: "The raised property group keeps a 16px gap above and below it, so it no longer floats closer to the record details than to the body.",
           },
         ],
       },

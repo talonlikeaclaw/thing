@@ -37,7 +37,8 @@ attachments UX (`0.7.0`, schema 6), the M6.2 workspace UX patch (`0.7.1`, schema
 calculated properties (`0.8.0`, schema 7), the M8.1 grid-interaction patch (`0.8.1`, schema 7) and
 M9's two halves (`0.9.0` presentation, `0.9.1` property depth, schema 8), the v0.9.2 accent-tinted
 themes and profile theme and the v0.9.3 daily notes and Calendar (`0.9.2`, `0.9.3`, schema 8)
-are implemented and `v0.9.3` is tagged; the v0.9.4 types-at-hand and UX patch is implemented.
+are implemented and `v0.9.3` is tagged; the v0.9.4 types-at-hand and UX patch and the v0.9.5 shell
+and calendar patch are implemented.
 M2–M9 are not deployed; CI is green. The v0.4.3 physical-iPhone pass is still
 open.**
 `thing-core` exposes
@@ -797,8 +798,8 @@ code is; "it works" does not excuse a skipped gate, a secret change, or a commit
   pinned.
 - **Web tests:** `web/src/**/*.test.ts(x)`, run with `npm run test:run`; drive the real API client
   or a component, never a copy of it.
-- **Current coverage:** 1320 tests (334 `thing-core`, 21 `tests/roundtrip.rs`, 141 `thing-server`, 824
-  `web`) — one `#[cfg(test)]` module per Rust source file. New behavior needs a test exercising the
+- **Current coverage:** 1464 tests (335 `thing-core`, 21 `tests/roundtrip.rs`, 145 `thing-server`,
+  963 `web`) — one `#[cfg(test)]` module per Rust source file. New behavior needs a test exercising the
   changed path.
 - **Fixtures:** `crates/core/tests/fixtures/` holds one hand-written file per format concern;
   `roundtrip.rs` asserts `serialize ∘ parse` reproduces each byte for byte. Add a fixture when the
