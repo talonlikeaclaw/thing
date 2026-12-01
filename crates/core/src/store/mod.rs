@@ -338,6 +338,12 @@ pub trait SpaceStore {
 
     fn load_query(&self, key: &str) -> Result<(QueryDef, FileFingerprint), CoreError>;
 
+    fn save_query(
+        &self,
+        def: &QueryDef,
+        expected: Option<FileFingerprint>,
+    ) -> Result<FileFingerprint, CoreError>;
+
     fn save_property(
         &self,
         def: &PropertyDef,
@@ -449,6 +455,10 @@ pub(crate) fn rename_property_in_type(def: &mut TypeDef, old: &str, new: &str) -
                 changed = true;
             }
         }
+        if let Some(kind) = view.footer_summary.remove(old) {
+            view.footer_summary.insert(new.to_owned(), kind);
+            changed = true;
+        }
         for sort in &mut view.sorts {
             if sort.property == old {
                 sort.property = new.to_owned();
@@ -461,9 +471,39 @@ pub(crate) fn rename_property_in_type(def: &mut TypeDef, old: &str, new: &str) -
                 changed = true;
             }
         }
-        for field in [&mut view.group_by, &mut view.cover, &mut view.date_property] {
+        for rule in &mut view.rules {
+            for condition in &mut rule.when.conditions {
+                if condition.property == old {
+                    condition.property = new.to_owned();
+                    changed = true;
+                }
+            }
+        }
+        if let Some(metric) = &mut view.metric
+            && metric.property == old
+        {
+            metric.property = new.to_owned();
+            changed = true;
+        }
+        for field in [
+            &mut view.group_by,
+            &mut view.cover,
+            &mut view.date_property,
+            &mut view.row_property,
+            &mut view.column_property,
+            &mut view.parent_property,
+            &mut view.end_date_property,
+        ] {
             if field.as_deref() == Some(old) {
                 *field = Some(new.to_owned());
+                changed = true;
+            }
+        }
+    }
+    if let Some(layout) = &mut def.layout {
+        for field in &mut layout.fields {
+            if field == old {
+                *field = new.to_owned();
                 changed = true;
             }
         }
@@ -489,6 +529,31 @@ pub(crate) fn rename_property_in_object(doc: &mut ObjectDoc, old: &str, new: &st
     }
 }
 
+/// Rewrites `old` to `new` in a saved query's filter; returns whether anything
+/// changed. Query sorts are `title`/`updated_at` only, so they never carry a
+/// property key.
+pub(crate) fn rename_property_in_query(query: &mut QueryDef, old: &str, new: &str) -> bool {
+    let mut changed = false;
+    for condition in &mut query.filter.conditions {
+        if condition.property == old {
+            condition.property = new.to_owned();
+            changed = true;
+        }
+    }
+    changed
+}
+
+/// Strips `key` from a saved query's filter; returns whether anything changed.
+/// The query itself is kept, so a reader sees its empty-filter state.
+pub(crate) fn remove_property_from_query(query: &mut QueryDef, key: &str) -> bool {
+    let conditions = query.filter.conditions.len();
+    query
+        .filter
+        .conditions
+        .retain(|condition| condition.property != key);
+    query.filter.conditions.len() != conditions
+}
+
 /// Drops a key from a type's property list and every saved view; returns
 /// whether anything changed.
 ///
@@ -500,6 +565,11 @@ pub fn remove_property_from_type(def: &mut TypeDef, key: &str) -> bool {
     if def.properties.iter().any(|member| member.key == key) {
         def.properties.retain(|member| member.key != key);
         changed = true;
+    }
+    if let Some(layout) = &mut def.layout {
+        let fields = layout.fields.len();
+        layout.fields.retain(|field| field != key);
+        changed |= layout.fields.len() != fields;
     }
     for view in &mut def.views {
         let columns = view.columns.len();
@@ -524,7 +594,34 @@ pub fn remove_property_from_type(def: &mut TypeDef, key: &str) -> bool {
             .retain(|condition| condition.property != key);
         changed |= view.filter.conditions.len() != conditions;
 
-        for field in [&mut view.group_by, &mut view.cover, &mut view.date_property] {
+        if view
+            .metric
+            .as_ref()
+            .is_some_and(|metric| metric.property == key)
+        {
+            view.metric = None;
+            changed = true;
+        }
+        for rule in &mut view.rules {
+            let conditions = rule.when.conditions.len();
+            rule.when
+                .conditions
+                .retain(|condition| condition.property != key);
+            changed |= rule.when.conditions.len() != conditions;
+        }
+        let rules = view.rules.len();
+        view.rules.retain(|rule| !rule.when.conditions.is_empty());
+        changed |= view.rules.len() != rules;
+
+        for field in [
+            &mut view.group_by,
+            &mut view.cover,
+            &mut view.date_property,
+            &mut view.row_property,
+            &mut view.column_property,
+            &mut view.parent_property,
+            &mut view.end_date_property,
+        ] {
             if field.as_deref() == Some(key) {
                 *field = None;
                 changed = true;
@@ -568,8 +665,8 @@ mod tests {
 
     use super::*;
     use crate::model::{
-        CondOp, Condition, Direction, EmptyPlacement, Filter, FilterOp, Sort, SummaryKind,
-        TypeProperty, Value, ViewDef, ViewKind,
+        CondOp, Condition, Direction, EmptyPlacement, Filter, FilterOp, Metric, RecordLayout, Rule,
+        Sort, SummaryKind, Tone, TypeProperty, Value, ViewDef, ViewKind,
     };
 
     fn at() -> OffsetDateTime {
@@ -826,6 +923,32 @@ mod tests {
     fn renaming_a_property_rewrites_every_reference_in_a_type() {
         let mut def = type_def();
         def.views[0].footer_hidden = vec!["room".to_owned(), "title".to_owned()];
+        def.views[0]
+            .footer_summary
+            .insert("room".to_owned(), SummaryKind::Sum);
+        def.views[0].rules = vec![Rule {
+            when: Filter {
+                op: FilterOp::And,
+                conditions: vec![Condition {
+                    property: "room".to_owned(),
+                    condition: CondOp::Equal,
+                    value: Some(Value::Text("kitchen".to_owned())),
+                }],
+            },
+            tone: Tone::Danger,
+        }];
+        def.views[0].row_property = Some("room".to_owned());
+        def.views[0].column_property = Some("room".to_owned());
+        def.views[0].parent_property = Some("room".to_owned());
+        def.views[0].end_date_property = Some("room".to_owned());
+        def.views[0].metric = Some(Metric {
+            kind: SummaryKind::Sum,
+            property: "room".to_owned(),
+        });
+        def.layout = Some(RecordLayout {
+            fields: vec!["room".to_owned(), "notes".to_owned()],
+        });
+
         assert!(rename_property_in_type(&mut def, "room", "space"));
         assert_eq!(
             def.properties
@@ -839,6 +962,26 @@ mod tests {
         assert_eq!(def.views[0].filter.conditions[0].property, "space");
         assert_eq!(def.views[0].widths.get("space").copied(), Some(140));
         assert_eq!(def.views[0].footer_hidden, vec!["space", "title"]);
+        assert_eq!(
+            def.views[0].footer_summary.get("space").copied(),
+            Some(SummaryKind::Sum)
+        );
+        assert_eq!(def.views[0].rules[0].when.conditions[0].property, "space");
+        assert_eq!(
+            def.views[0]
+                .metric
+                .as_ref()
+                .map(|metric| metric.property.as_str()),
+            Some("space")
+        );
+        assert_eq!(def.views[0].row_property.as_deref(), Some("space"));
+        assert_eq!(def.views[0].column_property.as_deref(), Some("space"));
+        assert_eq!(def.views[0].parent_property.as_deref(), Some("space"));
+        assert_eq!(def.views[0].end_date_property.as_deref(), Some("space"));
+        assert_eq!(
+            def.layout.as_ref().map(|layout| layout.fields.clone()),
+            Some(vec!["space".to_owned(), "notes".to_owned()])
+        );
         assert_eq!(def.views[1].columns, vec!["title", "space"]);
         assert_eq!(def.views[1].group_by.as_deref(), Some("space"));
         assert!(!rename_property_in_type(&mut def, "room", "space"));
@@ -863,6 +1006,42 @@ mod tests {
         def.views[0]
             .footer_summary
             .insert("room".to_owned(), SummaryKind::Sum);
+        def.views[0].rules = vec![
+            Rule {
+                when: Filter {
+                    op: FilterOp::And,
+                    conditions: vec![Condition {
+                        property: "room".to_owned(),
+                        condition: CondOp::Equal,
+                        value: Some(Value::Text("kitchen".to_owned())),
+                    }],
+                },
+                tone: Tone::Warning,
+            },
+            Rule {
+                when: Filter {
+                    op: FilterOp::And,
+                    conditions: vec![Condition {
+                        property: "notes".to_owned(),
+                        condition: CondOp::IsEmpty,
+                        value: None,
+                    }],
+                },
+                tone: Tone::Accent,
+            },
+        ];
+        def.views[0].row_property = Some("room".to_owned());
+        def.views[0].column_property = Some("room".to_owned());
+        def.views[0].parent_property = Some("room".to_owned());
+        def.views[0].end_date_property = Some("room".to_owned());
+        def.views[0].metric = Some(Metric {
+            kind: SummaryKind::Sum,
+            property: "room".to_owned(),
+        });
+        def.layout = Some(RecordLayout {
+            fields: vec!["room".to_owned(), "notes".to_owned()],
+        });
+
         assert!(remove_property_from_type(&mut def, "room"));
         assert_eq!(
             def.properties
@@ -878,6 +1057,21 @@ mod tests {
         assert_eq!(def.views[0].widths.get("title").copied(), Some(240));
         assert_eq!(def.views[0].footer_hidden, vec!["title"]);
         assert!(def.views[0].footer_summary.is_empty());
+        assert_eq!(
+            def.views[0].rules.len(),
+            1,
+            "the rule whose only condition named the key is dropped"
+        );
+        assert_eq!(def.views[0].rules[0].when.conditions[0].property, "notes");
+        assert_eq!(def.views[0].row_property, None);
+        assert_eq!(def.views[0].column_property, None);
+        assert_eq!(def.views[0].parent_property, None);
+        assert_eq!(def.views[0].end_date_property, None);
+        assert_eq!(def.views[0].metric, None);
+        assert_eq!(
+            def.layout.as_ref().map(|layout| layout.fields.clone()),
+            Some(vec!["notes".to_owned()])
+        );
         assert_eq!(def.views[1].columns, vec!["title"]);
         assert_eq!(def.views[1].group_by, None);
         assert!(!remove_property_from_type(&mut def, "room"));

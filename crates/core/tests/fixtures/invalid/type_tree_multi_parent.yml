@@ -1,0 +1,19 @@
+schema: 9
+key: plant
+name: Plant
+name_plural: Plants
+description: ''
+properties:
+- key: parent
+views:
+- key: family
+  name: Family
+  kind: tree
+  filter:
+    op: and
+    conditions: []
+  sorts: []
+  columns:
+  - title
+  parent_property: parent
+default_view: family

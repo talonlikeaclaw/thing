@@ -1,0 +1,16 @@
+schema: 9
+key: plant
+name: Plant
+name_plural: Plants
+description: ''
+properties: []
+views:
+- key: rooms
+  name: Rooms
+  kind: pivot
+  filter:
+    op: and
+    conditions: []
+  sorts: []
+  columns: []
+default_view: rooms

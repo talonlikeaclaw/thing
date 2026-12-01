@@ -1,0 +1,11 @@
+schema: 9
+key: rooms
+name: Rooms
+types:
+- plant
+filter:
+  op: and
+  conditions: []
+sorts:
+- property: room
+  direction: asc

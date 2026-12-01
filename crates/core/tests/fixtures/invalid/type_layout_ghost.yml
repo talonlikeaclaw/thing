@@ -1,0 +1,20 @@
+schema: 9
+key: plant
+name: Plant
+name_plural: Plants
+description: ''
+properties: []
+views:
+- key: all
+  name: All
+  kind: table
+  filter:
+    op: and
+    conditions: []
+  sorts: []
+  columns:
+  - title
+layout:
+  fields:
+  - ghost
+default_view: all

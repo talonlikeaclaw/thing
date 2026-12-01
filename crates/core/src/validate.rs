@@ -15,9 +15,9 @@ use uuid::Uuid;
 use crate::error::CoreError;
 use crate::model::{
     CondOp, Condition, Filter, MAX_ATTACHMENTS, MAX_COLUMN_WIDTH, MAX_DECIMALS, MAX_PATTERN_LEN,
-    MAX_VIEW_NAME_LEN, MAX_VIEWS, MIN_COLUMN_WIDTH, ObjectDoc, ObjectSummary, PropertyDef,
-    PropertyFormat, Sort, SummaryKind, TITLE_KEY, TypeDef, UPDATED_AT_KEY, Value, ViewDef,
-    ViewKind, is_reserved_key,
+    MAX_PINNED, MAX_QUERY_NAME_LEN, MAX_QUERY_TYPES, MAX_RULES, MAX_VIEW_NAME_LEN, MAX_VIEWS,
+    MIN_COLUMN_WIDTH, ObjectDoc, ObjectSummary, PropertyDef, PropertyFormat, QueryDef, Sort,
+    SummaryKind, TITLE_KEY, TypeDef, UPDATED_AT_KEY, Value, ViewDef, ViewKind, is_reserved_key,
 };
 use crate::value;
 
@@ -490,22 +490,158 @@ pub fn validate_views(schema: &Schema, def: &TypeDef) -> Vec<CoreError> {
             format!("names no view: {}", def.default_view),
         ));
     }
+    errors.extend(validate_layout(schema, def));
     errors
 }
 
-/// Views that structurally depend on `property`: a board's `group_by` or a
-/// calendar's `date_property`.
+/// Views that structurally depend on `property`: a board's `group_by`, a
+/// calendar's or timeline's `date_property`, a pivot's `row_property`, or a
+/// tree's `parent_property`.
 ///
-/// A gallery `cover` is optional, so it is cleared by a removal rather than
-/// treated as a reason to refuse one.
+/// Optional references — a table/list/timeline `group_by`, a pivot's
+/// `column_property` or `metric`, a timeline's `end_date_property`, a gallery
+/// `cover` — are cleared by a removal rather than treated as a reason to refuse
+/// one.
 pub fn dependent_views<'a>(def: &'a TypeDef, property: &str) -> Vec<&'a ViewDef> {
     def.views
         .iter()
         .filter(|view| {
-            view.group_by.as_deref() == Some(property)
-                || view.date_property.as_deref() == Some(property)
+            let grouped =
+                view.kind == ViewKind::Board && view.group_by.as_deref() == Some(property);
+            let dated = matches!(view.kind, ViewKind::Calendar | ViewKind::Timeline)
+                && view.date_property.as_deref() == Some(property);
+            let pivoted =
+                view.kind == ViewKind::Pivot && view.row_property.as_deref() == Some(property);
+            let branched =
+                view.kind == ViewKind::Tree && view.parent_property.as_deref() == Some(property);
+            grouped || dated || pivoted || branched
         })
         .collect()
+}
+
+/// Checks a type's record layout: every field is a declared member or a
+/// generated schedule key, listed once.
+pub fn validate_layout(_schema: &Schema, def: &TypeDef) -> Vec<CoreError> {
+    let Some(layout) = &def.layout else {
+        return Vec::new();
+    };
+    let mut errors = Vec::new();
+    let mut seen: BTreeSet<&str> = BTreeSet::new();
+    for key in &layout.fields {
+        if !def.has_property(key) {
+            errors.push(invalid("layout.fields", format!("names no member: {key}")));
+        }
+        if !seen.insert(key) {
+            errors.push(invalid(
+                "layout.fields",
+                format!("lists {key} more than once"),
+            ));
+        }
+    }
+    errors
+}
+
+/// Checks a relation's `preview`: it names a stored, non-computed, non-relation
+/// property of the relation's target type.
+pub fn validate_preview(schema: &Schema, property: &PropertyDef) -> Vec<CoreError> {
+    let Some(preview) = &property.preview else {
+        return Vec::new();
+    };
+    if property.format != PropertyFormat::Relation {
+        return vec![invalid("preview", "belongs to relation properties only")];
+    }
+    let Some(target_type) = &property.target_type else {
+        return vec![invalid(
+            "preview",
+            "preview needs a relation with a target type",
+        )];
+    };
+    let Some(target_def) = schema.type_def(target_type) else {
+        return vec![invalid(
+            "preview",
+            format!("names no property of the target type: {preview}"),
+        )];
+    };
+    if !target_def.has_property(preview) {
+        return vec![invalid(
+            "preview",
+            format!("names no property of the target type: {preview}"),
+        )];
+    }
+    let Some(found) = schema.property(preview) else {
+        return vec![invalid(
+            "preview",
+            format!("names no property of the target type: {preview}"),
+        )];
+    };
+    if found.is_computed() {
+        return vec![invalid("preview", "must name a stored property")];
+    }
+    if found.format == PropertyFormat::Relation {
+        return vec![invalid("preview", "must not name a relation")];
+    }
+    Vec::new()
+}
+
+/// Checks a saved cross-type query: a key, a name, one to twenty existing
+/// types, a filter every type can satisfy, and only cross-type sort keys.
+pub fn validate_query(schema: &Schema, query: &QueryDef) -> Vec<CoreError> {
+    let mut errors = Vec::new();
+    if !crate::slug::is_valid_key(&query.key) {
+        errors.push(invalid(
+            "key",
+            "must be a lowercase slug starting with a letter",
+        ));
+    }
+    let name = query.name.trim();
+    if name.is_empty() || name.chars().count() > MAX_QUERY_NAME_LEN {
+        errors.push(invalid(
+            "name",
+            format!("must be 1 to {MAX_QUERY_NAME_LEN} characters"),
+        ));
+    }
+    if query.types.is_empty() || query.types.len() > MAX_QUERY_TYPES {
+        errors.push(invalid(
+            "types",
+            format!("must hold between 1 and {MAX_QUERY_TYPES} types"),
+        ));
+    }
+    let mut seen: BTreeSet<&str> = BTreeSet::new();
+    for key in &query.types {
+        if !seen.insert(key) {
+            errors.push(invalid("types", format!("lists {key} more than once")));
+        }
+        if schema.type_def(key).is_none() {
+            errors.push(invalid("types", format!("names no type: {key}")));
+        }
+    }
+    let mut filter_errors: Vec<CoreError> = Vec::new();
+    for key in &query.types {
+        let Some(def) = schema.type_def(key) else {
+            continue;
+        };
+        let Err(found) = validate_filter(schema, def, &query.filter) else {
+            continue;
+        };
+        for error in found {
+            let error = rebase(error, "filter");
+            if !filter_errors
+                .iter()
+                .any(|existing| existing.to_string() == error.to_string())
+            {
+                filter_errors.push(error);
+            }
+        }
+    }
+    errors.extend(filter_errors);
+    if query
+        .sorts
+        .iter()
+        .any(|sort| sort.property != TITLE_KEY && sort.property != UPDATED_AT_KEY)
+    {
+        errors.push(invalid("sorts", "must sort by title or updated_at"));
+    }
+    errors
 }
 
 fn validate_view(schema: &Schema, def: &TypeDef, view: &ViewDef, errors: &mut Vec<CoreError>) {
@@ -518,7 +654,23 @@ fn validate_view(schema: &Schema, def: &TypeDef, view: &ViewDef, errors: &mut Ve
                 ));
             }
         }
-        ViewKind::Table | ViewKind::Board | ViewKind::Gallery => {
+        ViewKind::Pivot => {
+            if !view.columns.is_empty() {
+                errors.push(invalid(
+                    &view_field(view, "columns"),
+                    "must be empty for a pivot",
+                ));
+            }
+        }
+        ViewKind::Timeline => {
+            if !view.columns.is_empty() {
+                errors.push(invalid(
+                    &view_field(view, "columns"),
+                    "must be empty for a timeline",
+                ));
+            }
+        }
+        ViewKind::Table | ViewKind::Board | ViewKind::Gallery | ViewKind::List | ViewKind::Tree => {
             if view.columns.first().map(String::as_str) != Some(TITLE_KEY) {
                 errors.push(invalid(
                     &view_field(view, "columns"),
@@ -526,8 +678,6 @@ fn validate_view(schema: &Schema, def: &TypeDef, view: &ViewDef, errors: &mut Ve
                 ));
             }
         }
-        // Checkpoint 1 lands the shape; checkpoint 2 adds each kind's rules.
-        ViewKind::List | ViewKind::Pivot | ViewKind::Tree | ViewKind::Timeline => {}
     }
     let mut seen: BTreeSet<&str> = BTreeSet::new();
     for key in &view.columns {
@@ -623,20 +773,22 @@ fn validate_view(schema: &Schema, def: &TypeDef, view: &ViewDef, errors: &mut Ve
     }
 
     match (&view.group_by, view.kind) {
-        (Some(key), ViewKind::Board) => match column(schema, def, key) {
-            Some(found) if found.format == PropertyFormat::Select => {}
-            Some(_) => errors.push(invalid(
-                &view_field(view, "group_by"),
-                "must name a select property",
-            )),
-            None => errors.push(invalid(
-                &view_field(view, "group_by"),
-                format!("names no member: {key}"),
-            )),
-        },
+        (Some(key), ViewKind::Board | ViewKind::Table | ViewKind::List | ViewKind::Timeline) => {
+            match column(schema, def, key) {
+                Some(found) if found.format == PropertyFormat::Select => {}
+                Some(_) => errors.push(invalid(
+                    &view_field(view, "group_by"),
+                    "must name a select property",
+                )),
+                None => errors.push(invalid(
+                    &view_field(view, "group_by"),
+                    format!("names no member: {key}"),
+                )),
+            }
+        }
         (Some(_), _) => errors.push(invalid(
             &view_field(view, "group_by"),
-            "belongs to board views only",
+            "belongs to board, table, list and timeline views only",
         )),
         (None, ViewKind::Board) => errors.push(invalid(
             &view_field(view, "group_by"),
@@ -665,7 +817,7 @@ fn validate_view(schema: &Schema, def: &TypeDef, view: &ViewDef, errors: &mut Ve
     }
 
     match (&view.date_property, view.kind) {
-        (Some(key), ViewKind::Calendar) => match column(schema, def, key) {
+        (Some(key), ViewKind::Calendar | ViewKind::Timeline) => match column(schema, def, key) {
             Some(found) if found.format == PropertyFormat::Date => {}
             Some(found) if found.format == PropertyFormat::Datetime => errors.push(invalid(
                 &view_field(view, "date_property"),
@@ -688,7 +840,181 @@ fn validate_view(schema: &Schema, def: &TypeDef, view: &ViewDef, errors: &mut Ve
             &view_field(view, "date_property"),
             "is required for a calendar",
         )),
+        (None, ViewKind::Timeline) => errors.push(invalid(
+            &view_field(view, "date_property"),
+            "is required for a timeline",
+        )),
         (None, _) => {}
+    }
+
+    if let Some(key) = &view.end_date_property {
+        if view.kind != ViewKind::Timeline {
+            errors.push(invalid(
+                &view_field(view, "end_date_property"),
+                "belongs to timeline views only",
+            ));
+        } else {
+            match column(schema, def, key) {
+                Some(found) if found.format == PropertyFormat::Date => {}
+                Some(found) if found.format == PropertyFormat::Datetime => errors.push(invalid(
+                    &view_field(view, "end_date_property"),
+                    "must name a date property, not a datetime",
+                )),
+                Some(_) => errors.push(invalid(
+                    &view_field(view, "end_date_property"),
+                    "must name a date property",
+                )),
+                None => errors.push(invalid(
+                    &view_field(view, "end_date_property"),
+                    format!("names no member: {key}"),
+                )),
+            }
+        }
+    }
+
+    match (&view.row_property, view.kind) {
+        (Some(key), ViewKind::Pivot) => match column(schema, def, key) {
+            Some(found) if found.format == PropertyFormat::Select => {}
+            Some(_) => errors.push(invalid(
+                &view_field(view, "row_property"),
+                "a pivot needs a select property to pivot on",
+            )),
+            None => errors.push(invalid(
+                &view_field(view, "row_property"),
+                format!("names no member: {key}"),
+            )),
+        },
+        (None, ViewKind::Pivot) => errors.push(invalid(
+            &view_field(view, "row_property"),
+            "a pivot needs a select property to pivot on",
+        )),
+        (Some(_), _) => errors.push(invalid(
+            &view_field(view, "row_property"),
+            "belongs to pivot views only",
+        )),
+        (None, _) => {}
+    }
+
+    match (&view.column_property, view.kind) {
+        (Some(key), ViewKind::Pivot) => match column(schema, def, key) {
+            Some(found) if found.format == PropertyFormat::Select => {}
+            Some(_) => errors.push(invalid(
+                &view_field(view, "column_property"),
+                "must name a select property",
+            )),
+            None => errors.push(invalid(
+                &view_field(view, "column_property"),
+                format!("names no member: {key}"),
+            )),
+        },
+        (Some(_), _) => errors.push(invalid(
+            &view_field(view, "column_property"),
+            "belongs to pivot views only",
+        )),
+        (None, _) => {}
+    }
+
+    if let Some(metric) = &view.metric {
+        if view.kind != ViewKind::Pivot {
+            errors.push(invalid(
+                &view_field(view, "metric"),
+                "belongs to pivot views only",
+            ));
+        } else if metric.property == TITLE_KEY {
+            if metric.kind != SummaryKind::Rows {
+                errors.push(invalid(
+                    &view_field(view, "metric"),
+                    "title accepts only the rows measure",
+                ));
+            }
+        } else {
+            match column(schema, def, &metric.property) {
+                Some(found) if metric.kind.fits(found.format) => {}
+                Some(_) => errors.push(invalid(
+                    &view_field(view, "metric"),
+                    "does not fit this property's format",
+                )),
+                None => errors.push(invalid(
+                    &view_field(view, "metric.property"),
+                    format!("names no member: {}", metric.property),
+                )),
+            }
+        }
+    }
+
+    match (&view.parent_property, view.kind) {
+        (Some(key), ViewKind::Tree) => match column(schema, def, key) {
+            Some(found)
+                if found.property.is_some_and(|property| {
+                    property.format == PropertyFormat::Relation
+                        && !property.multi
+                        && property.target_type.as_deref() == Some(def.key.as_str())
+                }) => {}
+            Some(_) => errors.push(invalid(
+                &view_field(view, "parent_property"),
+                format!("parent_property must name a single relation to {}", def.key),
+            )),
+            None => errors.push(invalid(
+                &view_field(view, "parent_property"),
+                format!("names no member: {key}"),
+            )),
+        },
+        (None, ViewKind::Tree) => errors.push(invalid(
+            &view_field(view, "parent_property"),
+            format!("parent_property must name a single relation to {}", def.key),
+        )),
+        (Some(_), _) => errors.push(invalid(
+            &view_field(view, "parent_property"),
+            "belongs to tree views only",
+        )),
+        (None, _) => {}
+    }
+
+    let rules_legal = matches!(
+        view.kind,
+        ViewKind::Table | ViewKind::Board | ViewKind::Gallery | ViewKind::List | ViewKind::Tree
+    );
+    if !rules_legal {
+        if !view.rules.is_empty() {
+            errors.push(invalid(
+                &view_field(view, "rules"),
+                "belongs to table, board, gallery, list and tree views only",
+            ));
+        }
+    } else {
+        if view.rules.len() > MAX_RULES {
+            errors.push(invalid(
+                &view_field(view, "rules"),
+                format!("must hold at most {MAX_RULES} rules"),
+            ));
+        }
+        for (index, rule) in view.rules.iter().enumerate() {
+            if let Err(found) = validate_filter(schema, def, &rule.when) {
+                let at = view_field(view, &format!("rules.{index}.when"));
+                errors.extend(found.into_iter().map(|error| rebase(error, &at)));
+            }
+        }
+    }
+
+    if view.row_height.is_some() && !matches!(view.kind, ViewKind::Table | ViewKind::List) {
+        errors.push(invalid(
+            &view_field(view, "row_height"),
+            "belongs to table and list views only",
+        ));
+    }
+
+    if let Some(pinned) = view.pinned {
+        if view.kind != ViewKind::Table {
+            errors.push(invalid(
+                &view_field(view, "pinned"),
+                "belongs to table views only",
+            ));
+        } else if pinned > MAX_PINNED {
+            errors.push(invalid(
+                &view_field(view, "pinned"),
+                format!("must be 0 to {MAX_PINNED}"),
+            ));
+        }
     }
 
     if let Err(found) = validate_filter(schema, def, &view.filter) {
@@ -1249,8 +1575,8 @@ mod tests {
     use super::*;
     use crate::model::{
         Aggregate, Align, ComputeDef, ComputeKind, Direction, DisplayDef, EmptyPlacement, FilterOp,
-        OptionDef, Recurrence, RecurrenceKind, SummaryKind, TypeProperty, ValidationDef, Value,
-        ViewDef, ViewKind,
+        Metric, OptionDef, RecordLayout, Recurrence, RecurrenceKind, RowHeight, Rule, SummaryKind,
+        Tone, TypeProperty, ValidationDef, Value, ViewDef, ViewKind,
     };
 
     fn at() -> OffsetDateTime {
@@ -2980,11 +3306,11 @@ mod tests {
             )
         );
 
-        let mut table_group = view("table", "Table", ViewKind::Table);
-        table_group.group_by = Some("status".to_owned());
+        let mut pivot_group = view("pivot", "Pivot", ViewKind::Pivot);
+        pivot_group.group_by = Some("status".to_owned());
         assert!(
-            view_errors(&fixture, &type_with(&fixture, vec![table_group]))
-                .contains(&"invalid views.table.group_by: belongs to board views only".to_owned())
+            view_errors(&fixture, &type_with(&fixture, vec![pivot_group]))
+                .contains(&"invalid views.pivot.group_by: belongs to board, table, list and timeline views only".to_owned())
         );
 
         let calendar = view("calendar", "Calendar", ViewKind::Calendar);
@@ -3049,9 +3375,19 @@ mod tests {
         let mut calendar = view("calendar", "Calendar", ViewKind::Calendar);
         calendar.columns.clear();
         calendar.date_property = Some("watered".to_owned());
+        let mut pivot = view("pivot", "Pivot", ViewKind::Pivot);
+        pivot.columns.clear();
+        pivot.row_property = Some("room".to_owned());
+        let mut tree = view("tree", "Tree", ViewKind::Tree);
+        tree.parent_property = Some("room".to_owned());
+        let mut timeline = view("timeline", "Timeline", ViewKind::Timeline);
+        timeline.columns.clear();
+        timeline.date_property = Some("watered".to_owned());
+        let mut table = view("table", "Table", ViewKind::Table);
+        table.group_by = Some("room".to_owned());
         let def = type_with(
             &fixture,
-            vec![view("all", "All", ViewKind::Table), board, calendar],
+            vec![table, board, calendar, pivot, tree, timeline],
         );
 
         assert_eq!(
@@ -3059,14 +3395,15 @@ mod tests {
                 .iter()
                 .map(|view| view.key.as_str())
                 .collect::<Vec<_>>(),
-            vec!["board"]
+            vec!["board", "pivot", "tree"],
+            "a table's optional grouping and a cover never block a removal"
         );
         assert_eq!(
             dependent_views(&def, "watered")
                 .iter()
                 .map(|view| view.key.as_str())
                 .collect::<Vec<_>>(),
-            vec!["calendar"]
+            vec!["calendar", "timeline"]
         );
         assert!(dependent_views(&def, "status").is_empty());
         // A cover is optional, so it never blocks a removal.
@@ -3074,6 +3411,491 @@ mod tests {
         gallery.cover = Some("room".to_owned());
         let with_cover = type_with(&fixture, vec![gallery]);
         assert!(dependent_views(&with_cover, "room").is_empty());
+    }
+
+    #[test]
+    fn the_new_kinds_carry_their_own_fields() {
+        let fixture = Fixture::new();
+        let mut list = view("list", "List", ViewKind::List);
+        list.columns = vec![TITLE_KEY.to_owned(), "room".to_owned()];
+        list.group_by = Some("status".to_owned());
+        list.row_height = Some(RowHeight::Regular);
+        list.rules = vec![Rule {
+            when: filter(vec![condition("room", CondOp::IsEmpty, None)]),
+            tone: Tone::Accent,
+        }];
+        let mut pivot = view("pivot", "Pivot", ViewKind::Pivot);
+        pivot.columns.clear();
+        pivot.row_property = Some("status".to_owned());
+        pivot.metric = Some(Metric {
+            kind: SummaryKind::Sum,
+            property: "count".to_owned(),
+        });
+        let mut tree = view("tree", "Tree", ViewKind::Tree);
+        tree.columns = vec![TITLE_KEY.to_owned(), "room".to_owned()];
+        tree.parent_property = Some("related".to_owned());
+        let mut timeline = view("timeline", "Timeline", ViewKind::Timeline);
+        timeline.columns.clear();
+        timeline.date_property = Some("watered".to_owned());
+        timeline.end_date_property = Some("watered".to_owned());
+        timeline.group_by = Some("status".to_owned());
+
+        views_valid(
+            &fixture,
+            &type_with(&fixture, vec![list, pivot, tree, timeline]),
+        );
+    }
+
+    #[test]
+    fn list_and_tree_start_with_title_and_pivot_and_timeline_are_empty() {
+        let fixture = Fixture::new();
+        let mut list = view("list", "List", ViewKind::List);
+        list.columns = vec!["room".to_owned()];
+        assert!(
+            view_errors(&fixture, &type_with(&fixture, vec![list]))
+                .contains(&"invalid views.list.columns: must start with title".to_owned())
+        );
+
+        let mut tree = view("tree", "Tree", ViewKind::Tree);
+        tree.columns = vec!["room".to_owned()];
+        tree.parent_property = Some("related".to_owned());
+        assert!(
+            view_errors(&fixture, &type_with(&fixture, vec![tree]))
+                .contains(&"invalid views.tree.columns: must start with title".to_owned())
+        );
+
+        let mut pivot = view("pivot", "Pivot", ViewKind::Pivot);
+        pivot.row_property = Some("status".to_owned());
+        assert!(
+            view_errors(&fixture, &type_with(&fixture, vec![pivot]))
+                .contains(&"invalid views.pivot.columns: must be empty for a pivot".to_owned())
+        );
+
+        let mut timeline = view("timeline", "Timeline", ViewKind::Timeline);
+        timeline.date_property = Some("watered".to_owned());
+        assert!(
+            view_errors(&fixture, &type_with(&fixture, vec![timeline])).contains(
+                &"invalid views.timeline.columns: must be empty for a timeline".to_owned()
+            )
+        );
+    }
+
+    #[test]
+    fn a_pivot_needs_a_select_row_and_a_metric_that_fits() {
+        let fixture = Fixture::new();
+        let mut missing = view("rooms", "Rooms", ViewKind::Pivot);
+        missing.columns.clear();
+        assert!(
+            view_errors(&fixture, &type_with(&fixture, vec![missing])).contains(
+                &"invalid views.rooms.row_property: a pivot needs a select property to pivot on"
+                    .to_owned()
+            )
+        );
+
+        let mut text = view("rooms", "Rooms", ViewKind::Pivot);
+        text.columns.clear();
+        text.row_property = Some("room".to_owned());
+        assert!(
+            view_errors(&fixture, &type_with(&fixture, vec![text])).contains(
+                &"invalid views.rooms.row_property: a pivot needs a select property to pivot on"
+                    .to_owned()
+            )
+        );
+
+        let mut ghost = view("rooms", "Rooms", ViewKind::Pivot);
+        ghost.columns.clear();
+        ghost.row_property = Some("ghost".to_owned());
+        assert!(
+            view_errors(&fixture, &type_with(&fixture, vec![ghost]))
+                .contains(&"invalid views.rooms.row_property: names no member: ghost".to_owned())
+        );
+
+        let mut column = view("rooms", "Rooms", ViewKind::Pivot);
+        column.columns.clear();
+        column.row_property = Some("status".to_owned());
+        column.column_property = Some("room".to_owned());
+        assert!(
+            view_errors(&fixture, &type_with(&fixture, vec![column])).contains(
+                &"invalid views.rooms.column_property: must name a select property".to_owned()
+            )
+        );
+
+        let mut title_metric = view("rooms", "Rooms", ViewKind::Pivot);
+        title_metric.columns.clear();
+        title_metric.row_property = Some("status".to_owned());
+        title_metric.metric = Some(Metric {
+            kind: SummaryKind::Sum,
+            property: TITLE_KEY.to_owned(),
+        });
+        assert!(
+            view_errors(&fixture, &type_with(&fixture, vec![title_metric])).contains(
+                &"invalid views.rooms.metric: title accepts only the rows measure".to_owned()
+            )
+        );
+
+        let mut wrong_metric = view("rooms", "Rooms", ViewKind::Pivot);
+        wrong_metric.columns.clear();
+        wrong_metric.row_property = Some("status".to_owned());
+        wrong_metric.metric = Some(Metric {
+            kind: SummaryKind::Distinct,
+            property: "count".to_owned(),
+        });
+        assert!(
+            view_errors(&fixture, &type_with(&fixture, vec![wrong_metric])).contains(
+                &"invalid views.rooms.metric: does not fit this property's format".to_owned()
+            )
+        );
+
+        let mut ghost_metric = view("rooms", "Rooms", ViewKind::Pivot);
+        ghost_metric.columns.clear();
+        ghost_metric.row_property = Some("status".to_owned());
+        ghost_metric.metric = Some(Metric {
+            kind: SummaryKind::Sum,
+            property: "ghost".to_owned(),
+        });
+        assert!(
+            view_errors(&fixture, &type_with(&fixture, vec![ghost_metric])).contains(
+                &"invalid views.rooms.metric.property: names no member: ghost".to_owned()
+            )
+        );
+    }
+
+    #[test]
+    fn a_tree_parent_is_a_single_relation_to_its_own_type() {
+        let fixture = Fixture::new();
+        let mut missing = view("family", "Family", ViewKind::Tree);
+        missing.columns = vec![TITLE_KEY.to_owned()];
+        assert!(
+            view_errors(&fixture, &type_with(&fixture, vec![missing])).contains(
+                &"invalid views.family.parent_property: parent_property must name a single relation to plant"
+                    .to_owned()
+            )
+        );
+
+        let mut many = view("family", "Family", ViewKind::Tree);
+        many.parent_property = Some("many".to_owned());
+        assert!(
+            view_errors(&fixture, &type_with(&fixture, vec![many])).contains(
+                &"invalid views.family.parent_property: parent_property must name a single relation to plant"
+                    .to_owned()
+            )
+        );
+
+        let mut text = view("family", "Family", ViewKind::Tree);
+        text.parent_property = Some("room".to_owned());
+        assert!(
+            view_errors(&fixture, &type_with(&fixture, vec![text])).contains(
+                &"invalid views.family.parent_property: parent_property must name a single relation to plant"
+                    .to_owned()
+            )
+        );
+
+        let mut ghost = view("family", "Family", ViewKind::Tree);
+        ghost.parent_property = Some("ghost".to_owned());
+        assert!(
+            view_errors(&fixture, &type_with(&fixture, vec![ghost])).contains(
+                &"invalid views.family.parent_property: names no member: ghost".to_owned()
+            )
+        );
+
+        let mut table = view("all", "All", ViewKind::Table);
+        table.parent_property = Some("related".to_owned());
+        assert!(
+            view_errors(&fixture, &type_with(&fixture, vec![table])).contains(
+                &"invalid views.all.parent_property: belongs to tree views only".to_owned()
+            )
+        );
+    }
+
+    #[test]
+    fn a_timeline_needs_dates_and_owns_no_rules() {
+        let fixture = Fixture::new();
+        let mut missing = view("season", "Season", ViewKind::Timeline);
+        missing.columns.clear();
+        assert!(
+            view_errors(&fixture, &type_with(&fixture, vec![missing])).contains(
+                &"invalid views.season.date_property: is required for a timeline".to_owned()
+            )
+        );
+
+        let mut datetime = view("season", "Season", ViewKind::Timeline);
+        datetime.columns.clear();
+        datetime.date_property = Some("seen".to_owned());
+        assert!(
+            view_errors(&fixture, &type_with(&fixture, vec![datetime])).contains(
+                &"invalid views.season.date_property: must name a date property, not a datetime"
+                    .to_owned()
+            )
+        );
+
+        let mut text = view("season", "Season", ViewKind::Timeline);
+        text.columns.clear();
+        text.date_property = Some("room".to_owned());
+        assert!(
+            view_errors(&fixture, &type_with(&fixture, vec![text])).contains(
+                &"invalid views.season.date_property: must name a date property".to_owned()
+            )
+        );
+
+        let mut end = view("season", "Season", ViewKind::Timeline);
+        end.columns.clear();
+        end.date_property = Some("watered".to_owned());
+        end.end_date_property = Some("seen".to_owned());
+        assert!(
+            view_errors(&fixture, &type_with(&fixture, vec![end])).contains(
+                &"invalid views.season.end_date_property: must name a date property, not a datetime"
+                    .to_owned()
+            )
+        );
+
+        let mut table_end = view("all", "All", ViewKind::Table);
+        table_end.end_date_property = Some("watered".to_owned());
+        assert!(
+            view_errors(&fixture, &type_with(&fixture, vec![table_end])).contains(
+                &"invalid views.all.end_date_property: belongs to timeline views only".to_owned()
+            )
+        );
+
+        let mut rule = view("season", "Season", ViewKind::Timeline);
+        rule.columns.clear();
+        rule.date_property = Some("watered".to_owned());
+        rule.rules = vec![Rule {
+            when: filter(Vec::new()),
+            tone: Tone::Warning,
+        }];
+        assert!(
+            view_errors(&fixture, &type_with(&fixture, vec![rule])).contains(
+                &"invalid views.season.rules: belongs to table, board, gallery, list and tree views only"
+                    .to_owned()
+            )
+        );
+    }
+
+    #[test]
+    fn rules_are_capped_and_validated_under_their_rule() {
+        let fixture = Fixture::new();
+        let mut many = view("all", "All", ViewKind::Table);
+        many.rules = (0..=MAX_RULES)
+            .map(|_| Rule {
+                when: filter(Vec::new()),
+                tone: Tone::Accent,
+            })
+            .collect();
+        assert!(
+            view_errors(&fixture, &type_with(&fixture, vec![many])).contains(&format!(
+                "invalid views.all.rules: must hold at most {MAX_RULES} rules"
+            ))
+        );
+
+        let mut bad = view("all", "All", ViewKind::Table);
+        bad.rules = vec![Rule {
+            when: filter(vec![condition("ghost", CondOp::IsEmpty, None)]),
+            tone: Tone::Danger,
+        }];
+        assert!(
+            view_errors(&fixture, &type_with(&fixture, vec![bad])).contains(
+                &"invalid views.all.rules.0.when.ghost: is not a property of type plant".to_owned()
+            )
+        );
+
+        let mut calendar = view("calendar", "Calendar", ViewKind::Calendar);
+        calendar.columns.clear();
+        calendar.date_property = Some("watered".to_owned());
+        calendar.rules = vec![Rule {
+            when: filter(Vec::new()),
+            tone: Tone::Accent,
+        }];
+        assert!(
+            view_errors(&fixture, &type_with(&fixture, vec![calendar])).contains(
+                &"invalid views.calendar.rules: belongs to table, board, gallery, list and tree views only"
+                    .to_owned()
+            )
+        );
+    }
+
+    #[test]
+    fn row_height_and_pinned_belong_to_their_kinds_and_range() {
+        let fixture = Fixture::new();
+        let mut timeline = view("season", "Season", ViewKind::Timeline);
+        timeline.columns.clear();
+        timeline.date_property = Some("watered".to_owned());
+        timeline.row_height = Some(RowHeight::Compact);
+        assert!(
+            view_errors(&fixture, &type_with(&fixture, vec![timeline])).contains(
+                &"invalid views.season.row_height: belongs to table and list views only".to_owned()
+            )
+        );
+
+        let mut list = view("list", "List", ViewKind::List);
+        list.pinned = Some(1);
+        assert!(
+            view_errors(&fixture, &type_with(&fixture, vec![list]))
+                .contains(&"invalid views.list.pinned: belongs to table views only".to_owned())
+        );
+
+        let mut too_many = view("all", "All", ViewKind::Table);
+        too_many.pinned = Some(MAX_PINNED + 1);
+        assert!(
+            view_errors(&fixture, &type_with(&fixture, vec![too_many])).contains(&format!(
+                "invalid views.all.pinned: must be 0 to {MAX_PINNED}"
+            ))
+        );
+    }
+
+    #[test]
+    fn a_layout_names_members_once() {
+        let fixture = Fixture::new();
+        let mut def = type_with(&fixture, vec![view("all", "All", ViewKind::Table)]);
+        def.layout = Some(RecordLayout {
+            fields: vec!["room".to_owned(), "room".to_owned(), "ghost".to_owned()],
+        });
+        let errors = view_errors(&fixture, &def);
+        assert!(
+            errors.contains(&"invalid layout.fields: names no member: ghost".to_owned()),
+            "{errors:?}"
+        );
+        assert!(
+            errors.contains(&"invalid layout.fields: lists room more than once".to_owned()),
+            "{errors:?}"
+        );
+    }
+
+    #[test]
+    fn a_preview_names_a_stored_non_relation_property_of_the_target_type() {
+        let mut fixture = Fixture::new();
+        let mut related = fixture.properties["related"].clone();
+        related.preview = Some("count".to_owned());
+        assert!(validate_preview(&fixture.schema(), &related).is_empty());
+
+        let mut text = property("room", PropertyFormat::Text);
+        text.preview = Some("count".to_owned());
+        assert_eq!(
+            text_messages(validate_preview(&fixture.schema(), &text)),
+            vec!["invalid preview: belongs to relation properties only"]
+        );
+
+        let mut no_target = property("related", PropertyFormat::Relation);
+        no_target.preview = Some("count".to_owned());
+        assert_eq!(
+            text_messages(validate_preview(&fixture.schema(), &no_target)),
+            vec!["invalid preview: preview needs a relation with a target type"]
+        );
+
+        let mut ghost = fixture.properties["related"].clone();
+        ghost.preview = Some("ghost".to_owned());
+        assert_eq!(
+            text_messages(validate_preview(&fixture.schema(), &ghost)),
+            vec!["invalid preview: names no property of the target type: ghost"]
+        );
+
+        let mut relation = fixture.properties["related"].clone();
+        relation.preview = Some("related".to_owned());
+        assert_eq!(
+            text_messages(validate_preview(&fixture.schema(), &relation)),
+            vec!["invalid preview: must not name a relation"]
+        );
+
+        let mut computed = property("total", PropertyFormat::Number);
+        computed.compute = Some(ComputeDef {
+            kind: ComputeKind::Formula,
+            expression: Some("1 + 1".to_owned()),
+            relation: None,
+            property: None,
+            aggregate: None,
+            filter: None,
+        });
+        fixture
+            .properties
+            .insert("total".to_owned(), computed.clone());
+        fixture
+            .types
+            .get_mut("plant")
+            .expect("plant")
+            .properties
+            .push(TypeProperty {
+                key: "total".to_owned(),
+                required: false,
+                featured: false,
+                default: None,
+            });
+        related.preview = Some("total".to_owned());
+        assert_eq!(
+            text_messages(validate_preview(&fixture.schema(), &related)),
+            vec!["invalid preview: must name a stored property"]
+        );
+    }
+
+    #[test]
+    fn a_query_names_existing_types_and_sorts_across_them() {
+        let fixture = Fixture::new();
+        let valid = QueryDef {
+            key: "water".to_owned(),
+            name: "Water".to_owned(),
+            types: vec!["plant".to_owned()],
+            filter: filter(Vec::new()),
+            sorts: Vec::new(),
+        };
+        assert!(validate_query(&fixture.schema(), &valid).is_empty());
+
+        let mut empty = valid.clone();
+        empty.types.clear();
+        assert!(
+            text_messages(validate_query(&fixture.schema(), &empty))
+                .contains(&"invalid types: must hold between 1 and 20 types".to_owned())
+        );
+
+        let mut ghost = valid.clone();
+        ghost.types = vec!["ghost".to_owned()];
+        assert!(
+            text_messages(validate_query(&fixture.schema(), &ghost))
+                .contains(&"invalid types: names no type: ghost".to_owned())
+        );
+
+        let mut duplicate = valid.clone();
+        duplicate.types = vec!["plant".to_owned(), "plant".to_owned()];
+        assert!(
+            text_messages(validate_query(&fixture.schema(), &duplicate))
+                .contains(&"invalid types: lists plant more than once".to_owned())
+        );
+
+        let mut split = valid.clone();
+        split.types = vec!["plant".to_owned(), "tree".to_owned()];
+        split.filter = filter(vec![condition("room", CondOp::Equal, Some(text("x")))]);
+        assert!(
+            text_messages(validate_query(&fixture.schema(), &split))
+                .contains(&"invalid filter.room: is not a property of type tree".to_owned())
+        );
+
+        let mut sorted = valid.clone();
+        sorted.sorts = vec![Sort {
+            property: "room".to_owned(),
+            direction: Direction::Asc,
+            empty: EmptyPlacement::End,
+        }];
+        assert_eq!(
+            text_messages(validate_query(&fixture.schema(), &sorted)),
+            vec!["invalid sorts: must sort by title or updated_at"]
+        );
+
+        let mut named = valid.clone();
+        named.name = "x".repeat(MAX_QUERY_NAME_LEN + 1);
+        assert!(
+            text_messages(validate_query(&fixture.schema(), &named)).contains(&format!(
+                "invalid name: must be 1 to {MAX_QUERY_NAME_LEN} characters"
+            ))
+        );
+
+        let mut keyed = valid;
+        keyed.key = "Not A Key".to_owned();
+        assert!(
+            text_messages(validate_query(&fixture.schema(), &keyed)).contains(
+                &"invalid key: must be a lowercase slug starting with a letter".to_owned()
+            )
+        );
+    }
+
+    fn text_messages(errors: Vec<CoreError>) -> Vec<String> {
+        errors.iter().map(ToString::to_string).collect()
     }
 
     fn filter(conditions: Vec<Condition>) -> Filter {

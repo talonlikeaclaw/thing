@@ -1,0 +1,25 @@
+schema: 9
+key: plant
+name: Plant
+name_plural: Plants
+description: ''
+properties:
+- key: watered
+views:
+- key: watering
+  name: Watering
+  kind: calendar
+  filter:
+    op: and
+    conditions: []
+  sorts: []
+  columns: []
+  date_property: watered
+  rules:
+  - when:
+      op: and
+      conditions:
+      - property: watered
+        condition: is_empty
+    tone: danger
+default_view: watering

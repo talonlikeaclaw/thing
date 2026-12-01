@@ -163,6 +163,12 @@ pub struct Problems {
     /// not evaluate, a display block that would be misread — and memberships
     /// that will not evaluate.
     pub computed_problems: Vec<ComputedProblem>,
+    /// Saved queries a space cannot honour: a missing type, a filter one type
+    /// cannot satisfy, or a sort key that is not cross-type.
+    pub query_problems: Vec<ComputedProblem>,
+    /// Relations whose `preview` names no stored, non-relation property of
+    /// their target type.
+    pub preview_problems: Vec<ComputedProblem>,
 }
 
 /// One space: its schema, its objects, and what could not be loaded.
@@ -278,6 +284,8 @@ impl SpaceIndex {
             missing_files: self.missing_files(),
             view_problems: self.view_problems(),
             computed_problems: self.computed_problems(),
+            query_problems: self.query_problems(),
+            preview_problems: self.preview_problems(),
         }
     }
 
@@ -309,6 +317,30 @@ impl SpaceIndex {
                 for error in compute::validate_for_type(&schema, def, property) {
                     found.push(compute_problem(&property.key, &def.key, error));
                 }
+            }
+        }
+        found
+    }
+
+    /// Runs [`validate::validate_query`] over every loaded saved query.
+    fn query_problems(&self) -> Vec<ComputedProblem> {
+        let schema = self.schema();
+        let mut found = Vec::new();
+        for query in self.queries.values() {
+            for error in validate::validate_query(&schema, query) {
+                found.push(compute_problem(&query.key, "", error));
+            }
+        }
+        found
+    }
+
+    /// Runs [`validate::validate_preview`] over every declared property.
+    fn preview_problems(&self) -> Vec<ComputedProblem> {
+        let schema = self.schema();
+        let mut found = Vec::new();
+        for property in self.properties.values() {
+            for error in validate::validate_preview(&schema, property) {
+                found.push(compute_problem(&property.key, "", error));
             }
         }
         found
@@ -1290,6 +1322,86 @@ mod tests {
             .reload_file(&space.store, Path::new("queries/water_this_week.yml"))
             .expect("reload after remove");
         assert!(index.query_def("water_this_week").is_none());
+    }
+
+    #[test]
+    fn a_hand_edited_pivot_is_a_view_problem_and_the_type_still_loads() {
+        let space = Space::new().seed();
+        let mut def = plant_type();
+        let mut pivot = table_view("rooms", Vec::new());
+        pivot.name = "Rooms".to_owned();
+        pivot.kind = ViewKind::Pivot;
+        def.views = vec![pivot];
+        def.default_view = "rooms".to_owned();
+        space.rewrite_type(&def);
+
+        let index = space.index();
+        assert!(index.type_def("plant").is_some());
+        assert_eq!(
+            index.problems().view_problems,
+            vec![ViewProblem {
+                type_key: "plant".to_owned(),
+                view_key: "rooms".to_owned(),
+                field: "views.rooms.row_property".to_owned(),
+                message: "a pivot needs a select property to pivot on".to_owned(),
+            }]
+        );
+    }
+
+    #[test]
+    fn a_query_names_types_and_sorts_across_them_and_is_reported_not_deleted() {
+        let space = Space::new().seed();
+        space.write(
+            "queries/rooms.yml",
+            "schema: 9\nkey: rooms\nname: Rooms\ntypes:\n- ghost\nfilter:\n  op: and\n  conditions: []\nsorts:\n- property: room\n  direction: asc\n",
+        );
+
+        let index = space.index();
+        assert!(index.query_def("rooms").is_some());
+        assert_eq!(
+            index.problems().query_problems,
+            vec![
+                ComputedProblem {
+                    property_key: "rooms".to_owned(),
+                    type_key: String::new(),
+                    field: "types".to_owned(),
+                    message: "names no type: ghost".to_owned(),
+                },
+                ComputedProblem {
+                    property_key: "rooms".to_owned(),
+                    type_key: String::new(),
+                    field: "sorts".to_owned(),
+                    message: "must sort by title or updated_at".to_owned(),
+                },
+            ]
+        );
+    }
+
+    #[test]
+    fn a_preview_that_names_nothing_is_reported_and_the_property_stays() {
+        let space = Space::new().seed();
+        let mut parent = room_property();
+        parent.key = "parent".to_owned();
+        parent.name = "Parent".to_owned();
+        parent.format = PropertyFormat::Relation;
+        parent.target_type = Some("plant".to_owned());
+        parent.preview = Some("ghost".to_owned());
+        space
+            .store
+            .save_property(&parent, None)
+            .expect("save relation");
+
+        let index = space.index();
+        assert!(index.property_def("parent").is_some());
+        assert_eq!(
+            index.problems().preview_problems,
+            vec![ComputedProblem {
+                property_key: "parent".to_owned(),
+                type_key: String::new(),
+                field: "preview".to_owned(),
+                message: "names no property of the target type: ghost".to_owned(),
+            }]
+        );
     }
 
     #[test]

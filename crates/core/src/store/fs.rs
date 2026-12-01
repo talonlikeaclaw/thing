@@ -50,8 +50,9 @@ use super::{
     FILES_DIR, FILES_TMP_DIR, FileFingerprint, HISTORY_DIR, OBJECTS_DIR, PROPERTIES_DIR,
     QUERIES_DIR, SPACE_FILE, SpaceFile, SpaceFileKind, SpaceStore, TMP_SUFFIX, TRASH_DIR,
     TYPES_DIR, classify, history_path, is_file_path, is_thumbnail_path, key_from_path,
-    property_path, query_path, remove_property_from_type, rename_property_in_object,
-    rename_property_in_type, trash_path, type_path,
+    property_path, query_path, remove_property_from_query, remove_property_from_type,
+    rename_property_in_object, rename_property_in_query, rename_property_in_type, trash_path,
+    type_path,
 };
 use crate::compute;
 use crate::error::CoreError;
@@ -351,6 +352,16 @@ impl SpaceStore for FsSpaceStore {
         Ok((markdown::parse_query(&text)?, at))
     }
 
+    fn save_query(
+        &self,
+        def: &QueryDef,
+        expected: Option<FileFingerprint>,
+    ) -> Result<FileFingerprint, CoreError> {
+        let path = query_path(check_key(&def.key)?);
+        self.guard(&path, expected)?;
+        self.write_atomic(&path, &markdown::serialize_query(def))
+    }
+
     fn save_property(
         &self,
         def: &PropertyDef,
@@ -559,12 +570,25 @@ impl SpaceStore for FsSpaceStore {
                         continue;
                     }
                     let (mut property, expected) = self.load_property(property_key)?;
-                    if compute::rename_reference(&mut property, old, new) {
+                    let mut changed = compute::rename_reference(&mut property, old, new);
+                    if property.preview.as_deref() == Some(old) {
+                        property.preview = Some(new.to_owned());
+                        changed = true;
+                    }
+                    if changed {
                         self.save_property(&property, Some(expected))?;
                     }
                 }
+                SpaceFileKind::Query => {
+                    let Some(query_key) = key_from_path(&file.path) else {
+                        continue;
+                    };
+                    let (mut query, expected) = self.load_query(query_key)?;
+                    if rename_property_in_query(&mut query, old, new) {
+                        self.save_query(&query, Some(expected))?;
+                    }
+                }
                 SpaceFileKind::Space
-                | SpaceFileKind::Query
                 | SpaceFileKind::History
                 | SpaceFileKind::Attachment
                 | SpaceFileKind::Thumbnail => {}
@@ -625,9 +649,29 @@ impl SpaceStore for FsSpaceStore {
                         },
                     )?;
                 }
+                SpaceFileKind::Property => {
+                    let Some(property_key) = key_from_path(&file.path) else {
+                        continue;
+                    };
+                    if property_key == key {
+                        continue;
+                    }
+                    let (mut property, expected) = self.load_property(property_key)?;
+                    if property.preview.as_deref() == Some(key) {
+                        property.preview = None;
+                        self.save_property(&property, Some(expected))?;
+                    }
+                }
+                SpaceFileKind::Query => {
+                    let Some(query_key) = key_from_path(&file.path) else {
+                        continue;
+                    };
+                    let (mut query, expected) = self.load_query(query_key)?;
+                    if remove_property_from_query(&mut query, key) {
+                        self.save_query(&query, Some(expected))?;
+                    }
+                }
                 SpaceFileKind::Space
-                | SpaceFileKind::Property
-                | SpaceFileKind::Query
                 | SpaceFileKind::History
                 | SpaceFileKind::Attachment
                 | SpaceFileKind::Thumbnail => {}
@@ -812,8 +856,8 @@ mod tests {
 
     use super::*;
     use crate::model::{
-        Filter, FilterOp, Member, PropertyFormat, Role, Snapshot, TypeProperty, Value, ViewDef,
-        ViewKind,
+        CondOp, Condition, Filter, FilterOp, Member, PropertyFormat, QueryDef, Role, Snapshot,
+        TypeProperty, Value, ViewDef, ViewKind,
     };
     use crate::store::{SHA256_HEX_LEN, file_path, thumb_path};
 
@@ -1280,6 +1324,55 @@ mod tests {
         let compute = titles.compute.expect("computed");
         assert_eq!(compute.relation.as_deref(), Some("space"));
         assert_eq!(compute.property.as_deref(), Some("space"));
+    }
+
+    #[test]
+    fn renaming_and_removing_a_key_rewrites_queries_and_previews() {
+        let (_dir, store) = store();
+        store
+            .save_property(&room_property("room"), None)
+            .expect("property");
+        let mut parent = room_property("parent");
+        parent.name = "Parent".to_owned();
+        parent.format = PropertyFormat::Relation;
+        parent.target_type = Some("plant".to_owned());
+        parent.preview = Some("room".to_owned());
+        store.save_property(&parent, None).expect("relation");
+        store.save_type(&plant_type(), None).expect("type");
+
+        let query = QueryDef {
+            key: "water".to_owned(),
+            name: "Water".to_owned(),
+            types: vec!["plant".to_owned()],
+            filter: Filter {
+                op: FilterOp::And,
+                conditions: vec![Condition {
+                    property: "room".to_owned(),
+                    condition: CondOp::Equal,
+                    value: Some(Value::Text("kitchen".to_owned())),
+                }],
+            },
+            sorts: Vec::new(),
+        };
+        store.save_query(&query, None).expect("query");
+
+        store
+            .rename_property_key("room", "space", at(1_760_400_000), id(2))
+            .expect("rename");
+        let (renamed, _) = store.load_property("parent").expect("relation");
+        assert_eq!(renamed.preview.as_deref(), Some("space"));
+        let (renamed, _) = store.load_query("water").expect("query");
+        assert_eq!(renamed.filter.conditions[0].property, "space");
+        assert_eq!(renamed.key, "water");
+
+        store
+            .remove_property_key("space", at(1_760_500_000), id(2))
+            .expect("remove");
+        let (cleared, _) = store.load_property("parent").expect("relation");
+        assert_eq!(cleared.preview, None);
+        let (emptied, _) = store.load_query("water").expect("query stays");
+        assert!(emptied.filter.conditions.is_empty());
+        assert!(store.exists(&query_path("water")).expect("path"));
     }
 
     #[test]

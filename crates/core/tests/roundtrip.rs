@@ -15,7 +15,7 @@ use thing_core::markdown::{
 use thing_core::model::ObjectDoc;
 use thing_core::slug::slugify;
 use thing_core::validate::{
-    Schema, validate_display, validate_members, validate_validation, validate_views,
+    Schema, validate_display, validate_members, validate_query, validate_validation, validate_views,
 };
 
 /// Reads `tests/fixtures/<name>` as UTF-8.
@@ -456,12 +456,19 @@ fn invalid_fixtures_are_refused() {
             "property_display_currency_on_text.yml".to_owned(),
             "property_pattern_on_number.yml".to_owned(),
             "property_pattern_unclosed.yml".to_owned(),
+            "query_sort_by_property.yml".to_owned(),
             "schema_10.md".to_owned(),
+            "type_calendar_rules.yml".to_owned(),
             "type_default_on_calculated.yml".to_owned(),
             "type_footer_on_calendar.yml".to_owned(),
+            "type_layout_ghost.yml".to_owned(),
+            "type_pivot_without_row.yml".to_owned(),
+            "type_tree_multi_parent.yml".to_owned(),
             "unknown_frontmatter_key.md".to_owned(),
         ]
     );
+
+    use thing_core::model::{ComputeDef, ComputeKind, PropertyDef, PropertyFormat};
 
     let read = |name: &str| fs::read_to_string(dir.join(name)).expect("readable fixture");
     let object_error = |name: &str| {
@@ -524,10 +531,119 @@ fn invalid_fixtures_are_refused() {
         vec!["invalid views.watering.footer: belongs to table views only".to_owned()]
     );
 
+    // A calendar owns no rules; its date property is sound.
+    let def = parse_type(&read("type_calendar_rules.yml"))
+        .expect("the type parses; its calendar's rules are what is wrong");
+    let date = PropertyDef {
+        key: "watered".to_owned(),
+        name: "Watered".to_owned(),
+        format: PropertyFormat::Date,
+        options: Vec::new(),
+        target_type: None,
+        multi: false,
+        target_filter: None,
+        one_to_one: false,
+        compute: None,
+        display: None,
+        validation: None,
+        preview: None,
+    };
+    let types = BTreeMap::new();
+    let properties = BTreeMap::from([("watered".to_owned(), date)]);
+    let schema = Schema {
+        types: &types,
+        properties: &properties,
+        schedule_properties: &schedule_properties,
+        objects: &objects,
+        trash: &trash,
+    };
+    assert_eq!(
+        messages(validate_views(&schema, &def)),
+        vec![
+            "invalid views.watering.rules: belongs to table, board, gallery, list and tree views only"
+                .to_owned()
+        ]
+    );
+
+    // A pivot without a row property is reported and the type still loads.
+    let def = parse_type(&read("type_pivot_without_row.yml"))
+        .expect("the type parses; its pivot is what is wrong");
+    let types = BTreeMap::new();
+    let properties = BTreeMap::new();
+    let schema = Schema {
+        types: &types,
+        properties: &properties,
+        schedule_properties: &schedule_properties,
+        objects: &objects,
+        trash: &trash,
+    };
+    assert_eq!(
+        messages(validate_views(&schema, &def)),
+        vec![
+            "invalid views.rooms.row_property: a pivot needs a select property to pivot on"
+                .to_owned()
+        ]
+    );
+
+    // A tree's parent must be a single relation to its own type.
+    let def = parse_type(&read("type_tree_multi_parent.yml"))
+        .expect("the type parses; its tree is what is wrong");
+    let mut parent = parse_property(&fixture("property_parent.yml")).expect("parent property");
+    parent.multi = true;
+    let types = BTreeMap::new();
+    let properties = BTreeMap::from([("parent".to_owned(), parent)]);
+    let schema = Schema {
+        types: &types,
+        properties: &properties,
+        schedule_properties: &schedule_properties,
+        objects: &objects,
+        trash: &trash,
+    };
+    assert_eq!(
+        messages(validate_views(&schema, &def)),
+        vec![
+            "invalid views.family.parent_property: parent_property must name a single relation to plant"
+                .to_owned()
+        ]
+    );
+
+    // A layout names only members the type carries.
+    let def = parse_type(&read("type_layout_ghost.yml"))
+        .expect("the type parses; its layout is what is wrong");
+    let types = BTreeMap::new();
+    let properties = BTreeMap::new();
+    let schema = Schema {
+        types: &types,
+        properties: &properties,
+        schedule_properties: &schedule_properties,
+        objects: &objects,
+        trash: &trash,
+    };
+    assert_eq!(
+        messages(validate_views(&schema, &def)),
+        vec!["invalid layout.fields: names no member: ghost".to_owned()]
+    );
+
+    // A saved query sorts only by the cross-type keys.
+    let query = parse_query(&read("query_sort_by_property.yml"))
+        .expect("the query parses; its sort is what is wrong");
+    let def = parse_type(&fixture("type_views.yml")).expect("plant type");
+    let types = BTreeMap::from([("plant".to_owned(), def)]);
+    let properties = BTreeMap::new();
+    let schema = Schema {
+        types: &types,
+        properties: &properties,
+        schedule_properties: &schedule_properties,
+        objects: &objects,
+        trash: &trash,
+    };
+    assert_eq!(
+        messages(validate_query(&schema, &query)),
+        vec!["invalid sorts: must sort by title or updated_at".to_owned()]
+    );
+
     // A membership default is checked against the property it belongs to, so
     // this type is read against a schema that defines its calculated one.
-    use thing_core::model::{ComputeDef, ComputeKind, PropertyDef, PropertyFormat};
-
     let def = parse_type(&read("type_default_on_calculated.yml"))
         .expect("the type parses; its default is what is wrong");
     let mut properties = BTreeMap::new();
