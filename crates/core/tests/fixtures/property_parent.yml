@@ -1,0 +1,6 @@
+schema: 9
+key: parent
+name: Parent
+format: relation
+target_type: plant
+preview: watered

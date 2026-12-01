@@ -526,6 +526,8 @@ fn validate_view(schema: &Schema, def: &TypeDef, view: &ViewDef, errors: &mut Ve
                 ));
             }
         }
+        // Checkpoint 1 lands the shape; checkpoint 2 adds each kind's rules.
+        ViewKind::List | ViewKind::Pivot | ViewKind::Tree | ViewKind::Timeline => {}
     }
     let mut seen: BTreeSet<&str> = BTreeSet::new();
     for key in &view.columns {
@@ -1272,6 +1274,7 @@ mod tests {
             compute: None,
             display: None,
             validation: None,
+            preview: None,
         }
     }
 
@@ -1362,8 +1365,17 @@ mod tests {
                     footer: None,
                     footer_hidden: Vec::new(),
                     footer_summary: BTreeMap::new(),
+                    rules: Vec::new(),
+                    row_height: None,
+                    pinned: None,
+                    row_property: None,
+                    column_property: None,
+                    metric: None,
+                    parent_property: None,
+                    end_date_property: None,
                 }],
                 default_view: "all".to_owned(),
+                layout: None,
             };
             let mut tree = def.clone();
             tree.key = "tree".to_owned();
@@ -1915,8 +1927,17 @@ mod tests {
                 footer: None,
                 footer_hidden: Vec::new(),
                 footer_summary: BTreeMap::new(),
+                rules: Vec::new(),
+                row_height: None,
+                pinned: None,
+                row_property: None,
+                column_property: None,
+                metric: None,
+                parent_property: None,
+                end_date_property: None,
             }],
             default_view: "all".to_owned(),
+            layout: None,
         };
         let properties = BTreeMap::from([("guide".to_owned(), guide), ("photo".to_owned(), photo)]);
         let types = BTreeMap::from([("plant".to_owned(), def)]);
@@ -2293,6 +2314,14 @@ mod tests {
             footer: None,
             footer_hidden: Vec::new(),
             footer_summary: BTreeMap::new(),
+            rules: Vec::new(),
+            row_height: None,
+            pinned: None,
+            row_property: None,
+            column_property: None,
+            metric: None,
+            parent_property: None,
+            end_date_property: None,
         }
     }
 

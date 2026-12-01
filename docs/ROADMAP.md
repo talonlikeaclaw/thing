@@ -108,6 +108,14 @@ its spec is at [`docs/plan/m8-computed-properties.md`](plan/m8-computed-properti
 grid-interaction patch landed as `0.8.1`, also at schema 7, with no format, route or dependency
 change; its spec is at [`docs/plan/m8.1-grid-interaction.md`](plan/m8.1-grid-interaction.md).
 
+**Revised 2026-12-01 (M10 planned):** the view-depth milestone is specified at
+[`docs/plan/m10-view-model-depth.md`](plan/m10-view-model-depth.md) — eleven checkpoints at
+workspace `0.10.0` and on-disk schema 9. It adds four view kinds (list, pivot, tree over a single
+self-relation, timeline), grouping on table and list, saved conditional-formatting rules, row height
+and pinned table columns, a per-type record layout, a relation preview property and saved cross-type
+queries stored as `queries/<key>.yml`. Grouping, pivot, tree and timeline compute over the existing
+flat rows read; only the queries get a new server surface. No product code has changed yet.
+
 **Revised 2026-11-30 (0.9.5 landed):** a shell and calendar patch, web only, schema 8 unchanged.
 The Calendar page sizes its six weeks to the viewport so a month reads at a glance, and declines
 on a phone too short for six 64px rows. All spaces moves its create form into the shared sheet
@@ -495,11 +503,12 @@ usability move ahead of search.
   note favicon with the product's 2 × 2 ledger mark, a theme-aware SVG plus apple-touch and manifest
   icons. The Night Glass materials, the record sheet, the table model and the day grammar do not
   change.
-- **M10 — View model depth.** **Planned**; spec written when the milestone starts. Schema 9,
-  workspace `0.10.0`: list, pivot, tree-over-a-self-relation and timeline views; grouping in table
-  and list; conditional formatting as saved view rules; row height and pinned columns; record
-  layout; relation preview configuration; and saved cross-type queries. Persisted aggregations moved
-  to M9 with the table's summary band; the rest of view depth stays here.
+- **M10 — View model depth.** **Planned** at `0.10.0`, schema 9, eleven checkpoints; spec:
+  [`docs/plan/m10-view-model-depth.md`](plan/m10-view-model-depth.md) (written 2026-12-01).
+  List, pivot, tree-over-a-self-relation and timeline views; grouping in table and list;
+  conditional formatting as saved view rules; row height and pinned columns; record layout;
+  relation preview configuration; and saved cross-type queries. Persisted aggregations moved to
+  M9 with the table's summary band; the rest of view depth stays here.
   - **M10.1 — Charts and overview.** `0.10.1`, schema 9. Chart view kinds (bar, line, pie), metric
     blocks, and a space overview composed of pinned views — not a freeform block canvas.
   - **M10.2 — Templates.** `0.10.2`, no format change. Record templates under `templates/<type>/`,

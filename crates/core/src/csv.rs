@@ -545,6 +545,7 @@ mod tests {
             compute: None,
             display: None,
             validation: None,
+            preview: None,
         }
     }
 
@@ -579,6 +580,14 @@ mod tests {
             footer: None,
             footer_hidden: Vec::new(),
             footer_summary: BTreeMap::new(),
+            rules: Vec::new(),
+            row_height: None,
+            pinned: None,
+            row_property: None,
+            column_property: None,
+            metric: None,
+            parent_property: None,
+            end_date_property: None,
         }
     }
 
@@ -650,6 +659,7 @@ mod tests {
             .collect(),
             views: vec![view()],
             default_view: "all".to_owned(),
+            layout: None,
         };
         let plain_def = TypeDef {
             key: "note".to_owned(),
@@ -664,6 +674,7 @@ mod tests {
                 .collect(),
             views: vec![view()],
             default_view: "all".to_owned(),
+            layout: None,
         };
 
         let target = doc(Uuid::from_u128(101), "plant", "Target");

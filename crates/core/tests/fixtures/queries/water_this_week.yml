@@ -1,0 +1,15 @@
+schema: 9
+key: water_this_week
+name: Water this week
+types:
+- plant
+- task
+filter:
+  op: and
+  conditions:
+  - property: room
+    condition: equal
+    value: study
+sorts:
+- property: title
+  direction: asc

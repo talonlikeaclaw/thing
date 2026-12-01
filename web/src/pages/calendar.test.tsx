@@ -393,7 +393,12 @@ describe("CalendarPage — week", () => {
     // The current month's first week is this week, which the base already names.
     await screen.findByText("at /s/s1/calendar?view=week");
     fireEvent.click(screen.getByRole("button", { name: "Month" }));
-    await screen.findByText("at /s/s1/calendar");
+    // The month that opens is the one holding the week just shown, so a week
+    // that starts in the previous month keeps that month in the URL.
+    const weekMonth = monthOf(monday);
+    await screen.findByText(
+      weekMonth === month ? "at /s/s1/calendar" : `at /s/s1/calendar?month=${weekMonth}`,
+    );
   });
 
   it("reads a week's empty state in one sentence", async () => {

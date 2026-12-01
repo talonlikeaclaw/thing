@@ -320,6 +320,7 @@ pub fn plan(
         compute: None,
         display: None,
         validation: None,
+        preview: None,
     });
     if declared.is_none() {
         blocking.push(format!(
@@ -659,6 +660,7 @@ pub fn targets(index: &SpaceIndex, plan: &PromotePlan) -> Result<PromoteTargets,
         schedule_labels: Default::default(),
         properties: Vec::new(),
         views: vec![initial_view()],
+        layout: None,
         default_view: "all".to_owned(),
     });
     let create_type = index.type_def(&plan.target.key).is_none();
@@ -780,6 +782,7 @@ pub fn links(index: &SpaceIndex, plan: &PromotePlan) -> Result<PromoteLinks, Cor
         compute: None,
         display: None,
         validation: None,
+        preview: None,
     });
 
     if !type_def
@@ -976,6 +979,7 @@ mod tests {
             compute: None,
             display: None,
             validation: None,
+            preview: None,
         }
     }
 
@@ -997,6 +1001,14 @@ mod tests {
             footer: None,
             footer_hidden: Vec::new(),
             footer_summary: BTreeMap::new(),
+            rules: Vec::new(),
+            row_height: None,
+            pinned: None,
+            row_property: None,
+            column_property: None,
+            metric: None,
+            parent_property: None,
+            end_date_property: None,
         }
     }
 
@@ -1036,6 +1048,7 @@ mod tests {
                 .collect(),
             views,
             default_view: "all".to_owned(),
+            layout: None,
         }
     }
 
@@ -1259,6 +1272,7 @@ mod tests {
                     compute: None,
                     display: None,
                     validation: None,
+                    preview: None,
                 },
             ],
             &[],
@@ -1301,6 +1315,7 @@ mod tests {
             compute: None,
             display: None,
             validation: None,
+            preview: None,
         };
         let objects = vec![
             object(1, "album", "One", &[("room", "study")]),
@@ -1360,6 +1375,7 @@ mod tests {
             compute: None,
             display: None,
             validation: None,
+            preview: None,
         };
         let mut doc = object(1, "album", "One", &[]);
         doc.properties.insert(
@@ -1470,6 +1486,7 @@ mod tests {
             compute: None,
             display: None,
             validation: None,
+            preview: None,
         });
         let index = space.index();
         let plan = super::plan(&index, "album", "artist", &artist_options(), Some("artist"));
@@ -1548,6 +1565,7 @@ mod tests {
             compute: None,
             display: None,
             validation: None,
+            preview: None,
         });
         space.save_type(&type_def("album", "Album", &["artist"], vec![by_room]));
         let index = space.index();

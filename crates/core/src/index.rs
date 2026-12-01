@@ -15,7 +15,8 @@ use crate::compute::{self, ComputedProblem};
 use crate::error::CoreError;
 use crate::links::{self, LinkStatus, LinkView, MentionBacklink, RelationBacklink};
 use crate::model::{
-    ObjectDetail, ObjectDoc, ObjectSummary, PropertyDef, PropertyFormat, SpaceMeta, TypeDef, Value,
+    ObjectDetail, ObjectDoc, ObjectSummary, PropertyDef, PropertyFormat, QueryDef, SpaceMeta,
+    TypeDef, Value,
 };
 use crate::schedule;
 use crate::search::SearchIndex;
@@ -170,6 +171,8 @@ pub struct SpaceIndex {
     meta: SpaceMeta,
     types: BTreeMap<String, TypeDef>,
     properties: BTreeMap<String, PropertyDef>,
+    /// Saved cross-type queries, keyed by the key their file names.
+    queries: BTreeMap<String, QueryDef>,
     /// `due_date`, `recurrence`, `last_completed_at`: generated, never written
     /// to `properties/`, and resolved after the declared properties.
     schedule_properties: BTreeMap<String, PropertyDef>,
@@ -202,6 +205,7 @@ impl SpaceIndex {
             meta,
             types: BTreeMap::new(),
             properties: BTreeMap::new(),
+            queries: BTreeMap::new(),
             schedule_properties: schedule::schedule_property_defs(),
             objects: BTreeMap::new(),
             trash: BTreeMap::new(),
@@ -233,6 +237,7 @@ impl SpaceIndex {
             Some(SpaceFileKind::Space) => self.reload_space(store, path),
             Some(SpaceFileKind::Type) => self.reload_type(store, path),
             Some(SpaceFileKind::Property) => self.reload_property(store, path),
+            Some(SpaceFileKind::Query) => self.reload_query(store, path),
             Some(SpaceFileKind::Object | SpaceFileKind::Trash) => self.reload_object(store, path),
             Some(SpaceFileKind::Attachment) => self.reload_attachment(store, path),
             Some(SpaceFileKind::History | SpaceFileKind::Thumbnail) | None => Ok(()),
@@ -365,6 +370,16 @@ impl SpaceIndex {
         self.properties
             .get(key)
             .or_else(|| self.schedule_properties.get(key))
+    }
+
+    /// Every saved query the space defines, in key order.
+    pub fn queries(&self) -> impl Iterator<Item = &QueryDef> {
+        self.queries.values()
+    }
+
+    /// The saved query with this key, if the space defines one.
+    pub fn query_def(&self, key: &str) -> Option<&QueryDef> {
+        self.queries.get(key)
     }
 
     /// The live object with this id; a trashed one is [`SpaceIndex::trash`].
@@ -696,6 +711,36 @@ impl SpaceIndex {
             }
             Err(err) => {
                 self.properties.remove(key);
+                self.record_problem(path, err.to_string());
+            }
+        }
+        Ok(())
+    }
+
+    fn reload_query<S: SpaceStore + ?Sized>(
+        &mut self,
+        store: &S,
+        path: &Path,
+    ) -> Result<(), CoreError> {
+        let Some(key) = store::key_from_path(path) else {
+            return Ok(());
+        };
+        self.clear_problem(path);
+        match store.load_query(key) {
+            Ok((def, at)) if def.key == key => {
+                self.queries.insert(key.to_owned(), def);
+                self.fingerprints.insert(path.to_owned(), at);
+            }
+            Ok((def, _)) => {
+                self.queries.remove(key);
+                self.record_problem(path, format!("holds key {}, but is named {key}", def.key));
+            }
+            Err(CoreError::NotFound(_)) => {
+                self.queries.remove(key);
+                self.forget_fingerprint(path);
+            }
+            Err(err) => {
+                self.queries.remove(key);
                 self.record_problem(path, err.to_string());
             }
         }
@@ -1047,6 +1092,7 @@ mod tests {
             compute: None,
             display: None,
             validation: None,
+            preview: None,
         }
     }
 
@@ -1068,6 +1114,14 @@ mod tests {
             footer: None,
             footer_hidden: Vec::new(),
             footer_summary: BTreeMap::new(),
+            rules: Vec::new(),
+            row_height: None,
+            pinned: None,
+            row_property: None,
+            column_property: None,
+            metric: None,
+            parent_property: None,
+            end_date_property: None,
         }
     }
 
@@ -1088,6 +1142,7 @@ mod tests {
             }],
             views: vec![table_view("all", vec!["title", "room"])],
             default_view: "all".to_owned(),
+            layout: None,
         }
     }
 
@@ -1103,6 +1158,7 @@ mod tests {
             properties: Vec::new(),
             views: vec![table_view("all", vec!["title", "due_date"])],
             default_view: "all".to_owned(),
+            layout: None,
         }
     }
 
@@ -1196,6 +1252,44 @@ mod tests {
 
     fn object_path(title: &str) -> PathBuf {
         Path::new("objects/plant").join(format!("{}.md", crate::slug::slugify(title)))
+    }
+
+    #[test]
+    fn queries_load_reload_and_disappear_with_their_files() {
+        let space = Space::new();
+        let query = "schema: 9\nkey: water_this_week\nname: Water this week\ntypes:\n- plant\nfilter:\n  op: and\n  conditions: []\nsorts: []\n";
+        space.write("queries/water_this_week.yml", query);
+
+        let mut index = space.index();
+        assert_eq!(
+            index
+                .query_def("water_this_week")
+                .expect("query loaded")
+                .name,
+            "Water this week"
+        );
+        assert_eq!(index.queries().count(), 1);
+
+        space.write(
+            "queries/water_this_week.yml",
+            &query.replace("Water this week", "Water soon"),
+        );
+        index
+            .reload_file(&space.store, Path::new("queries/water_this_week.yml"))
+            .expect("reload");
+        assert_eq!(
+            index
+                .query_def("water_this_week")
+                .expect("query reloaded")
+                .name,
+            "Water soon"
+        );
+
+        fs::remove_file(space.path("queries/water_this_week.yml")).expect("remove");
+        index
+            .reload_file(&space.store, Path::new("queries/water_this_week.yml"))
+            .expect("reload after remove");
+        assert!(index.query_def("water_this_week").is_none());
     }
 
     #[test]
@@ -1312,6 +1406,7 @@ mod tests {
                     compute: None,
                     display: None,
                     validation: None,
+                    preview: None,
                 },
                 None,
             )
@@ -1391,6 +1486,7 @@ mod tests {
                     compute: None,
                     display: None,
                     validation: None,
+                    preview: None,
                 },
                 None,
             )
@@ -1474,6 +1570,7 @@ mod tests {
                     compute: None,
                     display: None,
                     validation: None,
+                    preview: None,
                 },
                 None,
             )
@@ -1696,6 +1793,7 @@ mod tests {
                     compute: None,
                     display: None,
                     validation: None,
+                    preview: None,
                 },
                 None,
             )
@@ -1896,6 +1994,7 @@ mod tests {
             compute: None,
             display: None,
             validation: None,
+            preview: None,
         };
         space
             .store
@@ -2029,6 +2128,7 @@ mod tests {
                 compute: None,
                 display: None,
                 validation: None,
+                preview: None,
             };
             space
                 .store
@@ -2238,6 +2338,7 @@ mod tests {
                     compute: None,
                     display: None,
                     validation: None,
+                    preview: None,
                 },
                 None,
             )
@@ -2306,7 +2407,7 @@ mod tests {
         let space = Space::new().seed();
         space.write(
             "properties/room.yml",
-            "schema: 8\nkey: room\nname: Room\nformat: text\ndisplay:\n  currency: USD\n",
+            "schema: 9\nkey: room\nname: Room\nformat: text\ndisplay:\n  currency: USD\n",
         );
 
         let index = space.index();
@@ -2337,11 +2438,11 @@ mod tests {
         let space = Space::new().seed();
         space.write(
             "properties/related.yml",
-            "schema: 8\nkey: related\nname: Related\nformat: relation\ntarget_type: plant\nmulti: true\n",
+            "schema: 9\nkey: related\nname: Related\nformat: relation\ntarget_type: plant\nmulti: true\n",
         );
         space.write(
             "properties/summary.yml",
-            "schema: 8\nkey: summary\nname: Summary\nformat: number\ncompute:\n  kind: rollup\n  relation: related\n  aggregate: count\n  filter:\n    op: and\n    conditions:\n    - property: ghost\n      condition: equal\n      value: x\n",
+            "schema: 9\nkey: summary\nname: Summary\nformat: number\ncompute:\n  kind: rollup\n  relation: related\n  aggregate: count\n  filter:\n    op: and\n    conditions:\n    - property: ghost\n      condition: equal\n      value: x\n",
         );
         let mut def = plant_type();
         def.properties.push(TypeProperty {

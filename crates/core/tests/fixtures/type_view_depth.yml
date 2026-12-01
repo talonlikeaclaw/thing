@@ -1,0 +1,106 @@
+schema: 9
+key: plant
+name: Plant
+name_plural: Plants
+description: ''
+properties:
+- key: room
+  required: false
+  featured: true
+- key: status
+  required: false
+  featured: true
+- key: height
+  required: false
+  featured: true
+- key: parent
+  required: false
+  featured: true
+- key: watered
+  required: false
+  featured: true
+- key: planted_on
+  required: false
+  featured: true
+- key: harvested_on
+  required: false
+  featured: true
+views:
+- key: all
+  name: All
+  kind: table
+  filter:
+    op: and
+    conditions: []
+  sorts: []
+  columns:
+  - title
+  - room
+  - watered
+  - height
+  group_by: room
+  rules:
+  - when:
+      op: and
+      conditions:
+      - property: watered
+        condition: less
+        value: 2026-11-01
+    tone: danger
+  row_height: relaxed
+  pinned: 2
+- key: this_week
+  name: This week
+  kind: list
+  filter:
+    op: and
+    conditions: []
+  sorts: []
+  columns:
+  - title
+  - watered
+  - height
+  group_by: room
+  row_height: regular
+- key: rooms
+  name: Rooms
+  kind: pivot
+  filter:
+    op: and
+    conditions: []
+  sorts: []
+  columns: []
+  row_property: room
+  column_property: status
+  metric:
+    kind: sum
+    property: height
+- key: family
+  name: Family
+  kind: tree
+  filter:
+    op: and
+    conditions: []
+  sorts: []
+  columns:
+  - title
+  - watered
+  parent_property: parent
+- key: season
+  name: Season
+  kind: timeline
+  filter:
+    op: and
+    conditions: []
+  sorts: []
+  columns: []
+  group_by: room
+  date_property: planted_on
+  end_date_property: harvested_on
+layout:
+  fields:
+  - room
+  - watered
+  - height
+  - parent
+default_view: all

@@ -69,6 +69,10 @@ pub struct PropertyDef {
     /// read and never written to an object.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub compute: Option<ComputeDef>,
+    /// `Relation` only: a stored, non-computed, non-relation property of the
+    /// target type whose label rides beside each target's title.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub preview: Option<String>,
 }
 
 impl PropertyDef {
@@ -245,8 +249,18 @@ pub struct TypeDef {
     #[serde(default)]
     pub properties: Vec<TypeProperty>,
     pub views: Vec<ViewDef>,
+    /// The record page's exact visible field set; absent means membership order.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub layout: Option<RecordLayout>,
     /// The `key` of the view the type opens with; always one of `views`.
     pub default_view: String,
+}
+
+/// The ordered property keys a record page shows.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct RecordLayout {
+    pub fields: Vec<String>,
 }
 
 /// The view a newly created type starts with: newest first, no filter, the
@@ -268,11 +282,19 @@ pub fn initial_view() -> ViewDef {
         columns: vec![TITLE_KEY.to_owned()],
         widths: BTreeMap::new(),
         group_by: None,
+        row_property: None,
+        column_property: None,
+        metric: None,
+        parent_property: None,
         cover: None,
         date_property: None,
+        end_date_property: None,
         footer: None,
         footer_hidden: Vec::new(),
         footer_summary: BTreeMap::new(),
+        rules: Vec::new(),
+        row_height: None,
+        pinned: None,
     }
 }
 
@@ -325,6 +347,21 @@ pub const MAX_PATTERN_LEN: usize = 200;
 /// The longest view name, in characters.
 pub const MAX_VIEW_NAME_LEN: usize = 80;
 
+/// The most conditional-formatting rules one view may carry.
+pub const MAX_RULES: usize = 10;
+
+/// The most data columns a table may pin beside the title.
+pub const MAX_PINNED: u8 = 3;
+
+/// The most saved cross-type queries one space may carry.
+pub const MAX_QUERIES: usize = 50;
+
+/// The most types one saved query may read.
+pub const MAX_QUERY_TYPES: usize = 20;
+
+/// The longest saved-query name, in characters.
+pub const MAX_QUERY_NAME_LEN: usize = 80;
+
 /// The narrowest table column, in CSS pixels.
 pub const MIN_COLUMN_WIDTH: u16 = 80;
 
@@ -339,6 +376,44 @@ pub enum ViewKind {
     Board,
     Gallery,
     Calendar,
+    List,
+    Pivot,
+    Tree,
+    Timeline,
+}
+
+/// A conditional-formatting tone: one of the theme's three row colours.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Tone {
+    Accent,
+    Warning,
+    Danger,
+}
+
+/// One saved conditional-formatting rule; the first matching rule wins.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Rule {
+    pub when: Filter,
+    pub tone: Tone,
+}
+
+/// A table's or list's row density.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum RowHeight {
+    Compact,
+    Regular,
+    Relaxed,
+}
+
+/// The measure a pivot's cells print.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Metric {
+    pub kind: SummaryKind,
+    pub property: String,
 }
 
 /// One measure a table's summary band can print for a column. Absent from
@@ -410,12 +485,27 @@ pub struct ViewDef {
     /// A `select` property; board views only.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub group_by: Option<String>,
+    /// A `select` property; pivot views row the grid by it.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub row_property: Option<String>,
+    /// A `select` property; pivot views column the grid by it.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub column_property: Option<String>,
+    /// The measure a pivot's cells print; absent means the row count.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub metric: Option<Metric>,
+    /// A single relation to this type; tree views hang children from it.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub parent_property: Option<String>,
     /// The property whose label becomes a gallery cover; gallery views only.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub cover: Option<String>,
     /// A `date` property; calendar views only.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub date_property: Option<String>,
+    /// A `date` property ending a timeline bar; absent means one day.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub end_date_property: Option<String>,
     /// The aggregation footer; absent or `true` means shown. Table views only.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub footer: Option<bool>,
@@ -426,6 +516,28 @@ pub struct ViewDef {
     /// format's default. Table views only.
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub footer_summary: BTreeMap<String, SummaryKind>,
+    /// Saved conditional-formatting rules; the first matching rule wins.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub rules: Vec<Rule>,
+    /// A table's or list's row density; absent means `regular`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub row_height: Option<RowHeight>,
+    /// How many data columns stay beside the title; table views only.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub pinned: Option<u8>,
+}
+
+/// One saved cross-type query (`queries/<key>.yml`).
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct QueryDef {
+    pub key: String,
+    pub name: String,
+    /// The type keys the query reads; at least one.
+    pub types: Vec<String>,
+    pub filter: Filter,
+    /// `title` or `updated_at` only; an empty list keeps the total order.
+    pub sorts: Vec<Sort>,
 }
 
 /// A boolean combination of conditions.

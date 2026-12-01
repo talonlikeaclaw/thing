@@ -13,7 +13,7 @@ use time::OffsetDateTime;
 use uuid::Uuid;
 
 use crate::error::CoreError;
-use crate::model::{ObjectDoc, PropertyDef, Revision, SpaceMeta, TypeDef};
+use crate::model::{ObjectDoc, PropertyDef, QueryDef, Revision, SpaceMeta, TypeDef};
 
 pub mod fs;
 
@@ -23,6 +23,8 @@ pub const SPACE_FILE: &str = "space.yml";
 pub const TYPES_DIR: &str = "types";
 /// Properties, one `<key>.yml` per property.
 pub const PROPERTIES_DIR: &str = "properties";
+/// Saved cross-type queries, one `<key>.yml` per query.
+pub const QUERIES_DIR: &str = "queries";
 /// Live objects, `<type-key>/<slug>.md`.
 pub const OBJECTS_DIR: &str = "objects";
 /// Trashed objects, `<object-uuid>.md`.
@@ -57,6 +59,7 @@ pub enum SpaceFileKind {
     Space,
     Type,
     Property,
+    Query,
     Object,
     Trash,
     History,
@@ -91,6 +94,7 @@ pub fn classify(path: &Path) -> Option<SpaceFileKind> {
     match (above, directory) {
         (None, TYPES_DIR) if has_extension(path, "yml") => Some(SpaceFileKind::Type),
         (None, PROPERTIES_DIR) if has_extension(path, "yml") => Some(SpaceFileKind::Property),
+        (None, QUERIES_DIR) if has_extension(path, "yml") => Some(SpaceFileKind::Query),
         (None, TRASH_DIR) if has_extension(path, "md") => Some(SpaceFileKind::Trash),
         (None, HISTORY_DIR) if has_extension(path, "ndjson") => Some(SpaceFileKind::History),
         (Some(OBJECTS_DIR), _) if has_extension(path, "md") => Some(SpaceFileKind::Object),
@@ -112,6 +116,11 @@ pub fn type_path(key: &str) -> PathBuf {
 /// The relative path of a property's definition, `properties/<key>.yml`.
 pub fn property_path(key: &str) -> PathBuf {
     Path::new(PROPERTIES_DIR).join(format!("{key}.yml"))
+}
+
+/// The relative path of a saved query, `queries/<key>.yml`.
+pub fn query_path(key: &str) -> PathBuf {
+    Path::new(QUERIES_DIR).join(format!("{key}.yml"))
 }
 
 /// The relative path of a trashed object, `trash/<id>.md`.
@@ -326,6 +335,8 @@ pub trait SpaceStore {
     fn remove_type(&self, key: &str) -> Result<(), CoreError>;
 
     fn load_property(&self, key: &str) -> Result<(PropertyDef, FileFingerprint), CoreError>;
+
+    fn load_query(&self, key: &str) -> Result<(QueryDef, FileFingerprint), CoreError>;
 
     fn save_property(
         &self,
@@ -573,6 +584,10 @@ mod tests {
             ("types/plant.yml".to_owned(), SpaceFileKind::Type),
             ("properties/room.yml".to_owned(), SpaceFileKind::Property),
             (
+                "queries/water_this_week.yml".to_owned(),
+                SpaceFileKind::Query,
+            ),
+            (
                 "objects/plant/monstera.md".to_owned(),
                 SpaceFileKind::Object,
             ),
@@ -746,6 +761,14 @@ mod tests {
                     footer: None,
                     footer_hidden: Vec::new(),
                     footer_summary: BTreeMap::new(),
+                    rules: Vec::new(),
+                    row_height: None,
+                    pinned: None,
+                    row_property: None,
+                    column_property: None,
+                    metric: None,
+                    parent_property: None,
+                    end_date_property: None,
                 },
                 ViewDef {
                     key: "by_room".to_owned(),
@@ -764,9 +787,18 @@ mod tests {
                     footer: None,
                     footer_hidden: Vec::new(),
                     footer_summary: BTreeMap::new(),
+                    rules: Vec::new(),
+                    row_height: None,
+                    pinned: None,
+                    row_property: None,
+                    column_property: None,
+                    metric: None,
+                    parent_property: None,
+                    end_date_property: None,
                 },
             ],
             default_view: "all".to_owned(),
+            layout: None,
         }
     }
 

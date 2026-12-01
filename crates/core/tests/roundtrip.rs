@@ -8,8 +8,9 @@ use std::fs;
 use std::path::Path;
 
 use thing_core::markdown::{
-    parse_object, parse_property, parse_revision, parse_space, parse_type, serialize_object,
-    serialize_property, serialize_revision, serialize_space, serialize_type,
+    parse_object, parse_property, parse_query, parse_revision, parse_space, parse_type,
+    serialize_object, serialize_property, serialize_query, serialize_revision, serialize_space,
+    serialize_type,
 };
 use thing_core::model::ObjectDoc;
 use thing_core::slug::slugify;
@@ -49,7 +50,7 @@ fn with_prefix(prefix: &str) -> Vec<String> {
 fn current(names: Vec<String>) -> Vec<String> {
     names
         .into_iter()
-        .filter(|name| fixture(name).contains("schema: 8"))
+        .filter(|name| fixture(name).contains("schema: 9"))
         .collect()
 }
 
@@ -103,14 +104,14 @@ fn an_object_icon_round_trips_and_an_old_record_gains_none() {
     let old = parse_object(&fixture("object_plant.md")).expect("a schema 1 object parses");
     assert_eq!(old.icon, None);
     let written = serialize_object(&old);
-    assert!(written.starts_with("---\nschema: 8\n"), "{written}");
+    assert!(written.starts_with("---\nschema: 9\n"), "{written}");
     assert!(!written.contains("\nicon:"), "{written}");
 
     // A schema-3 record still loads, keeps its meaning, and upgrades on write.
-    let three = serialize_object(&iconed).replace("schema: 8", "schema: 3");
+    let three = serialize_object(&iconed).replace("schema: 9", "schema: 3");
     let from_three = parse_object(&three).expect("a schema 3 object parses");
     assert_eq!(from_three, iconed);
-    assert!(serialize_object(&from_three).starts_with("---\nschema: 8\n"));
+    assert!(serialize_object(&from_three).starts_with("---\nschema: 9\n"));
 }
 
 #[test]
@@ -122,7 +123,7 @@ fn schema_one_object_fixtures_parse_and_upgrade_on_write() {
         let doc: ObjectDoc = parse_object(&text).unwrap_or_else(|err| panic!("{name}: {err}"));
         let written = serialize_object(&doc);
         assert!(
-            written.starts_with("---\nschema: 8\n"),
+            written.starts_with("---\nschema: 9\n"),
             "{name} did not upgrade: {written}"
         );
         assert_eq!(
@@ -142,7 +143,7 @@ fn schema_two_object_fixtures_parse_and_upgrade_on_write() {
         let doc: ObjectDoc = parse_object(&text).unwrap_or_else(|err| panic!("{name}: {err}"));
         let written = serialize_object(&doc);
         assert!(
-            written.starts_with("---\nschema: 8\n"),
+            written.starts_with("---\nschema: 9\n"),
             "{name} did not upgrade: {written}"
         );
         assert_eq!(
@@ -158,7 +159,11 @@ fn type_and_property_fixtures_round_trip_byte_for_byte() {
     let types = current(with_prefix("type_"));
     assert_eq!(
         types,
-        vec!["type_defaults.yml".to_owned(), "type_views.yml".to_owned()]
+        vec![
+            "type_defaults.yml".to_owned(),
+            "type_view_depth.yml".to_owned(),
+            "type_views.yml".to_owned()
+        ]
     );
     for name in types {
         let text = fixture(&name);
@@ -178,6 +183,7 @@ fn type_and_property_fixtures_round_trip_byte_for_byte() {
             "property_caretaker.yml".to_owned(),
             "property_code.yml".to_owned(),
             "property_days_since_watered.yml".to_owned(),
+            "property_parent.yml".to_owned(),
             "property_photos.yml".to_owned(),
             "property_recurrence.yml".to_owned(),
             "property_related_titles.yml".to_owned(),
@@ -193,6 +199,50 @@ fn type_and_property_fixtures_round_trip_byte_for_byte() {
             "{name} is not reproduced byte for byte"
         );
     }
+}
+
+#[test]
+fn a_query_fixture_round_trips_byte_for_byte() {
+    let text = fixture("queries/water_this_week.yml");
+    let def = parse_query(&text).expect("the query fixture parses");
+    assert_eq!(def.key, "water_this_week");
+    assert_eq!(def.types, vec!["plant".to_owned(), "task".to_owned()]);
+    assert_eq!(serialize_query(&def), text);
+}
+
+#[test]
+fn schema_eight_files_still_parse_and_upgrade_on_write() {
+    let type_text = fixture("type_views.yml").replace("schema: 9", "schema: 8");
+    let def = parse_type(&type_text).expect("a schema 8 type parses");
+    assert_eq!(
+        def,
+        parse_type(&fixture("type_views.yml")).expect("the schema 9 type")
+    );
+    assert!(serialize_type(&def).starts_with("schema: 9\n"));
+
+    let property_text = fixture("property_photos.yml").replace("schema: 9", "schema: 8");
+    let property = parse_property(&property_text).expect("a schema 8 property parses");
+    assert_eq!(
+        property,
+        parse_property(&fixture("property_photos.yml")).expect("the schema 9 property")
+    );
+    assert!(serialize_property(&property).starts_with("schema: 9\n"));
+
+    let object_text = fixture("object_icon.md").replace("schema: 9", "schema: 8");
+    let doc = parse_object(&object_text).expect("a schema 8 object parses");
+    assert_eq!(
+        doc,
+        parse_object(&fixture("object_icon.md")).expect("the schema 9 object")
+    );
+    assert!(serialize_object(&doc).starts_with("---\nschema: 9\n"));
+
+    let space_text = fixture("space_rooftop.yml").replace("schema: 9", "schema: 8");
+    let meta = parse_space(&space_text).expect("a schema 8 space parses");
+    assert_eq!(
+        meta,
+        parse_space(&fixture("space_rooftop.yml")).expect("the schema 9 space")
+    );
+    assert!(serialize_space(&meta).starts_with("schema: 9\n"));
 }
 
 #[test]
@@ -223,13 +273,65 @@ fn a_type_fixture_carries_membership_defaults() {
 }
 
 #[test]
+fn a_type_fixture_carries_every_new_view_field() {
+    use thing_core::model::{Metric, RowHeight, SummaryKind, Tone, ViewKind};
+
+    let def = parse_type(&fixture("type_view_depth.yml")).expect("the view-depth fixture parses");
+    assert_eq!(
+        def.views.iter().map(|view| view.kind).collect::<Vec<_>>(),
+        vec![
+            ViewKind::Table,
+            ViewKind::List,
+            ViewKind::Pivot,
+            ViewKind::Tree,
+            ViewKind::Timeline
+        ]
+    );
+    let table = &def.views[0];
+    assert_eq!(table.group_by.as_deref(), Some("room"));
+    assert_eq!(table.row_height, Some(RowHeight::Relaxed));
+    assert_eq!(table.pinned, Some(2));
+    assert_eq!(table.rules.len(), 1);
+    assert_eq!(table.rules[0].tone, Tone::Danger);
+
+    let pivot = &def.views[2];
+    assert_eq!(pivot.row_property.as_deref(), Some("room"));
+    assert_eq!(pivot.column_property.as_deref(), Some("status"));
+    assert_eq!(
+        pivot.metric,
+        Some(Metric {
+            kind: SummaryKind::Sum,
+            property: "height".to_owned(),
+        })
+    );
+
+    assert_eq!(def.views[3].parent_property.as_deref(), Some("parent"));
+    assert_eq!(def.views[4].date_property.as_deref(), Some("planted_on"));
+    assert_eq!(
+        def.views[4].end_date_property.as_deref(),
+        Some("harvested_on")
+    );
+    assert_eq!(
+        def.layout,
+        Some(thing_core::model::RecordLayout {
+            fields: vec![
+                "room".to_owned(),
+                "watered".to_owned(),
+                "height".to_owned(),
+                "parent".to_owned()
+            ],
+        })
+    );
+}
+
+#[test]
 fn schema_one_type_and_property_fixtures_parse_and_upgrade() {
     let types = legacy(with_prefix("type_"));
     assert_eq!(types, vec!["type_plant.yml".to_owned()]);
     for name in types {
         let text = fixture(&name);
         let def = parse_type(&text).unwrap_or_else(|err| panic!("{name}: {err}"));
-        assert!(serialize_type(&def).starts_with("schema: 8\n"));
+        assert!(serialize_type(&def).starts_with("schema: 9\n"));
     }
 
     let properties = legacy(with_prefix("property_"));
@@ -237,7 +339,7 @@ fn schema_one_type_and_property_fixtures_parse_and_upgrade() {
     for name in properties {
         let text = fixture(&name);
         let def = parse_property(&text).unwrap_or_else(|err| panic!("{name}: {err}"));
-        assert!(serialize_property(&def).starts_with("schema: 8\n"));
+        assert!(serialize_property(&def).starts_with("schema: 9\n"));
     }
 }
 
@@ -256,7 +358,7 @@ fn schema_two_type_and_property_fixtures_parse_and_upgrade() {
             def.views[0].columns,
             vec!["title".to_owned(), "due_date".to_owned(), "room".to_owned()]
         );
-        assert!(serialize_type(&def).starts_with("schema: 8\n"));
+        assert!(serialize_type(&def).starts_with("schema: 9\n"));
     }
 
     let properties = previous(with_prefix("property_"));
@@ -264,7 +366,7 @@ fn schema_two_type_and_property_fixtures_parse_and_upgrade() {
     for name in properties {
         let text = fixture(&name);
         let def = parse_property(&text).unwrap_or_else(|err| panic!("{name}: {err}"));
-        assert!(serialize_property(&def).starts_with("schema: 8\n"));
+        assert!(serialize_property(&def).starts_with("schema: 9\n"));
     }
 }
 
@@ -289,7 +391,7 @@ fn schema_one_space_fixture_parses_and_upgrades() {
     assert_eq!(names, vec!["space_garden.yml".to_owned()]);
     let text = fixture(&names[0]);
     let meta = parse_space(&text).expect("legacy space parses");
-    assert!(serialize_space(&meta).starts_with("schema: 8\n"));
+    assert!(serialize_space(&meta).starts_with("schema: 9\n"));
 }
 
 #[test]
@@ -298,7 +400,7 @@ fn schema_two_space_fixture_parses_and_upgrades() {
     assert_eq!(names, vec!["space_balcony_v2.yml".to_owned()]);
     let text = fixture(&names[0]);
     let meta = parse_space(&text).expect("schema 2 space parses");
-    assert!(serialize_space(&meta).starts_with("schema: 8\n"));
+    assert!(serialize_space(&meta).starts_with("schema: 9\n"));
 }
 
 #[test]
@@ -311,7 +413,7 @@ fn schema_three_space_fixture_parses_and_upgrades() {
     let text = fixture(&names[0]);
     let meta = parse_space(&text).expect("schema 3 space parses");
     assert_eq!(meta.name, "Balcony");
-    assert!(serialize_space(&meta).starts_with("schema: 8\n"));
+    assert!(serialize_space(&meta).starts_with("schema: 9\n"));
 }
 
 #[test]
@@ -354,7 +456,7 @@ fn invalid_fixtures_are_refused() {
             "property_display_currency_on_text.yml".to_owned(),
             "property_pattern_on_number.yml".to_owned(),
             "property_pattern_unclosed.yml".to_owned(),
-            "schema_9.md".to_owned(),
+            "schema_10.md".to_owned(),
             "type_default_on_calculated.yml".to_owned(),
             "type_footer_on_calendar.yml".to_owned(),
             "unknown_frontmatter_key.md".to_owned(),
@@ -371,7 +473,10 @@ fn invalid_fixtures_are_refused() {
         object_error("missing_frontmatter.md"),
         "invalid frontmatter: file must begin with a --- line"
     );
-    assert_eq!(object_error("schema_9.md"), "unsupported format version 9");
+    assert_eq!(
+        object_error("schema_10.md"),
+        "unsupported format version 10"
+    );
     let unknown = object_error("unknown_frontmatter_key.md");
     assert!(unknown.contains("unknown field `watered`"), "{unknown}");
 
@@ -434,6 +539,7 @@ fn invalid_fixtures_are_refused() {
             format: PropertyFormat::Number,
             display: None,
             validation: None,
+            preview: None,
             options: Vec::new(),
             target_type: None,
             multi: false,
@@ -525,58 +631,58 @@ fn values_keep_their_formats() {
 
 #[test]
 fn a_schema_four_record_and_space_load_and_rewrite_as_eight() {
-    let record = fixture("object_icon.md").replace("schema: 8", "schema: 4");
+    let record = fixture("object_icon.md").replace("schema: 9", "schema: 4");
     let doc = parse_object(&record).expect("a schema 4 record parses");
     assert_eq!(doc.cover, None, "a schema 4 record has no cover");
     let written = serialize_object(&doc);
-    assert!(written.starts_with("---\nschema: 8\n"), "{written}");
+    assert!(written.starts_with("---\nschema: 9\n"), "{written}");
     assert_eq!(parse_object(&written).expect("upgraded"), doc);
 
-    let space = fixture("space_rooftop.yml").replace("schema: 8", "schema: 4");
+    let space = fixture("space_rooftop.yml").replace("schema: 9", "schema: 4");
     let meta = parse_space(&space).expect("a schema 4 space parses");
-    assert!(serialize_space(&meta).starts_with("schema: 8\n"));
+    assert!(serialize_space(&meta).starts_with("schema: 9\n"));
 
-    let type_text = fixture("type_views.yml").replace("schema: 8", "schema: 4");
+    let type_text = fixture("type_views.yml").replace("schema: 9", "schema: 4");
     let def = parse_type(&type_text).expect("a schema 4 type parses");
-    assert!(serialize_type(&def).starts_with("schema: 8\n"));
+    assert!(serialize_type(&def).starts_with("schema: 9\n"));
 
-    let property = fixture("property_recurrence.yml").replace("schema: 8", "schema: 4");
+    let property = fixture("property_recurrence.yml").replace("schema: 9", "schema: 4");
     let def = parse_property(&property).expect("a schema 4 property parses");
-    assert!(serialize_property(&def).starts_with("schema: 8\n"));
+    assert!(serialize_property(&def).starts_with("schema: 9\n"));
 }
 
 #[test]
 fn a_schema_five_space_loads_and_rewrites_as_eight() {
-    let five = fixture("object_files.md").replace("schema: 8", "schema: 5");
+    let five = fixture("object_files.md").replace("schema: 9", "schema: 5");
     let doc = parse_object(&five).expect("a schema 5 record parses");
     let written = serialize_object(&doc);
-    assert!(written.starts_with("---\nschema: 8\n"), "{written}");
+    assert!(written.starts_with("---\nschema: 9\n"), "{written}");
     assert_eq!(parse_object(&written).expect("upgraded"), doc);
 
-    let five = fixture("space_rooftop.yml").replace("schema: 8", "schema: 5");
+    let five = fixture("space_rooftop.yml").replace("schema: 9", "schema: 5");
     let meta = parse_space(&five).expect("a schema 5 space parses");
-    assert!(serialize_space(&meta).starts_with("schema: 8\n"));
+    assert!(serialize_space(&meta).starts_with("schema: 9\n"));
 }
 
 #[test]
 fn a_schema_six_space_loads_and_rewrites_as_eight() {
-    let six = fixture("object_files.md").replace("schema: 8", "schema: 6");
+    let six = fixture("object_files.md").replace("schema: 9", "schema: 6");
     let doc = parse_object(&six).expect("a schema 6 record parses");
     let written = serialize_object(&doc);
-    assert!(written.starts_with("---\nschema: 8\n"), "{written}");
+    assert!(written.starts_with("---\nschema: 9\n"), "{written}");
     assert_eq!(parse_object(&written).expect("upgraded"), doc);
 
-    let six = fixture("space_rooftop.yml").replace("schema: 8", "schema: 6");
+    let six = fixture("space_rooftop.yml").replace("schema: 9", "schema: 6");
     let meta = parse_space(&six).expect("a schema 6 space parses");
-    assert!(serialize_space(&meta).starts_with("schema: 8\n"));
+    assert!(serialize_space(&meta).starts_with("schema: 9\n"));
 
-    let six = fixture("type_views.yml").replace("schema: 8", "schema: 6");
+    let six = fixture("type_views.yml").replace("schema: 9", "schema: 6");
     let def = parse_type(&six).expect("a schema 6 type parses");
-    assert!(serialize_type(&def).starts_with("schema: 8\n"));
+    assert!(serialize_type(&def).starts_with("schema: 9\n"));
 
-    let six = fixture("property_photos.yml").replace("schema: 8", "schema: 6");
+    let six = fixture("property_photos.yml").replace("schema: 9", "schema: 6");
     let def = parse_property(&six).expect("a schema 6 property parses");
-    assert!(serialize_property(&def).starts_with("schema: 8\n"));
+    assert!(serialize_property(&def).starts_with("schema: 9\n"));
 }
 
 /// A `0.8.1` space reads exactly as it did: both new blocks are optional, so a
@@ -584,13 +690,13 @@ fn a_schema_six_space_loads_and_rewrites_as_eight() {
 /// to schema 8 without inventing either.
 #[test]
 fn a_schema_seven_type_and_property_load_without_display_or_footer() {
-    let property = fixture("property_photos.yml").replace("schema: 8", "schema: 7");
+    let property = fixture("property_photos.yml").replace("schema: 9", "schema: 7");
     let def = parse_property(&property).expect("a schema 7 property parses");
     assert_eq!(def.display, None);
-    assert!(serialize_property(&def).starts_with("schema: 8\n"));
+    assert!(serialize_property(&def).starts_with("schema: 9\n"));
 
     let type_text = fixture("type_views.yml")
-        .replace("schema: 8", "schema: 7")
+        .replace("schema: 9", "schema: 7")
         .replace("  footer: false\n", "")
         .replace("  footer_hidden:\n  - room\n", "")
         .replace(
@@ -607,7 +713,7 @@ fn a_schema_seven_type_and_property_load_without_display_or_footer() {
     for member in &def.properties {
         assert_eq!(member.default, None, "{}", member.key);
     }
-    assert!(serialize_type(&def).starts_with("schema: 8\n"));
+    assert!(serialize_type(&def).starts_with("schema: 9\n"));
 }
 
 #[test]

@@ -48,16 +48,16 @@ pub fn restrict_file(path: &Path) -> std::io::Result<()> {
 
 use super::{
     FILES_DIR, FILES_TMP_DIR, FileFingerprint, HISTORY_DIR, OBJECTS_DIR, PROPERTIES_DIR,
-    SPACE_FILE, SpaceFile, SpaceFileKind, SpaceStore, TMP_SUFFIX, TRASH_DIR, TYPES_DIR, classify,
-    history_path, is_file_path, is_thumbnail_path, key_from_path, property_path,
-    remove_property_from_type, rename_property_in_object, rename_property_in_type, trash_path,
-    type_path,
+    QUERIES_DIR, SPACE_FILE, SpaceFile, SpaceFileKind, SpaceStore, TMP_SUFFIX, TRASH_DIR,
+    TYPES_DIR, classify, history_path, is_file_path, is_thumbnail_path, key_from_path,
+    property_path, query_path, remove_property_from_type, rename_property_in_object,
+    rename_property_in_type, trash_path, type_path,
 };
 use crate::compute;
 use crate::error::CoreError;
 use crate::markdown;
 use crate::model::{
-    ObjectDoc, PropertyDef, Revision, RevisionAction, Snapshot, SpaceMeta, TypeDef,
+    ObjectDoc, PropertyDef, QueryDef, Revision, RevisionAction, Snapshot, SpaceMeta, TypeDef,
 };
 use crate::slug::{slugify, unique_slug};
 
@@ -77,6 +77,7 @@ impl FsSpaceStore {
         for dir in [
             TYPES_DIR,
             PROPERTIES_DIR,
+            QUERIES_DIR,
             OBJECTS_DIR,
             TRASH_DIR,
             HISTORY_DIR,
@@ -242,6 +243,13 @@ impl SpaceStore for FsSpaceStore {
         )?;
         collect(
             &mut files,
+            &self.full(Path::new(QUERIES_DIR)),
+            Path::new(QUERIES_DIR),
+            "yml",
+            SpaceFileKind::Query,
+        )?;
+        collect(
+            &mut files,
             &self.full(Path::new(TRASH_DIR)),
             Path::new(TRASH_DIR),
             "md",
@@ -335,6 +343,12 @@ impl SpaceStore for FsSpaceStore {
         let path = property_path(check_key(key)?);
         let (text, at) = self.read(&path)?;
         Ok((markdown::parse_property(&text)?, at))
+    }
+
+    fn load_query(&self, key: &str) -> Result<(QueryDef, FileFingerprint), CoreError> {
+        let path = query_path(check_key(key)?);
+        let (text, at) = self.read(&path)?;
+        Ok((markdown::parse_query(&text)?, at))
     }
 
     fn save_property(
@@ -550,6 +564,7 @@ impl SpaceStore for FsSpaceStore {
                     }
                 }
                 SpaceFileKind::Space
+                | SpaceFileKind::Query
                 | SpaceFileKind::History
                 | SpaceFileKind::Attachment
                 | SpaceFileKind::Thumbnail => {}
@@ -612,6 +627,7 @@ impl SpaceStore for FsSpaceStore {
                 }
                 SpaceFileKind::Space
                 | SpaceFileKind::Property
+                | SpaceFileKind::Query
                 | SpaceFileKind::History
                 | SpaceFileKind::Attachment
                 | SpaceFileKind::Thumbnail => {}
@@ -874,6 +890,7 @@ mod tests {
         for sub in [
             TYPES_DIR,
             PROPERTIES_DIR,
+            QUERIES_DIR,
             OBJECTS_DIR,
             TRASH_DIR,
             HISTORY_DIR,
@@ -904,6 +921,7 @@ mod tests {
         for sub in [
             TYPES_DIR,
             PROPERTIES_DIR,
+            QUERIES_DIR,
             OBJECTS_DIR,
             TRASH_DIR,
             HISTORY_DIR,
@@ -991,6 +1009,7 @@ mod tests {
             compute: None,
             display: None,
             validation: None,
+            preview: None,
         }
     }
 
@@ -1071,6 +1090,14 @@ mod tests {
                     footer: None,
                     footer_hidden: Vec::new(),
                     footer_summary: BTreeMap::new(),
+                    rules: Vec::new(),
+                    row_height: None,
+                    pinned: None,
+                    row_property: None,
+                    column_property: None,
+                    metric: None,
+                    parent_property: None,
+                    end_date_property: None,
                 },
                 ViewDef {
                     key: "by_room".to_owned(),
@@ -1089,9 +1116,18 @@ mod tests {
                     footer: None,
                     footer_hidden: Vec::new(),
                     footer_summary: BTreeMap::new(),
+                    rules: Vec::new(),
+                    row_height: None,
+                    pinned: None,
+                    row_property: None,
+                    column_property: None,
+                    metric: None,
+                    parent_property: None,
+                    end_date_property: None,
                 },
             ],
             default_view: "all".to_owned(),
+            layout: None,
         }
     }
 
@@ -1524,8 +1560,17 @@ mod tests {
                 footer: None,
                 footer_hidden: Vec::new(),
                 footer_summary: BTreeMap::new(),
+                rules: Vec::new(),
+                row_height: None,
+                pinned: None,
+                row_property: None,
+                column_property: None,
+                metric: None,
+                parent_property: None,
+                end_date_property: None,
             }],
             default_view: "all".to_owned(),
+            layout: None,
         };
         store.save_type(&def, None).expect("save type");
         assert_eq!(
@@ -1546,6 +1591,7 @@ mod tests {
             compute: None,
             display: None,
             validation: None,
+            preview: None,
         };
         store.save_property(&property, None).expect("save property");
         assert_eq!(
@@ -1713,7 +1759,7 @@ mod tests {
 
     #[test]
     fn list_files_reports_every_canonical_file() {
-        let (_dir, store) = store();
+        let (dir, store) = store();
         let doc = object("plant", "Monstera");
         let trashed_path = store.new_object_path("plant", &doc.title).expect("path");
         store.save_object(&trashed_path, &doc, None).expect("save");
@@ -1738,6 +1784,11 @@ mod tests {
         store
             .save_attachment(&thumbnail, b"thumb", None)
             .expect("thumbnail");
+        fs::write(
+            dir.path().join(QUERIES_DIR).join("water_this_week.yml"),
+            "schema: 9\nkey: water_this_week\nname: Water this week\ntypes:\n- plant\nfilter:\n  op: and\n  conditions: []\nsorts: []\n",
+        )
+        .expect("query file");
 
         let listed: Vec<(SpaceFileKind, String)> = store
             .list_files()
@@ -1758,6 +1809,10 @@ mod tests {
                 ),
                 (SpaceFileKind::History, format!("history/{}.ndjson", id(9))),
                 (SpaceFileKind::Object, "objects/plant/fern.md".to_owned()),
+                (
+                    SpaceFileKind::Query,
+                    "queries/water_this_week.yml".to_owned()
+                ),
                 (SpaceFileKind::Space, SPACE_FILE.to_owned()),
                 (SpaceFileKind::Trash, format!("trash/{}.md", id(9))),
             ],

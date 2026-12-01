@@ -264,6 +264,7 @@ mod tests {
             compute: None,
             display: None,
             validation: None,
+            preview: None,
         }
     }
 
@@ -329,8 +330,17 @@ mod tests {
                     footer: None,
                     footer_hidden: Vec::new(),
                     footer_summary: BTreeMap::new(),
+                    rules: Vec::new(),
+                    row_height: None,
+                    pinned: None,
+                    row_property: None,
+                    column_property: None,
+                    metric: None,
+                    parent_property: None,
+                    end_date_property: None,
                 }],
                 default_view: "all".to_owned(),
+                layout: None,
             };
             Self {
                 types: BTreeMap::from([("plant".to_owned(), def)]),

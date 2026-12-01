@@ -644,6 +644,7 @@ mod tests {
             compute: None,
             display: None,
             validation: None,
+            preview: None,
         };
         let def = TypeDef {
             key: "plant".to_owned(),
@@ -676,8 +677,17 @@ mod tests {
                 footer: None,
                 footer_hidden: Vec::new(),
                 footer_summary: Default::default(),
+                rules: Vec::new(),
+                row_height: None,
+                pinned: None,
+                row_property: None,
+                column_property: None,
+                metric: None,
+                parent_property: None,
+                end_date_property: None,
             }],
             default_view: "all".to_owned(),
+            layout: None,
         };
         let record = ObjectDoc {
             id: Uuid::from_u128(9),

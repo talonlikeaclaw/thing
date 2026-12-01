@@ -141,6 +141,7 @@ async fn create(
         compute: normalize_compute(body.compute.clone()),
         display: normalize_display(body.display),
         validation: normalize_validation(body.validation),
+        preview: None,
     };
 
     let _guard = handle.write.lock().await;
@@ -906,6 +907,7 @@ mod tests {
             compute: None,
             display: None,
             validation: None,
+            preview: None,
         };
         store.save_property(&status, None).expect("property");
         let doc = ObjectDoc {

@@ -223,6 +223,7 @@ async fn create(
         schedule_labels: clean_schedule_labels(body.schedule_labels)?,
         properties: Vec::new(),
         views: vec![initial_view()],
+        layout: None,
         default_view: "all".to_owned(),
     };
 
@@ -674,8 +675,17 @@ mod tests {
                 footer: None,
                 footer_hidden: Vec::new(),
                 footer_summary: std::collections::BTreeMap::new(),
+                rules: Vec::new(),
+                row_height: None,
+                pinned: None,
+                row_property: None,
+                column_property: None,
+                metric: None,
+                parent_property: None,
+                end_date_property: None,
             }],
             default_view: "all".to_owned(),
+            layout: None,
         };
         assert_eq!(
             check_type(&schema, &def)
@@ -697,6 +707,7 @@ mod tests {
             schedule_labels: Default::default(),
             properties: Vec::new(),
             views: vec![initial_view()],
+            layout: None,
             default_view: "all".to_owned(),
         }
     }
@@ -951,6 +962,7 @@ mod tests {
             compute: None,
             display: None,
             validation: None,
+            preview: None,
         }
     }
 

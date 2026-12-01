@@ -1021,6 +1021,7 @@ mod tests {
             compute: None,
             display: None,
             validation: None,
+            preview: None,
         }
     }
 
@@ -1077,6 +1078,7 @@ mod tests {
             properties: properties.iter().map(|def| member(&def.key)).collect(),
             views: vec![initial_view()],
             default_view: "all".to_owned(),
+            layout: None,
         }
     }
 

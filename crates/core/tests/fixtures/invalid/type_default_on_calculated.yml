@@ -1,4 +1,4 @@
-schema: 8
+schema: 9
 key: invoice
 name: Invoice
 name_plural: Invoices

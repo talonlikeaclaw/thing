@@ -128,6 +128,14 @@ async fn create(
             footer: None,
             footer_hidden: Vec::new(),
             footer_summary: BTreeMap::new(),
+            rules: Vec::new(),
+            row_height: None,
+            pinned: None,
+            row_property: None,
+            column_property: None,
+            metric: None,
+            parent_property: None,
+            end_date_property: None,
         };
         let mut next = def.clone();
         next.views.push(view);
