@@ -362,6 +362,10 @@ impl SpaceStore for FsSpaceStore {
         self.write_atomic(&path, &markdown::serialize_query(def))
     }
 
+    fn remove_query(&self, key: &str) -> Result<(), CoreError> {
+        self.remove_definition(&query_path(check_key(key)?))
+    }
+
     fn save_property(
         &self,
         def: &PropertyDef,

@@ -26,6 +26,7 @@ use thing_core::store::{SpaceStore, property_path};
 use thing_core::validate::{self, MAX_TITLE_LEN};
 use time::OffsetDateTime;
 
+use super::types::view_dependency;
 use super::{ApiJson, ApiQuery, clean_text, double_option, space_for, uuid_param};
 use crate::auth::Caller;
 use crate::error::ApiError;
@@ -106,6 +107,9 @@ struct CreatePropertyRequest {
     /// One source per target; omitted means many.
     #[serde(default)]
     one_to_one: Option<bool>,
+    /// A stored, non-relation property of the target type shown beside each title.
+    #[serde(default)]
+    preview: Option<String>,
 }
 
 /// `POST /api/spaces/{space}/properties` [editor]
@@ -141,7 +145,7 @@ async fn create(
         compute: normalize_compute(body.compute.clone()),
         display: normalize_display(body.display),
         validation: normalize_validation(body.validation),
-        preview: None,
+        preview: clean_preview(body.preview),
     };
 
     let _guard = handle.write.lock().await;
@@ -185,6 +189,9 @@ struct PatchPropertyRequest {
     /// One source per target; leaving it out leaves it alone.
     #[serde(default)]
     one_to_one: Option<bool>,
+    /// `null` clears the preview; leaving it out leaves it alone.
+    #[serde(default, deserialize_with = "double_option")]
+    preview: Option<Option<String>>,
 }
 
 /// `PATCH /api/spaces/{space}/properties/{key}` [editor]
@@ -206,6 +213,7 @@ async fn update(
         && body.validation.is_none()
         && body.target_filter.is_none()
         && body.one_to_one.is_none()
+        && body.preview.is_none()
     {
         return Err(ApiError::validation("body", "nothing to change"));
     }
@@ -249,6 +257,9 @@ async fn update(
         }
         if let Some(one_to_one) = body.one_to_one {
             next.one_to_one = one_to_one;
+        }
+        if let Some(preview) = body.preview {
+            next.preview = clean_preview(preview);
         }
         if let Some(options) = &body.options {
             let read = read_options(options, Some(&next.options))?;
@@ -361,11 +372,8 @@ async fn remove(
                 validate::dependent_views(def, &key)
                     .into_iter()
                     .map(|view| {
-                        let field = if view.group_by.as_deref() == Some(key.as_str()) {
-                            "group_by"
-                        } else {
-                            "date_property"
-                        };
+                        let (field, _) = view_dependency(view, &key)
+                            .expect("a dependent view holds a required reference");
                         json!({
                             "type": def.key,
                             "view": view.key,
@@ -591,6 +599,13 @@ fn normalize_filter(filter: Option<Filter>) -> Option<Filter> {
     filter.filter(|filter| !filter.conditions.is_empty())
 }
 
+/// A preview key is a property key or nothing; `""` and spaces mean absent.
+fn clean_preview(preview: Option<String>) -> Option<String> {
+    preview
+        .map(|preview| preview.trim().to_owned())
+        .filter(|preview| !preview.is_empty())
+}
+
 /// One state, one spelling: a rollup filter with no conditions is stored as no
 /// filter. Every writer (create and patch) goes through this.
 fn normalize_compute(compute: Option<ComputeDef>) -> Option<ComputeDef> {
@@ -612,6 +627,7 @@ fn check_shape(index: &SpaceIndex, def: &PropertyDef) -> Result<(), ApiError> {
     let mut definition_errors = compute::validate_definition(def);
     definition_errors.extend(validate::validate_display(def));
     definition_errors.extend(validate::validate_validation(def));
+    definition_errors.extend(validate::validate_preview(&index.schema(), def));
     if !definition_errors.is_empty() {
         return Err(ApiError::validation_all(definition_errors));
     }

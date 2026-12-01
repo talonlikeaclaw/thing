@@ -11,6 +11,7 @@ mod files;
 mod objects;
 mod promote;
 mod properties;
+mod queries;
 mod search;
 mod spaces;
 mod types;
@@ -65,6 +66,7 @@ pub fn router(config: &Config, state: SharedState) -> Router {
         .merge(types::routes())
         .merge(views::routes())
         .merge(properties::routes())
+        .merge(queries::routes())
         .merge(csv::routes())
         .merge(search::routes())
         .merge(files::routes())
@@ -386,6 +388,26 @@ pub fn problems_json(problems: &Problems) -> Value {
                 "message": problem.message,
             }))
             .collect::<Vec<_>>(),
+        "query_problems": problems
+            .query_problems
+            .iter()
+            .map(|problem| json!({
+                "query": problem.property_key,
+                "type": problem.type_key,
+                "field": problem.field,
+                "message": problem.message,
+            }))
+            .collect::<Vec<_>>(),
+        "preview_problems": problems
+            .preview_problems
+            .iter()
+            .map(|problem| json!({
+                "property": problem.property_key,
+                "type": problem.type_key,
+                "field": problem.field,
+                "message": problem.message,
+            }))
+            .collect::<Vec<_>>(),
     })
 }
 
@@ -428,6 +450,8 @@ mod tests {
     use thing_core::validate::MAX_TITLE_LEN;
 
     const PASSWORD: &str = "correct-horse-battery";
+
+    mod m10_tests;
 
     struct Server {
         _root: TempDir,

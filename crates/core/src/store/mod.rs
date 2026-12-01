@@ -344,6 +344,9 @@ pub trait SpaceStore {
         expected: Option<FileFingerprint>,
     ) -> Result<FileFingerprint, CoreError>;
 
+    /// Deletes a saved query's definition file.
+    fn remove_query(&self, key: &str) -> Result<(), CoreError>;
+
     fn save_property(
         &self,
         def: &PropertyDef,

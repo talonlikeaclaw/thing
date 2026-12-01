@@ -3,7 +3,7 @@
 Target: workspace `0.10.0`, on-disk `schema: 9`. Eleven checkpoints, one per turn under the
 AGENTS delivery protocol. Written 2026-12-01.
 
-**Status: in progress at schema 9; checkpoints 1–2 landed.** The roadmap's M10 entry
+**Status: in progress at schema 9; checkpoints 1–3 landed.** The roadmap's M10 entry
 ([`docs/ROADMAP.md`](../ROADMAP.md)) names the scope; this file is the execution spec for it.
 Checkpoints 1–11 are implemented later, one per turn, each ending uncommitted.
 

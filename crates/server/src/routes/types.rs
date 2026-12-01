@@ -17,8 +17,8 @@ use thing_core::compute;
 use thing_core::error::CoreError;
 use thing_core::index::SpaceIndex;
 use thing_core::model::{
-    ObjectSummary, PropertyDef, RevisionAction, Role, ScheduleLabels, TypeDef, TypeProperty,
-    ViewDef, ViewKind, is_reserved_key,
+    ObjectSummary, PropertyDef, RecordLayout, RevisionAction, Role, ScheduleLabels, TypeDef,
+    TypeProperty, ViewDef, ViewKind, is_reserved_key,
 };
 use thing_core::schedule::{DUE_DATE_KEY, SCHEDULE_KEYS, is_schedule_key, schedule_property_defs};
 use thing_core::slug::key_from_name;
@@ -86,6 +86,7 @@ pub struct TypeDetail {
     pub implicit_properties: Vec<PropertyDef>,
     pub properties: Vec<TypeProperty>,
     pub views: Vec<ViewDef>,
+    pub layout: Option<RecordLayout>,
     pub default_view: String,
 }
 
@@ -117,6 +118,7 @@ impl TypeDetail {
             implicit_properties,
             properties: def.properties.clone(),
             views: def.views.clone(),
+            layout: def.layout.clone(),
             default_view: def.default_view.clone(),
         }
     }
@@ -293,6 +295,9 @@ struct PatchTypeRequest {
     /// The type's properties, in display order; the whole list, not a patch of it.
     #[serde(default)]
     properties: Option<Vec<TypeProperty>>,
+    /// The record page's field order and visibility; `null` restores membership order.
+    #[serde(default, deserialize_with = "double_option")]
+    layout: Option<Option<RecordLayout>>,
 }
 
 /// `PATCH /api/spaces/{space}/types/{key}` [editor]
@@ -311,6 +316,7 @@ async fn update(
         && body.schedule.is_none()
         && body.schedule_labels.is_none()
         && body.properties.is_none()
+        && body.layout.is_none()
     {
         return Err(ApiError::validation("body", "nothing to change"));
     }
@@ -354,18 +360,8 @@ async fn update(
             let mut errors = Vec::new();
             for key in &removed {
                 for view in validate::dependent_views(&next, key) {
-                    let field = if view.group_by.as_deref() == Some(key.as_str()) {
-                        "group_by"
-                    } else {
-                        "date_property"
-                    };
-                    let message = if field == "group_by" {
-                        format!("groups by {key}, which is being removed; change the view first")
-                    } else {
-                        format!(
-                            "uses {key} as its date property, which is being removed; change the view first"
-                        )
-                    };
+                    let (field, message) = view_dependency(view, key)
+                        .expect("a dependent view holds a required reference");
                     errors.push(CoreError::ValidationFailed {
                         field: format!("views.{}.{field}", view.key),
                         message,
@@ -378,6 +374,9 @@ async fn update(
             for key in &removed {
                 remove_property_from_type(&mut next, key);
             }
+        }
+        if let Some(layout) = &body.layout {
+            next.layout = layout.clone();
         }
         if let Some(labels) = &body.schedule_labels {
             next.schedule_labels = clean_schedule_labels(Some(labels.clone()))?;
@@ -604,6 +603,41 @@ pub(super) fn check_type(schema: &Schema, def: &TypeDef) -> Vec<CoreError> {
     let mut errors = check_members(schema, def);
     errors.extend(validate::validate_views(schema, def));
     errors
+}
+
+/// The field and sentence a guarded view reference uses when a property is
+/// removed. [`validate::dependent_views`] selects only the required keys, so a
+/// view here holds exactly one of them.
+pub(super) fn view_dependency(view: &ViewDef, key: &str) -> Option<(&'static str, String)> {
+    if view.kind == ViewKind::Board && view.group_by.as_deref() == Some(key) {
+        return Some((
+            "group_by",
+            format!("groups by {key}, which is being removed; change the view first"),
+        ));
+    }
+    if matches!(view.kind, ViewKind::Calendar | ViewKind::Timeline)
+        && view.date_property.as_deref() == Some(key)
+    {
+        return Some((
+            "date_property",
+            format!(
+                "uses {key} as its date property, which is being removed; change the view first"
+            ),
+        ));
+    }
+    if view.kind == ViewKind::Pivot && view.row_property.as_deref() == Some(key) {
+        return Some((
+            "row_property",
+            format!("pivots on {key}, which is being removed; change the view first"),
+        ));
+    }
+    if view.kind == ViewKind::Tree && view.parent_property.as_deref() == Some(key) {
+        return Some((
+            "parent_property",
+            format!("branches on {key}, which is being removed; change the view first"),
+        ));
+    }
+    None
 }
 
 #[cfg(test)]

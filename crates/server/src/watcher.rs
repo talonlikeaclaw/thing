@@ -229,10 +229,18 @@ fn announce(
                 }
             }
         }
-        SpaceFileKind::History
-        | SpaceFileKind::Query
-        | SpaceFileKind::Attachment
-        | SpaceFileKind::Thumbnail => {}
+        SpaceFileKind::Query => {
+            let Some(key) = key_from_path(path) else {
+                return;
+            };
+            let event = if present {
+                "query.saved"
+            } else {
+                "query.deleted"
+            };
+            handle.broadcast(event, json!({ "key": key }));
+        }
+        SpaceFileKind::History | SpaceFileKind::Attachment | SpaceFileKind::Thumbnail => {}
     }
 }
 
@@ -279,10 +287,10 @@ mod tests {
     use std::fs;
 
     use thing_core::model::{
-        Filter, FilterOp, ObjectDoc, SpaceMeta, TITLE_KEY, TypeDef, ViewDef, ViewKind,
+        Filter, FilterOp, ObjectDoc, QueryDef, SpaceMeta, TITLE_KEY, TypeDef, ViewDef, ViewKind,
     };
     use thing_core::store::fs::FsSpaceStore;
-    use thing_core::store::{SpaceStore, type_path};
+    use thing_core::store::{SpaceStore, query_path, type_path};
     use time::macros::datetime;
     use uuid::Uuid;
 
@@ -415,6 +423,40 @@ mod tests {
             assert_eq!(next_event(&mut events).await.event, "type.deleted");
         });
     }
+
+    #[test]
+    fn an_external_query_edit_broadcasts_saved_and_deleted() {
+        let (_root, registry, handle, mut events) = loaded_space();
+        let query = QueryDef {
+            key: "water".to_owned(),
+            name: "Water".to_owned(),
+            types: vec!["plant".to_owned()],
+            filter: Filter {
+                op: FilterOp::And,
+                conditions: Vec::new(),
+            },
+            sorts: Vec::new(),
+        };
+        let runtime = tokio::runtime::Runtime::new().expect("a runtime");
+        runtime.block_on(async {
+            let path = handle.store.space_dir().join(query_path("water"));
+            handle
+                .store
+                .save_query(&query, None)
+                .expect("writes the query");
+            apply(&registry, HashSet::from([path.clone()])).await;
+            let event = next_event(&mut events).await;
+            assert_eq!(event.event, "query.saved");
+            assert_eq!(event.payload["key"], "water");
+
+            fs::remove_file(&path).expect("an external delete");
+            apply(&registry, HashSet::from([path])).await;
+            let event = next_event(&mut events).await;
+            assert_eq!(event.event, "query.deleted");
+            assert_eq!(event.payload["key"], "water");
+        });
+    }
+
     #[test]
     fn only_writes_are_changes() {
         use notify::event::{AccessKind, AccessMode, CreateKind, ModifyKind, RemoveKind};

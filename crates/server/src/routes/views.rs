@@ -17,7 +17,8 @@ use serde::Deserialize;
 use serde_json::{Value, json};
 use thing_core::index::SpaceIndex;
 use thing_core::model::{
-    Filter, MAX_VIEW_NAME_LEN, Role, Sort, SummaryKind, TITLE_KEY, TypeDef, ViewDef, ViewKind,
+    Filter, MAX_VIEW_NAME_LEN, Metric, Role, RowHeight, Rule, Sort, SummaryKind, TITLE_KEY,
+    TypeDef, ViewDef, ViewKind,
 };
 use thing_core::slug::key_from_name;
 use thing_core::store::{SpaceStore, prune_view_fields, type_path};
@@ -68,6 +69,23 @@ struct CreateViewRequest {
     cover: Option<String>,
     #[serde(default)]
     date_property: Option<String>,
+    /// The whole rule list; omitted means none.
+    #[serde(default)]
+    rules: Option<Vec<Rule>>,
+    #[serde(default)]
+    row_height: Option<RowHeight>,
+    #[serde(default)]
+    pinned: Option<u8>,
+    #[serde(default)]
+    row_property: Option<String>,
+    #[serde(default)]
+    column_property: Option<String>,
+    #[serde(default)]
+    metric: Option<Metric>,
+    #[serde(default)]
+    parent_property: Option<String>,
+    #[serde(default)]
+    end_date_property: Option<String>,
 }
 
 /// `POST /api/spaces/{space}/types/{key}/views` [editor]
@@ -128,14 +146,14 @@ async fn create(
             footer: None,
             footer_hidden: Vec::new(),
             footer_summary: BTreeMap::new(),
-            rules: Vec::new(),
-            row_height: None,
-            pinned: None,
-            row_property: None,
-            column_property: None,
-            metric: None,
-            parent_property: None,
-            end_date_property: None,
+            rules: body.rules.unwrap_or_default(),
+            row_height: body.row_height,
+            pinned: body.pinned,
+            row_property: clean_optional_key(body.row_property),
+            column_property: clean_optional_key(body.column_property),
+            metric: body.metric,
+            parent_property: clean_optional_key(body.parent_property),
+            end_date_property: clean_optional_key(body.end_date_property),
         };
         let mut next = def.clone();
         next.views.push(view);
@@ -155,10 +173,13 @@ async fn create(
 }
 
 /// The columns a new view starts with: the default view's, unless those are
-/// empty or do not begin with `title`, in which case the title alone. A calendar
-/// never carries columns.
+/// empty or do not begin with `title`, in which case the title alone. A
+/// calendar, pivot or timeline never carries columns.
 fn copied_columns(source: &ViewDef, kind: ViewKind) -> Vec<String> {
-    if kind == ViewKind::Calendar {
+    if matches!(
+        kind,
+        ViewKind::Calendar | ViewKind::Pivot | ViewKind::Timeline
+    ) {
         return Vec::new();
     }
     if source.columns.first().map(String::as_str) == Some(TITLE_KEY) {
@@ -206,6 +227,23 @@ struct PatchViewRequest {
     /// The whole per-column measure map; `{}` restores each column's default.
     #[serde(default)]
     footer_summary: Option<BTreeMap<String, SummaryKind>>,
+    /// The whole rule list; `[]` removes every rule.
+    #[serde(default)]
+    rules: Option<Vec<Rule>>,
+    #[serde(default, deserialize_with = "double_option")]
+    row_height: Option<Option<RowHeight>>,
+    #[serde(default, deserialize_with = "double_option")]
+    pinned: Option<Option<u8>>,
+    #[serde(default, deserialize_with = "double_option")]
+    row_property: Option<Option<String>>,
+    #[serde(default, deserialize_with = "double_option")]
+    column_property: Option<Option<String>>,
+    #[serde(default, deserialize_with = "double_option")]
+    metric: Option<Option<Metric>>,
+    #[serde(default, deserialize_with = "double_option")]
+    parent_property: Option<Option<String>>,
+    #[serde(default, deserialize_with = "double_option")]
+    end_date_property: Option<Option<String>>,
 }
 
 impl PatchViewRequest {
@@ -221,6 +259,14 @@ impl PatchViewRequest {
             && self.footer.is_none()
             && self.footer_hidden.is_none()
             && self.footer_summary.is_none()
+            && self.rules.is_none()
+            && self.row_height.is_none()
+            && self.pinned.is_none()
+            && self.row_property.is_none()
+            && self.column_property.is_none()
+            && self.metric.is_none()
+            && self.parent_property.is_none()
+            && self.end_date_property.is_none()
     }
 }
 
@@ -293,6 +339,30 @@ async fn update(
         } else {
             view.footer_summary
                 .retain(|key, _| view.columns.contains(key));
+        }
+        if let Some(rules) = body.rules {
+            view.rules = rules;
+        }
+        if let Some(row_height) = body.row_height {
+            view.row_height = row_height;
+        }
+        if let Some(pinned) = body.pinned {
+            view.pinned = pinned;
+        }
+        if let Some(row_property) = body.row_property {
+            view.row_property = clean_optional_key(row_property);
+        }
+        if let Some(column_property) = body.column_property {
+            view.column_property = clean_optional_key(column_property);
+        }
+        if let Some(metric) = body.metric {
+            view.metric = metric;
+        }
+        if let Some(parent_property) = body.parent_property {
+            view.parent_property = clean_optional_key(parent_property);
+        }
+        if let Some(end_date_property) = body.end_date_property {
+            view.end_date_property = clean_optional_key(end_date_property);
         }
         validated(index, &next)?;
         Ok(next)

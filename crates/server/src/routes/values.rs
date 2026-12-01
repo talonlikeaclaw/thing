@@ -125,6 +125,11 @@ pub fn value_columns(view: &ViewDef) -> Vec<&str> {
         .columns
         .iter()
         .chain(view.group_by.iter())
+        .chain(view.row_property.iter())
+        .chain(view.column_property.iter())
+        .chain(view.metric.iter().map(|metric| &metric.property))
+        .chain(view.parent_property.iter())
+        .chain(view.end_date_property.iter())
         .chain(view.cover.iter())
         .chain(view.date_property.iter())
     {
@@ -329,7 +334,7 @@ pub fn value_json(index: &SpaceIndex, members: &MemberNames, key: &str, value: &
             }),
             _ => json!({ "value": value::to_json(value), "label": value::plain(value) }),
         },
-        PropertyFormat::Relation => relation_json(index, value),
+        PropertyFormat::Relation => relation_json(index, members, def, value),
         PropertyFormat::Member => member_json(value, members),
         PropertyFormat::File | PropertyFormat::Image => match value {
             Value::Text(path) => json!({
@@ -359,7 +364,12 @@ pub fn value_json(index: &SpaceIndex, members: &MemberNames, key: &str, value: &
 /// A relation value: the ids it stores, the titles they name, and whether any
 /// target is gone. A missing target keeps its id as its label — it is surfaced,
 /// never dropped.
-fn relation_json(index: &SpaceIndex, value: &Value) -> Json {
+fn relation_json(
+    index: &SpaceIndex,
+    members: &MemberNames,
+    def: &PropertyDef,
+    value: &Value,
+) -> Json {
     let schema = index.schema();
     let mut missing = false;
     let labels: Vec<String> = relation_ids(value)
@@ -377,11 +387,54 @@ fn relation_json(index: &SpaceIndex, value: &Value) -> Json {
             }
         })
         .collect();
-    json!({
+    let mut body = json!({
         "value": value::to_json(value),
         "label": labels.join(", "),
         "missing": missing,
-    })
+    });
+    if let Some(targets) = preview_targets(index, members, def, value) {
+        body["targets"] = targets;
+    }
+    body
+}
+
+/// The preview text beside each live target, when the property names one. A
+/// target whose preview value is unset reads as an empty text; a missing target
+/// stays out and is reported by `label` exactly as before.
+fn preview_targets(
+    index: &SpaceIndex,
+    members: &MemberNames,
+    def: &PropertyDef,
+    value: &Value,
+) -> Option<Json> {
+    let preview = def.preview.as_deref()?;
+    let target_type = def.target_type.as_deref()?;
+    let target_def = index.type_def(target_type)?;
+    if !target_def.has_property(preview) {
+        return None;
+    }
+    let preview_def = index.property_def(preview)?;
+    if preview_def.is_computed() || preview_def.format == PropertyFormat::Relation {
+        return None;
+    }
+    let schema = index.schema();
+    let targets: Vec<Json> = relation_ids(value)
+        .filter_map(|target| Uuid::parse_str(target).ok())
+        .filter_map(|id| {
+            let doc = schema.object(id)?;
+            let text = doc
+                .properties
+                .get(preview)
+                .map_or_else(String::new, |value| {
+                    value_json(index, members, preview, value)["label"]
+                        .as_str()
+                        .unwrap_or_default()
+                        .to_owned()
+                });
+            Some(json!({ "id": id, "text": text }))
+        })
+        .collect();
+    Some(json!(targets))
 }
 
 fn relation_ids(value: &Value) -> impl Iterator<Item = &str> {
