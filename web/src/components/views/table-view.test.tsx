@@ -58,19 +58,27 @@ const rows: ObjectSummary[] = [
 ];
 
 /** The real grid over two narrow numeric columns, one of them calculated. */
-function renderTable() {
+function renderTable(
+  overrides: {
+    view?: ViewDef;
+    rows?: ObjectSummary[];
+    properties?: PropertyDef[];
+  } = {},
+) {
+  const shownView = overrides.view ?? view;
+  const shownRows = overrides.rows ?? rows;
   return renderWithProviders(
     <TableView
       spaceId="s1"
       type={type}
-      view={view}
-      rows={rows}
-      properties={properties}
+      view={shownView}
+      rows={shownRows}
+      properties={overrides.properties ?? properties}
       canEdit
       completing={false}
       busy={false}
       scopeKey="scope"
-      total={rows.length}
+      total={shownRows.length}
       sorts={[]}
       selected={new Set()}
       pendingRows={new Set()}
@@ -1043,6 +1051,70 @@ describe("a displayed number", () => {
         Reflect.deleteProperty(navigator, "clipboard");
       }
     }
+  });
+});
+
+describe("a grouped table", () => {
+  const room: PropertyDef = {
+    key: "room",
+    name: "Room",
+    format: "select",
+    options: [
+      { key: "study", name: "Study", color: "#cccccc" },
+      { key: "kitchen", name: "Kitchen", color: "#dddddd" },
+    ],
+  };
+  const grouped: ViewDef = {
+    ...view,
+    columns: ["title", "room"],
+    widths: {},
+    group_by: "room",
+  };
+  const groupedRows: ObjectSummary[] = [
+    {
+      ...rows[0]!,
+      id: "0190b6d0-0000-7000-8000-000000000011",
+      title: "Monstera",
+      values: { room: { value: "study", label: "Study" } },
+    },
+    {
+      ...rows[0]!,
+      id: "0190b6d0-0000-7000-8000-000000000012",
+      title: "Fern",
+      values: { room: { value: "kitchen", label: "Kitchen" } },
+    },
+    {
+      ...rows[0]!,
+      id: "0190b6d0-0000-7000-8000-000000000013",
+      title: "Moss",
+      values: { room: { value: "kitchen", label: "Kitchen" } },
+    },
+  ];
+
+  it("puts each row under its option's section in saved order", () => {
+    renderTable({
+      view: grouped,
+      rows: groupedRows,
+      properties: [room],
+    });
+
+    expect(screen.getByRole("columnheader", { name: /Study/ })).toHaveTextContent("Study");
+    expect(screen.getByRole("columnheader", { name: /Kitchen/ })).toHaveTextContent(
+      "Kitchen",
+    );
+    expect(
+      screen.getAllByRole("rowheader").map((cell) => cell.textContent),
+    ).toEqual(["Monstera", "Fern", "Moss"]);
+  });
+
+  it("says the sections cover the returned page", () => {
+    renderTable({
+      view: grouped,
+      rows: groupedRows,
+      properties: [room],
+    });
+
+    expect(screen.getByText("Sections cover all 3 rows.")).toBeInTheDocument();
   });
 });
 

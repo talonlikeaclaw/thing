@@ -14,6 +14,7 @@ import {
   Trash2,
 } from "lucide-react";
 import {
+  Fragment,
   useEffect,
   useLayoutEffect,
   useRef,
@@ -73,7 +74,7 @@ import {
   savedWidths,
   widthPlan,
 } from "@/lib/table-widths";
-import { clampWidth } from "@/lib/views";
+import { clampWidth, groupRows } from "@/lib/views";
 
 const OPEN_WIDTH_FINE = 134;
 const OPEN_WIDTH_COARSE = 182;
@@ -145,7 +146,7 @@ export function TableView({
   spaceId,
   type,
   view,
-  rows,
+  rows: sourceRows,
   properties,
   canEdit,
   completing,
@@ -195,6 +196,11 @@ export function TableView({
       };
     }),
   ];
+  // A grouped table reads its rows in lane order: saved option order, then the
+  // trailing "No value" lane, with the server's total order kept inside each.
+  const groupProperty = view.group_by ? propertyByKey.get(view.group_by) : undefined;
+  const lanes = groupProperty ? groupRows(sourceRows, groupProperty) : null;
+  const rows = lanes ? lanes.flatMap((lane) => lane.rows) : sourceRows;
   // The band is a denylist: absent means shown, so an old view reads unchanged.
   const footerShown = view.footer !== false;
   const footerHidden = new Set(view.footer_hidden ?? []);
@@ -328,6 +334,24 @@ export function TableView({
   const actionCol = selectOffset + propertyKeys.length + 1;
   const colCount = actionCol + 1;
   const lastDataCol = titleCol + gridColumns.length - 1;
+  // One section per lane, or one unnamed section when the view is ungrouped.
+  // `headersBefore` keeps the data rows' aria positions true past the headers.
+  let dataIndex = 0;
+  let headersBefore = 0;
+  const sections = (lanes ?? [{ key: "", label: "", rows }]).map((lane) => {
+    const grouped = lanes !== null;
+    const section = {
+      key: lane.key || "no-value",
+      label: lane.label,
+      grouped,
+      headersBefore,
+      rows: lane.rows.map((row) => ({ row, index: dataIndex++ })),
+    };
+    if (grouped) {
+      headersBefore += 1;
+    }
+    return section;
+  });
   const isDataColumn = (col: number) => col >= titleCol && col <= lastDataCol;
 
   const gridRef = useRef<HTMLTableElement>(null);
@@ -383,7 +407,7 @@ export function TableView({
     // the old range means anything in it.
     setAnchor(null);
     setActive(rows.length > 0 ? { row: 0, col: titleCol } : null);
-  }, [scopeKey, titleCol]);
+  }, [scopeKey, titleCol, view.group_by]);
 
   useEffect(() => {
     // A live delete or a filter can shorten the page under the reader. The
@@ -963,7 +987,11 @@ export function TableView({
         ref={gridRef}
         role="grid"
         aria-label={`${type.name_plural} records`}
-        aria-rowcount={rows.length + (summaries.length > 0 ? 2 : 1)}
+        aria-rowcount={
+          rows.length +
+          (lanes?.length ?? 0) +
+          (summaries.length > 0 ? 2 : 1)
+        }
         aria-colcount={colCount}
         aria-busy={busy}
         aria-multiselectable={canEdit ? true : undefined}
@@ -1113,7 +1141,23 @@ export function TableView({
           </tr>
         </thead>
         <tbody className={busy ? "pointer-events-none opacity-60" : undefined}>
-          {rows.map((row, rowIndex) => {
+          {sections.map((section) => (
+            <Fragment key={section.key}>
+              {section.grouped ? (
+                <tr className="border-b rule bg-raised">
+                  <th
+                    scope="colgroup"
+                    colSpan={colCount}
+                    className="label px-3 py-1.5 text-left font-medium"
+                  >
+                    <span className="inline-flex w-full items-baseline justify-between gap-2">
+                      <span className="truncate">{section.label}</span>
+                      <span className="tnum">{section.rows.length}</span>
+                    </span>
+                  </th>
+                </tr>
+              ) : null}
+              {section.rows.map(({ row, index: rowIndex }) => {
             const isSelected = selected.has(row.id);
             const rowActive = active?.row === rowIndex;
             const rowPending = pendingRows.has(row.id);
@@ -1201,7 +1245,7 @@ export function TableView({
             return (
               <tr
                 key={row.id}
-                aria-rowindex={rowIndex + 2}
+                aria-rowindex={rowIndex + 2 + section.headersBefore}
                 aria-selected={canEdit ? isSelected : undefined}
                 data-active={rowActive ? "true" : undefined}
                 className={cn(
@@ -1328,7 +1372,9 @@ export function TableView({
                 {railBefore ? null : actionCell}
               </tr>
             );
-          })}
+              })}
+            </Fragment>
+          ))}
         </tbody>
         {summaries.length > 0 ? (
           <tfoot>
@@ -1391,6 +1437,13 @@ export function TableView({
     </div>
     {rows.length > 0 || (!compact && moreRight) ? (
       <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-data text-muted">
+        {groupProperty ? (
+          <p>
+            {total > rows.length
+              ? `Sections cover the ${rows.length} rows shown, not all ${total}.`
+              : `Sections cover all ${rows.length} rows.`}
+          </p>
+        ) : null}
         {rows.length > 0 && footerShown ? (
           <p>
             {total > rows.length

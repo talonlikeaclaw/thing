@@ -28,9 +28,15 @@ export type ViewSheetPanel = "columns" | "sort" | "settings" | "save" | "data";
  * A calendar has no columns to order, and a viewer keeps Sort and Data.
  */
 export function viewSheetPanels(canEdit: boolean, kind: ViewKind): ViewSheetPanel[] {
+  const hasColumns =
+    kind === "table" ||
+    kind === "board" ||
+    kind === "gallery" ||
+    kind === "list" ||
+    kind === "tree";
   return [
     ...(canEdit ? (["settings"] as const) : []),
-    ...(canEdit && kind !== "calendar" ? (["columns"] as const) : []),
+    ...(canEdit && hasColumns ? (["columns"] as const) : []),
     ...(kind !== "calendar" ? (["sort"] as const) : []),
     ...(canEdit ? (["save"] as const) : []),
     "data",
@@ -102,10 +108,14 @@ const PANELS: Record<ViewSheetPanel, PanelCopy> = {
  */
 /** The General panel holds one kind-specific control, and says which. */
 const SETTINGS_BLURB: Record<ViewKind, string> = {
-  table: "The view's name, its default, and its summary band.",
+  table: "The view's name, its default, grouping, density and summary band.",
   board: "The view's name, its default, and the property the columns group by.",
   gallery: "The view's name, its default, and the cover each tile leads with.",
   calendar: "The view's name, its default, and the date it plots.",
+  list: "The view's name, its default, grouping and row density.",
+  pivot: "The view's name and its default.",
+  tree: "The view's name and its default.",
+  timeline: "The view's name and its default.",
 };
 
 const LIVE_PANEL: Record<ViewSheetPanel, boolean> = {

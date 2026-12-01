@@ -5,8 +5,12 @@ import {
   ChevronDown,
   ChevronUp,
   GalleryVerticalEnd,
+  GanttChart,
+  Grid3x3,
   Kanban,
+  ListTree,
   Plus,
+  Rows3,
   Table2,
 } from "lucide-react";
 import { Fragment, useEffect, useRef, useState } from "react";
@@ -26,6 +30,7 @@ import {
   SelectField,
   TextField,
 } from "@/components/ui/controls";
+import { ViewPanel } from "@/components/ui/view-panel";
 import { readError } from "@/lib/display";
 import { cn } from "@/lib/cn";
 import { useCompactWidth } from "@/lib/media";
@@ -44,6 +49,10 @@ const KINDS: { value: ViewKind; label: string; icon: typeof Table2 }[] = [
   { value: "board", label: "Board", icon: Kanban },
   { value: "gallery", label: "Gallery", icon: GalleryVerticalEnd },
   { value: "calendar", label: "Calendar", icon: CalendarDays },
+  { value: "list", label: "List", icon: Rows3 },
+  { value: "pivot", label: "Pivot", icon: Grid3x3 },
+  { value: "tree", label: "Tree", icon: ListTree },
+  { value: "timeline", label: "Timeline", icon: GanttChart },
 ];
 
 const KIND_LABELS: Record<ViewKind, string> = {
@@ -51,6 +60,10 @@ const KIND_LABELS: Record<ViewKind, string> = {
   board: "board",
   gallery: "gallery",
   calendar: "calendar",
+  list: "list",
+  pivot: "pivot",
+  tree: "tree",
+  timeline: "timeline",
 };
 
 export function viewKindIcon(kind: ViewKind) {
@@ -92,12 +105,26 @@ export function ViewTabs({
   const selectProperties = properties.filter((property) => property.format === "select");
   const dateProperties = properties.filter((property) => property.format === "date");
   const coverProperties = properties.filter((property) => isCoverFormat(property.format));
+  // A tree needs a single relation whose target is this same type; a relation
+  // open to any type cannot promise that every value is a row here.
+  const parentProperties = properties.filter(
+    (property) =>
+      property.format === "relation" &&
+      !property.multi &&
+      property.target_type === type.key,
+  );
   const [groupBy, setGroupBy] = useState("");
   const [cover, setCover] = useState("");
   const [dateProperty, setDateProperty] = useState("");
+  const [rowProperty, setRowProperty] = useState("");
+  const [parentProperty, setParentProperty] = useState("");
+  const [endDateProperty, setEndDateProperty] = useState("");
+  const [laneBy, setLaneBy] = useState("");
 
   const keyboardNav = useRef(false);
   const stripRef = useRef<HTMLDivElement | null>(null);
+  const newViewRef = useRef<HTMLButtonElement | null>(null);
+  const createFormId = `new-${type.key}-view-form`;
   const [stripOverflow, setStripOverflow] = useState(false);
 
   // A selected tab that is scrolled out of the strip must become visible at
@@ -140,6 +167,10 @@ export function ViewTabs({
         ? "due_date"
         : (dateProperties[0]?.key ?? ""),
     );
+    setRowProperty(selectProperties[0]?.key ?? "");
+    setParentProperty(parentProperties[0]?.key ?? "");
+    setEndDateProperty("");
+    setLaneBy("");
     create.reset();
   }
 
@@ -164,13 +195,43 @@ export function ViewTabs({
           : (dateProperties[0]?.key ?? ""),
       );
     }
+    if (next === "pivot" && !rowProperty) {
+      setRowProperty(selectProperties[0]?.key ?? "");
+    }
+    if (next === "tree" && !parentProperty) {
+      setParentProperty(parentProperties[0]?.key ?? "");
+    }
+    if (next === "timeline" && !dateProperty) {
+      setDateProperty(
+        dateProperties.some((property) => property.key === "due_date")
+          ? "due_date"
+          : (dateProperties[0]?.key ?? ""),
+      );
+    }
   }
 
   const missingSelect = kind === "board" && selectProperties.length === 0;
   const missingDate = kind === "calendar" && dateProperties.length === 0;
   const missingGroup = kind === "board" && !groupBy;
   const missingDateProperty = kind === "calendar" && !dateProperty;
-  const invalid = !name.trim() || missingSelect || missingDate || missingGroup || missingDateProperty;
+  const missingPivot = kind === "pivot" && selectProperties.length === 0;
+  const missingPivotRow = kind === "pivot" && !rowProperty;
+  const missingParent = kind === "tree" && parentProperties.length === 0;
+  const missingParentProperty = kind === "tree" && !parentProperty;
+  const missingTimeline = kind === "timeline" && dateProperties.length === 0;
+  const missingTimelineDate = kind === "timeline" && !dateProperty;
+  const invalid =
+    !name.trim() ||
+    missingSelect ||
+    missingDate ||
+    missingGroup ||
+    missingDateProperty ||
+    missingPivot ||
+    missingPivotRow ||
+    missingParent ||
+    missingParentProperty ||
+    missingTimeline ||
+    missingTimelineDate;
 
   function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -186,6 +247,21 @@ export function ViewTabs({
     }
     if (kind === "calendar") {
       input.date_property = dateProperty;
+    }
+    if (kind === "pivot" && rowProperty) {
+      input.row_property = rowProperty;
+    }
+    if (kind === "tree" && parentProperty) {
+      input.parent_property = parentProperty;
+    }
+    if (kind === "timeline") {
+      input.date_property = dateProperty;
+      if (endDateProperty) {
+        input.end_date_property = endDateProperty;
+      }
+      if (laneBy) {
+        input.group_by = laneBy;
+      }
     }
     create.mutate(input, {
       onSuccess: (detail) => {
@@ -226,11 +302,12 @@ export function ViewTabs({
   const newViewSlot = canEdit ? (
     reordering ? null : (
       <button
+        ref={newViewRef}
         type="button"
         aria-label="New view"
         title="New view"
         aria-expanded={open}
-        className={EDGE_BUTTON}
+        className={cn(EDGE_BUTTON, open && "ring-1 ring-accent/60")}
         onClick={() => (open ? setOpen(false) : start())}
       >
         <Plus aria-hidden size={15} />
@@ -347,13 +424,42 @@ export function ViewTabs({
         {handedness === "left" ? reorderSlot : newViewSlot}
       </div>
 
-      {open && canEdit ? (
-        <form
-          className="mt-3 grid gap-3 border-b rule pb-4"
-          onSubmit={submit}
-          aria-label="New view"
+      {canEdit ? (
+        <ViewPanel
+          title="New view"
+          open={open}
+          onOpenChange={setOpen}
+          anchor={newViewRef}
+          popoverClassName="w-[30rem]"
+          footer={
+            <ThumbRow className="w-full items-center gap-2">
+              <Button
+                type="button"
+                variant="ghost"
+                className="min-h-9 px-3 text-[13px] pointer-coarse:min-h-11"
+                onClick={() => setOpen(false)}
+              >
+                Cancel
+              </Button>
+              <span aria-hidden className="flex-1" />
+              <Button
+                type="submit"
+                form={createFormId}
+                className="min-h-9 px-3 text-[13px] pointer-coarse:min-h-11"
+                disabled={invalid || create.isPending}
+              >
+                {create.isPending ? "Creating…" : "Create view"}
+              </Button>
+            </ThumbRow>
+          }
         >
-          <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_auto]">
+          <form
+            id={createFormId}
+            className="grid gap-3"
+            onSubmit={submit}
+            aria-label="New view"
+          >
+            <FormError message={create.error ? readError(create.error) : null} />
             <TextField
               label="Name"
               name={`new-${type.key}-view-name`}
@@ -371,7 +477,7 @@ export function ViewTabs({
               <div
                 role="group"
                 aria-labelledby={`new-${type.key}-view-kind`}
-                className="grid grid-cols-2 gap-1 sm:flex sm:flex-wrap"
+                className="grid grid-cols-2 gap-1 min-[420px]:grid-cols-4"
               >
                 {KINDS.map(({ value, label, icon: Icon }) => (
                   <button
@@ -387,7 +493,6 @@ export function ViewTabs({
                 ))}
               </div>
             </div>
-          </div>
 
           {kind === "board" ? (
             missingSelect ? (
@@ -447,32 +552,96 @@ export function ViewTabs({
             )
           ) : null}
 
+          {kind === "pivot" ? (
+            missingPivot ? (
+              <p className="max-w-[62ch] border-l border-warning pl-3 text-[13px] text-warning">
+                A pivot needs a select property to row the grid by. Add one to this type
+                in Types & properties first.
+              </p>
+            ) : (
+              <SelectField
+                label="Pivot rows by"
+                value={rowProperty}
+                options={selectProperties.map((property) => ({
+                  value: property.key,
+                  label: property.name,
+                }))}
+                onValueChange={setRowProperty}
+              />
+            )
+          ) : null}
+
+          {kind === "tree" ? (
+            missingParent ? (
+              <p className="max-w-[62ch] border-l border-warning pl-3 text-[13px] text-warning">
+                A tree needs a single relation to this same type. Add one to this type in
+                Types & properties first.
+              </p>
+            ) : (
+              <SelectField
+                label="Parent relation"
+                value={parentProperty}
+                options={parentProperties.map((property) => ({
+                  value: property.key,
+                  label: property.name,
+                }))}
+                onValueChange={setParentProperty}
+              />
+            )
+          ) : null}
+
+          {kind === "timeline" ? (
+            missingTimeline ? (
+              <p className="max-w-[62ch] border-l border-warning pl-3 text-[13px] text-warning">
+                A timeline places records on a date property. Add a date property to this
+                type in Types & properties first.
+              </p>
+            ) : (
+              <div className="grid gap-3 sm:grid-cols-3">
+                <SelectField
+                  label="Date property"
+                  value={dateProperty}
+                  options={dateProperties.map((property) => ({
+                    value: property.key,
+                    label: property.name,
+                  }))}
+                  onValueChange={setDateProperty}
+                />
+                <SelectField
+                  label="End date property"
+                  value={endDateProperty}
+                  options={[
+                    { value: "", label: "No end date" },
+                    ...dateProperties.map((property) => ({
+                      value: property.key,
+                      label: property.name,
+                    })),
+                  ]}
+                  onValueChange={setEndDateProperty}
+                />
+                <SelectField
+                  label="Lanes"
+                  value={laneBy}
+                  options={[
+                    { value: "", label: "No lanes" },
+                    ...selectProperties.map((property) => ({
+                      value: property.key,
+                      label: property.name,
+                    })),
+                  ]}
+                  onValueChange={setLaneBy}
+                />
+              </div>
+            )
+          ) : null}
+
           <p className="max-w-[62ch] text-data text-muted">
-            The new view starts with the current default view's columns, filter and sort.
-            The kind is fixed after creation.
+            The new view starts with the default view's filter and sort; column-based
+            kinds also copy its columns. The kind is fixed after creation.
           </p>
 
-          <ThumbRow className="flex-wrap items-center gap-3">
-            <Button
-              type="button"
-              variant="ghost"
-              className="min-h-9 px-3 text-[13px] pointer-coarse:min-h-11"
-              onClick={() => setOpen(false)}
-            >
-              Cancel
-            </Button>
-            <Button
-              type="submit"
-              className="min-h-9 px-3 text-[13px] pointer-coarse:min-h-11"
-              disabled={invalid || create.isPending}
-            >
-              {create.isPending ? "Creating…" : "Create view"}
-            </Button>
-          </ThumbRow>
-          <div className="min-w-[12rem]">
-            <FormError message={create.error ? readError(create.error) : null} />
-          </div>
-        </form>
+          </form>
+        </ViewPanel>
       ) : null}
     </div>
   );

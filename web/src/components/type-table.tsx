@@ -63,6 +63,7 @@ import { CalendarView } from "@/components/views/calendar-view";
 import { ColumnPanel } from "@/components/views/column-panel";
 import { DataPanel } from "@/components/views/data-panel";
 import { GalleryView } from "@/components/views/gallery-view";
+import { ListView } from "@/components/views/list-view";
 import { TableView } from "@/components/views/table-view";
 import {
   ViewSheet,
@@ -1061,7 +1062,7 @@ export function TypeTable({
               />
             ),
           columns:
-            canEdit && view.kind !== "calendar" ? (
+            canEdit && viewPanels.includes("columns") ? (
               <ColumnPanel
                 spaceId={spaceId}
                 typeKey={type.key}
@@ -1083,6 +1084,7 @@ export function TypeTable({
               type={type}
               view={view}
               properties={properties}
+              today={today}
               onClose={closeView}
               onDeleted={(key) => {
                 selectView(key);
@@ -1261,6 +1263,24 @@ export function TypeTable({
             onOpenSettings={() => openView("settings")}
             onMonthChange={setMonth}
           />
+        ) : view.kind === "list" ? (
+          <ListView
+            spaceId={spaceId}
+            timeZone={timeZone}
+            view={view}
+            rows={rows}
+            properties={properties}
+          />
+        ) : view.kind === "pivot" ||
+          view.kind === "tree" ||
+          view.kind === "timeline" ? (
+          // The three deeper renderers arrive in the next two checkpoints; a
+          // view of one of those kinds stays selectable without borrowing the
+          // table's surface and reading as something it is not.
+          <p className="mt-6 max-w-[52ch] border-t rule pt-4 text-muted">
+            This {view.kind} view is not drawn yet. Its records are unchanged and stay
+            available through the type's other views.
+          </p>
         ) : (
           // The selection band floats over the scrollport instead of pushing the
           // table down; the scrollport keeps room at its end so no row is

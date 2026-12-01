@@ -27,6 +27,7 @@ import type {
   PropertyDisplay,
   PropertyFormat,
   PropertyValidation,
+  RecordLayout,
   Revision,
   Role,
   SearchResponse,
@@ -364,6 +365,8 @@ export interface UpdateType {
   description?: string;
   schedule?: boolean;
   properties?: TypeProperty[];
+  /** `null` restores membership order. */
+  layout?: RecordLayout | null;
 }
 
 /** Every write can change counts and definitions, so refresh the whole space. */

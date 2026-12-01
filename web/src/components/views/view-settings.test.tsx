@@ -52,6 +52,7 @@ function renderSettings(view: ViewDef = table) {
       type={plant(view)}
       view={view}
       properties={[{ key: "amount", name: "Amount", format: "number" }]}
+      today="2026-12-01"
       onClose={() => undefined}
       onDeleted={() => undefined}
     />,

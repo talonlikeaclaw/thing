@@ -6,17 +6,25 @@ import type { PropertyDef, SummaryKind, TypeDef, ViewDef } from "@/api/types";
 import { ThumbRow } from "@/components/handedness";
 import { Button, SelectField, TextField } from "@/components/ui/controls";
 import { useToast } from "@/components/ui/toast";
+import { RulesEditor } from "@/components/views/rules-editor";
 import { summaryChoices, summaryFixedLabel } from "@/lib/aggregate";
 import { readError } from "@/lib/display";
 import { TITLE_COLUMN_KEY } from "@/lib/grid";
 import { keyFromName } from "@/lib/schema";
-import { footerHiddenWith, footerSummaryWith, isCoverFormat } from "@/lib/views";
+import {
+  footerHiddenWith,
+  footerSummaryWith,
+  isCoverFormat,
+  MAX_PINNED,
+} from "@/lib/views";
 
 interface ViewSettingsProps {
   spaceId: string;
   type: TypeDef;
   view: ViewDef;
   properties: PropertyDef[];
+  /** The space zone's today, for a rule's date shortcuts. */
+  today: string;
   onClose: () => void;
   onDeleted: (nextViewKey: string) => void;
 }
@@ -62,6 +70,7 @@ export function ViewSettings({
   type,
   view,
   properties,
+  today,
   onClose,
   onDeleted,
 }: ViewSettingsProps) {
@@ -87,8 +96,10 @@ export function ViewSettings({
   const selectProperties = properties.filter((property) => property.format === "select");
   const dateProperties = properties.filter((property) => property.format === "date");
   const coverProperties = properties.filter((property) => isCoverFormat(property.format));
+  const groupsRows =
+    view.kind === "board" || view.kind === "table" || view.kind === "list";
   const groupMissing =
-    view.kind === "board" &&
+    groupsRows &&
     view.group_by !== undefined &&
     !properties.some((property) => property.key === view.group_by);
   const dateMissing =
@@ -196,6 +207,71 @@ export function ViewSettings({
         }
       />
 
+      {view.kind === "table" || view.kind === "list" ? (
+        <Block
+          title="Rows"
+          blurb="Group records under a select's options, and choose how tall each line reads."
+        >
+          <SelectField
+            label="Group by"
+            value={view.group_by ?? ""}
+            options={[
+              { value: "", label: "No grouping" },
+              ...selectProperties.map((property) => ({
+                value: property.key,
+                label: property.name,
+              })),
+            ]}
+            onValueChange={(next) => update.mutate({ group_by: next || null })}
+            disabled={update.isPending}
+            hint={
+              selectProperties.length === 0
+                ? "Add a select property in Types & properties first."
+                : undefined
+            }
+          />
+          {groupMissing ? (
+            <p className="border-l border-warning pl-3 text-data text-warning">
+              The saved group property <span className="font-mono">{view.group_by}</span>{" "}
+              no longer exists. Choose another one here.
+            </p>
+          ) : null}
+
+          <SelectField
+            label="Row height"
+            value={view.row_height ?? "regular"}
+            options={[
+              { value: "compact", label: "Compact" },
+              { value: "regular", label: "Regular" },
+              { value: "relaxed", label: "Relaxed" },
+            ]}
+            onValueChange={(next) =>
+              update.mutate({
+                row_height: next === "regular" ? null : (next as "compact" | "relaxed"),
+              })
+            }
+            disabled={update.isPending}
+          />
+
+          {view.kind === "table" ? (
+            <SelectField
+              label="Pinned columns"
+              value={String(view.pinned ?? 0)}
+              options={Array.from({ length: MAX_PINNED + 1 }, (_, count) => ({
+                value: String(count),
+                label:
+                  count === 0
+                    ? "None"
+                    : `${count} ${count === 1 ? "column" : "columns"}`,
+              }))}
+              onValueChange={(next) => update.mutate({ pinned: Number(next) || null })}
+              disabled={update.isPending}
+              hint="Pinned columns stay beside the title while the rest scroll sideways."
+            />
+          ) : null}
+        </Block>
+      ) : null}
+
       {view.kind === "table" ? (
         <Block>
           <label className="flex cursor-pointer items-start justify-between gap-3">
@@ -287,6 +363,22 @@ export function ViewSettings({
               </p>
             </div>
           ) : null}
+        </Block>
+      ) : null}
+
+      {view.kind === "table" || view.kind === "list" ? (
+        <Block
+          title="Rules"
+          blurb="Tint records that match a condition. The first matching rule wins."
+        >
+          <RulesEditor
+            spaceId={spaceId}
+            type={type}
+            properties={properties}
+            rules={view.rules ?? []}
+            today={today}
+            onChange={(rules) => update.mutate({ rules })}
+          />
         </Block>
       ) : null}
 

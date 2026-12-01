@@ -1,10 +1,12 @@
 import type {
+  Condition,
   Filter,
   ObjectSummary,
   PropertyDef,
   PropertyFormat,
   Sort,
   SummaryKind,
+  Tone,
   TypeDef,
   ViewDef,
 } from "@/api/types";
@@ -15,6 +17,10 @@ export const MIN_COLUMN_WIDTH = 80;
 export const MAX_COLUMN_WIDTH = 800;
 export const TITLE_WIDTH = 240;
 export const DEFAULT_COLUMN_WIDTH = 140;
+/** How many table data columns may freeze beside the title. */
+export const MAX_PINNED = 3;
+/** How many conditional-formatting rules one view may save. */
+export const MAX_RULES = 10;
 
 /**
  * The formats a gallery cover can read: a picture, a photo set, or a select
@@ -280,6 +286,209 @@ export function groupRows(rows: ObjectSummary[], property: PropertyDef): BoardLa
   return noValue.length > 0
     ? [...lanes, ...orderedUnknown, { key: "", label: "No value", rows: noValue, noValue: true }]
     : [...lanes, ...orderedUnknown];
+}
+
+/** A row's raw value for `title` or a property key. */
+function rawValue(row: ObjectSummary, key: string): unknown {
+  return key === "title" ? row.title : row.values[key]?.value;
+}
+
+function isBlank(value: unknown): boolean {
+  if (value === undefined || value === null) {
+    return true;
+  }
+  if (typeof value === "string") {
+    return value.trim() === "";
+  }
+  return Array.isArray(value) && value.length === 0;
+}
+
+function scalarText(value: unknown): string {
+  if (value === undefined || value === null) {
+    return "";
+  }
+  if (Array.isArray(value)) {
+    return value.map(scalarText).join(", ");
+  }
+  return String(value);
+}
+
+/** The comparable spelling of a date, datetime or text value. */
+function comparableText(format: PropertyFormat, value: unknown): string {
+  const text = scalarText(value);
+  if (format === "date") {
+    return text.slice(0, 10);
+  }
+  if (format === "datetime") {
+    const parsed = Date.parse(text);
+    return Number.isNaN(parsed) ? text : String(parsed);
+  }
+  return text;
+}
+
+function sameText(format: PropertyFormat, left: unknown, right: unknown): boolean {
+  if (format === "number") {
+    const a = Number(left);
+    const b = Number(right);
+    if (Number.isFinite(a) && Number.isFinite(b)) {
+      return a === b;
+    }
+  }
+  return (
+    comparableText(format, left).toLowerCase() ===
+    comparableText(format, right).toLowerCase()
+  );
+}
+
+function compareValues(format: PropertyFormat, left: unknown, right: unknown): number | null {
+  if (isBlank(left) || isBlank(right)) {
+    return null;
+  }
+  if (format === "number") {
+    const a = Number(left);
+    const b = Number(right);
+    if (Number.isFinite(a) && Number.isFinite(b)) {
+      return a < b ? -1 : a > b ? 1 : 0;
+    }
+  }
+  const a = comparableText(format, left);
+  const b = comparableText(format, right);
+  if (a === b) {
+    return 0;
+  }
+  return a < b ? -1 : 1;
+}
+
+function asList(value: unknown): unknown[] | null {
+  return Array.isArray(value) ? value : null;
+}
+
+/** Whether one row holds an expected element for `in` / `all_in`. */
+function holdsElement(format: PropertyFormat, actual: unknown, expected: unknown): boolean {
+  if (Array.isArray(actual)) {
+    return actual.some((entry) => sameText(format, entry, expected));
+  }
+  if (format === "number") {
+    return sameText(format, actual, expected) || Number(actual) === Number(expected);
+  }
+  return sameText(format, actual, expected);
+}
+
+function memberOf(
+  format: PropertyFormat,
+  actual: unknown,
+  expected: unknown,
+  all: boolean,
+): boolean {
+  if (Array.isArray(expected)) {
+    if (expected.length === 0) {
+      return false;
+    }
+    return all
+      ? expected.every((entry) => holdsElement(format, actual, entry))
+      : expected.some((entry) => holdsElement(format, actual, entry));
+  }
+  return holdsElement(format, actual, expected);
+}
+
+function conditionMatches(
+  condition: Condition,
+  row: ObjectSummary,
+  format: PropertyFormat,
+): boolean {
+  const actual = rawValue(row, condition.property);
+  switch (condition.condition) {
+    case "is_empty":
+      return isBlank(actual);
+    case "is_not_empty":
+      return !isBlank(actual);
+    default:
+      break;
+  }
+  const expected = condition.value;
+  if (expected === undefined || expected === null) {
+    return false;
+  }
+  switch (condition.condition) {
+    case "equal":
+      if (Array.isArray(actual) && Array.isArray(expected)) {
+        return (
+          actual.length === expected.length &&
+          actual.every((entry, index) => sameText(format, entry, expected[index]))
+        );
+      }
+      return sameText(format, actual, expected);
+    case "not_equal":
+      return !conditionMatches({ ...condition, condition: "equal" }, row, format);
+    case "greater": {
+      const order = compareValues(format, actual, expected);
+      return order !== null && order > 0;
+    }
+    case "less": {
+      const order = compareValues(format, actual, expected);
+      return order !== null && order < 0;
+    }
+    case "greater_or_equal": {
+      const order = compareValues(format, actual, expected);
+      return order !== null && order >= 0;
+    }
+    case "less_or_equal": {
+      const order = compareValues(format, actual, expected);
+      return order !== null && order <= 0;
+    }
+    case "contains": {
+      const needle = scalarText(expected).toLowerCase();
+      if (needle === "") {
+        return false;
+      }
+      const values = asList(actual) ?? [actual];
+      return values.some((entry) => scalarText(entry).toLowerCase().includes(needle));
+    }
+    case "not_contains":
+      return !conditionMatches({ ...condition, condition: "contains" }, row, format);
+    case "in":
+      return memberOf(format, actual, expected, false);
+    case "not_in":
+      return !memberOf(format, actual, expected, false);
+    case "all_in":
+      return memberOf(format, actual, expected, true);
+  }
+}
+
+function filterMatches(
+  filter: Filter,
+  row: ObjectSummary,
+  properties: readonly PropertyDef[],
+): boolean {
+  if (filter.conditions.length === 0) {
+    return true;
+  }
+  const test = (condition: Condition) =>
+    conditionMatches(
+      condition,
+      row,
+      properties.find((property) => property.key === condition.property)?.format ?? "text",
+    );
+  return filter.op === "or"
+    ? filter.conditions.some(test)
+    : filter.conditions.every(test);
+}
+
+/**
+ * The first saved rule whose conditions hold, or `null`. An empty rule matches
+ * every row, exactly as an empty view filter does on the server.
+ */
+export function rowTone(
+  view: ViewDef,
+  row: ObjectSummary,
+  properties: readonly PropertyDef[],
+): Tone | null {
+  for (const rule of view.rules ?? []) {
+    if (filterMatches(rule.when, row, properties)) {
+      return rule.tone;
+    }
+  }
+  return null;
 }
 
 /**

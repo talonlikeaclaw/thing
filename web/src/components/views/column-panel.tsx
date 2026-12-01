@@ -320,7 +320,7 @@ export function ColumnPanel({
         )}
       </div>
 
-      {coarse ? (
+      {coarse && view.kind === "table" ? (
         <p className="mt-3 text-data text-faint">Column widths are set on a wide screen.</p>
       ) : null}
 

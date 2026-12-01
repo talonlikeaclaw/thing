@@ -37,6 +37,37 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: "Unreleased",
+    title: "Views that read deeper",
+    upcoming: true,
+    summary:
+      "A type can save a list that reads one line per record, and a table can group its rows under a select property's options.",
+    sections: [
+      {
+        title: "Views",
+        intro: "The same records, read in a flatter order.",
+        items: [
+          {
+            lead: "A list of records",
+            body: "A List view reads one line per record, with the columns you choose beside the title.",
+          },
+          {
+            lead: "Sections in a table",
+            body: "A table can group its rows under a select property's options, with a No value section for records that leave it unset.",
+          },
+          {
+            lead: "A list with sections",
+            body: "A list groups the same way, and saves its own row height and tint rules.",
+          },
+          {
+            lead: "A create panel",
+            body: "New view opens over the page in its own panel, so adding one no longer pushes the records down.",
+          },
+        ],
+      },
+    ],
+  },
+  {
     version: "0.9.5",
     title: "A month at a glance",
     date: "2026-11-30",

@@ -632,7 +632,9 @@ at the end; the row scrolls sideways on a phone and never wraps. A condition is 
 first — the searchable picker — and only then an operator and a value, so a half-built row
 is a draft that never reaches the query.
 The view's details and the CSV panel are page editors, not ledger content: they open
-inside the View sheet instead of an inline band that pushes the table down. The view tabs
+inside the View sheet instead of an inline band that pushes the table down. New view opens
+the same glass popover under its circle, and the shared sheet on a phone, so creating one
+never moves the records either. The view tabs
 are a recessed segmented track with the active
 segment on the accent wash. The strip closes the panel, sitting below the search and tools on the
 container's bottom edge, so a view is chosen where the views meet the records. Its two

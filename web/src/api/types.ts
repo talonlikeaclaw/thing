@@ -158,6 +158,8 @@ export interface PropertyDef {
   target_filter?: Filter | null;
   /** `relation` only: one live record may link a given target. */
   one_to_one?: boolean;
+  /** `relation` only: the target property whose value names each chip. */
+  preview?: string | null;
   /** Present when the app derives this property's value; the server never stores it. */
   compute?: ComputeDef;
 }
@@ -211,7 +213,38 @@ export interface Filter {
   conditions: Condition[];
 }
 
-export type ViewKind = "table" | "board" | "gallery" | "calendar";
+export type ViewKind =
+  | "table"
+  | "board"
+  | "gallery"
+  | "calendar"
+  | "list"
+  | "pivot"
+  | "tree"
+  | "timeline";
+
+/** A saved conditional-formatting tone: one of the theme's row colours. */
+export type Tone = "accent" | "warning" | "danger";
+
+/** A table's or list's row density; absent means regular. */
+export type RowHeight = "compact" | "regular" | "relaxed";
+
+/** One saved rule; the first matching rule decides a row's tone. */
+export interface RuleDef {
+  when: Filter;
+  tone: Tone;
+}
+
+/** The measure a pivot's cells print. */
+export interface Metric {
+  kind: SummaryKind;
+  property: string;
+}
+
+/** The record page's ordered visible field set. */
+export interface RecordLayout {
+  fields: string[];
+}
 
 /** One measure a table's summary band prints for a column. */
 export type SummaryKind =
@@ -234,16 +267,32 @@ export interface ViewDef {
   kind: ViewKind;
   sorts: Sort[];
   filter: Filter;
-  /** `title` first, then property keys in display order; empty only for calendar. */
+  /** `title` first, then property keys in display order; empty for calendar, pivot and timeline. */
   columns: string[];
   /** Table widths in CSS pixels; absent means the renderer's default. */
   widths?: Record<string, number>;
-  /** `board` only: the select property whose options are lanes. */
+  /** `board` (required), `table`, `list` and `timeline`: the select property whose options group rows. */
   group_by?: string;
   /** `gallery` only: the property label on the cover tile. */
   cover?: string;
   /** `calendar` only: the date property that places a record on a day. */
   date_property?: string;
+  /** `pivot` only: the select property whose options are rows. */
+  row_property?: string;
+  /** `pivot` only: the select property whose options are columns. */
+  column_property?: string;
+  /** `pivot` only: the measure each cell prints; absent means row count. */
+  metric?: Metric;
+  /** `tree` only: the single self-relation that parents a row. */
+  parent_property?: string;
+  /** `timeline` only: the date property ending a bar; absent means one day. */
+  end_date_property?: string;
+  /** Saved conditional formatting; the first matching rule wins. */
+  rules?: RuleDef[];
+  /** `table` and `list` only: the row density; absent means regular. */
+  row_height?: RowHeight;
+  /** `table` only: how many data columns stay beside the title. */
+  pinned?: number;
   /** The aggregation footer; absent or `true` means shown. `table` only. */
   footer?: boolean;
   /** Columns whose footer cell stays blank. `table` only. */
@@ -263,6 +312,14 @@ export interface CreateView {
   group_by?: string;
   cover?: string;
   date_property?: string;
+  row_property?: string;
+  column_property?: string;
+  metric?: Metric;
+  parent_property?: string;
+  end_date_property?: string;
+  rules?: RuleDef[];
+  row_height?: RowHeight;
+  pinned?: number;
 }
 
 /** The mutable subset of a view; `kind` and `key` never change. */
@@ -272,10 +329,27 @@ export interface UpdateView {
   sorts?: Sort[];
   columns?: string[];
   widths?: Record<string, number>;
-  group_by?: string;
+  /** `null` clears grouping. */
+  group_by?: string | null;
   /** `null` clears the cover. */
   cover?: string | null;
   date_property?: string;
+  /** `null` clears the pivot's row property. */
+  row_property?: string | null;
+  /** `null` clears the pivot's column property. */
+  column_property?: string | null;
+  /** `null` restores the default row-count measure. */
+  metric?: Metric | null;
+  /** `null` clears the tree's parent relation. */
+  parent_property?: string | null;
+  /** `null` clears the timeline's end date. */
+  end_date_property?: string | null;
+  /** The whole rule list; `[]` removes every rule. */
+  rules?: RuleDef[];
+  /** `null` restores the regular density. */
+  row_height?: RowHeight | null;
+  /** `null` restores no pinned columns. */
+  pinned?: number | null;
   /** `null` restores the shown band; `false` turns it off. */
   footer?: boolean | null;
   /** The whole denylist; `[]` summarises every column again. */
@@ -330,6 +404,19 @@ export interface TypeDef {
   /** Ordered saved views; a type always has at least one. */
   views: ViewDef[];
   default_view: string;
+  /** The record page's visible fields; absent means membership order. */
+  layout?: RecordLayout | null;
+}
+
+/** One saved read across several types. */
+export interface QueryDef {
+  key: string;
+  name: string;
+  /** The type keys the query reads; at least one. */
+  types: string[];
+  filter: Filter;
+  /** `title` or `updated_at` only. */
+  sorts: Sort[];
 }
 
 export interface TypeSummary {
