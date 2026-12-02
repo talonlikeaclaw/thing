@@ -117,6 +117,13 @@ describe("a tree view", () => {
     expect(screen.getByText("Child")).toBeInTheDocument();
   });
 
+  it("shows the saved columns beside a wide row", () => {
+    render([row("root", "Root")]);
+
+    expect(screen.getByText("Room")).toBeInTheDocument();
+    expect(screen.getByText("Study")).toBeInTheDocument();
+  });
+
   it("keeps a phone row to its title and hierarchy", () => {
     phoneWidth();
     render([row("root", "Root"), row("child", "Child", "root")]);

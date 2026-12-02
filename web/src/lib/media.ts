@@ -12,6 +12,11 @@ import { useSyncExternalStore } from "react";
 export const COMPACT_QUERY = "(max-width: 639px)";
 /** The desktop shell: the rail replaces the phone bar at this width. */
 export const WIDE_QUERY = "(min-width: 64rem)";
+/**
+ * Four labeled facts share a row without truncating above this width; below
+ * it a list keeps two and folds the rest, as it does on a phone.
+ */
+export const NARROW_QUERY = "(max-width: 47.999rem)";
 export const COARSE_QUERY = "(pointer: coarse)";
 
 function subscribeMedia(query: string) {
@@ -42,6 +47,8 @@ const subscribeWide = subscribeMedia(WIDE_QUERY);
 const readWide = readMedia(WIDE_QUERY);
 const subscribeCompact = subscribeMedia(COMPACT_QUERY);
 const readCompact = readMedia(COMPACT_QUERY);
+const subscribeNarrow = subscribeMedia(NARROW_QUERY);
+const readNarrow = readMedia(NARROW_QUERY);
 const subscribeCoarse = subscribeMedia(COARSE_QUERY);
 const readCoarse = readMedia(COARSE_QUERY);
 
@@ -53,6 +60,11 @@ export function useWideLayout(): boolean {
 /** Width-only compaction, as the type page already uses. */
 export function useCompactWidth(): boolean {
   return useSyncExternalStore(subscribeCompact, readCompact, () => false);
+}
+
+/** Below the four-fact measure; a list keeps two facts and folds the rest. */
+export function useNarrowWidth(): boolean {
+  return useSyncExternalStore(subscribeNarrow, readNarrow, () => false);
 }
 
 /** A touch-first device: no fine pointer, e.g. a phone or a tablet. */

@@ -41,7 +41,7 @@ export const CHANGELOG: ChangelogEntry[] = [
     title: "Views that read deeper",
     upcoming: true,
     summary:
-      "A type can save a list that reads one line per record, a tree that nests a record under its parent, and a timeline that places dated records on a day ruler. A table can group its rows under a select property's options.",
+      "A type can save a list that leads with each record's title, due state and first saved facts, a tree that nests a record under its parent, and a timeline that places dated records on a day ruler. A table can group its rows under a select property's options.",
     sections: [
       {
         title: "Views",
@@ -49,7 +49,23 @@ export const CHANGELOG: ChangelogEntry[] = [
         items: [
           {
             lead: "A list of records",
-            body: "A List view reads one line per record, with the columns you choose beside the title.",
+            body: "A List view leads with the record title and prints its first saved columns as an aligned facts row, each property name over its value, with the row actions and a count chevron closing the line.",
+          },
+          {
+            lead: "Due state in a list",
+            body: "A scheduled record shows its due phrase and a completion action in its list row.",
+          },
+          {
+            lead: "Row actions in a list",
+            body: "A list row can complete, duplicate or move a record to trash without opening it.",
+          },
+          {
+            lead: "One clear action",
+            body: "A list row's complete action names its verb and carries the space's accent.",
+          },
+          {
+            lead: "A shorter narrow row",
+            body: "A narrow window or a phone keeps two facts and the count chevron, so more records fit without losing the labels.",
           },
           {
             lead: "Sections in a table",
@@ -62,6 +78,10 @@ export const CHANGELOG: ChangelogEntry[] = [
           {
             lead: "A tree of records",
             body: "A Tree view nests a record under the parent its single self-relation names, with a disclosure chevron for every branch.",
+          },
+          {
+            lead: "The same facts in a tree",
+            body: "A Tree view shares the List's title-led facts on a wide screen and keeps a phone row to its title and hierarchy.",
           },
           {
             lead: "A cycle stays visible",

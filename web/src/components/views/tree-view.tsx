@@ -1,12 +1,9 @@
 import { ChevronRight } from "lucide-react";
 import { useMemo, useState } from "react";
-import { Link } from "react-router";
 
 import type { ObjectSummary, PropertyDef, ViewDef } from "@/api/types";
-import { PropertyValue } from "@/components/property-cell";
-import { ThingIcon } from "@/components/thing-icon";
 import { Button, focusRing } from "@/components/ui/controls";
-import { TONE_SURFACE } from "@/components/views/tone";
+import { RecordSummary } from "@/components/views/record-summary";
 import { cn } from "@/lib/cn";
 import { useCompactWidth } from "@/lib/media";
 import { rowTone, treeRows } from "@/lib/views";
@@ -147,10 +144,7 @@ export function TreeView({
             className="border-b rule last:border-b-0"
           >
             <div
-              className={cn(
-                "flex min-h-11 min-w-0 items-stretch transition-colors pointer-coarse:min-h-12",
-                tone ? TONE_SURFACE[tone] : "hover:bg-raised/60",
-              )}
+              className="flex min-h-11 min-w-0 items-stretch pointer-coarse:min-h-12"
               style={{ paddingLeft: `${node.depth * INDENT}px` }}
             >
               {node.hasChildren ? (
@@ -177,68 +171,17 @@ export function TreeView({
                 />
               )}
 
-              <Link
-                to={`/s/${spaceId}/o/${row.id}`}
-                data-tone={tone ?? undefined}
-                className="flex min-w-0 flex-1 flex-wrap items-baseline gap-x-3 gap-y-1 py-2 pr-3"
-              >
-                <span
-                  className={cn(
-                    "flex min-w-0 items-baseline gap-1.5",
-                    compact ? "flex-1" : "max-w-[55%] shrink-0",
-                  )}
-                >
-                  {row.icon ? (
-                    <ThingIcon
-                      icon={row.icon}
-                      name={row.title}
-                      size="sm"
-                      className="shrink-0 self-center"
-                    />
-                  ) : null}
-                  <span
-                    title={row.title}
-                    className="truncate text-[length:var(--text-small)] font-medium text-ink"
-                  >
-                    {row.title}
-                  </span>
-                </span>
-
-                {!compact && columns.length > 0 ? (
-                  <span className="flex min-w-0 flex-1 flex-wrap justify-end gap-x-3 gap-y-0.5 text-data">
-                    {columns.map((key) => {
-                      const property = propertyByKey.get(key);
-                      if (!property) {
-                        return (
-                          <span key={key} className="font-mono text-[11px] text-faint">
-                            {key}
-                          </span>
-                        );
-                      }
-                      return (
-                        <span
-                          key={key}
-                          className="inline-flex min-w-0 items-baseline gap-1"
-                        >
-                          <span className="shrink-0 text-[11px] text-faint">
-                            {property.name}
-                          </span>
-                          <span className="max-w-[14rem] truncate text-muted">
-                            <PropertyValue
-                              property={property}
-                              value={row.values[key]?.value}
-                              label={row.values[key]?.label ?? ""}
-                              missing={row.values[key]?.missing}
-                              schedule={row.schedule}
-                              timeZone={timeZone}
-                            />
-                          </span>
-                        </span>
-                      );
-                    })}
-                  </span>
-                ) : null}
-              </Link>
+              <RecordSummary
+                spaceId={spaceId}
+                row={row}
+                columns={columns}
+                propertyByKey={propertyByKey}
+                timeZone={timeZone}
+                tone={tone ?? undefined}
+                rowClassName="py-2"
+                contentClassName="pr-3"
+                showFacts={!compact}
+              />
             </div>
           </li>
         );

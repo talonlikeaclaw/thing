@@ -1,5 +1,5 @@
-import { screen } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { fireEvent, screen } from "@testing-library/react";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import type { ObjectSummary, PropertyDef, ViewDef } from "@/api/types";
 import { ListView } from "@/components/views/list-view";
@@ -38,6 +38,19 @@ const view: ViewDef = {
   ],
 };
 
+const denseProperties: PropertyDef[] = [
+  ...properties,
+  { key: "price", name: "Price", format: "number" },
+  { key: "tags", name: "Tags", format: "multi_select", options: [] },
+  { key: "height", name: "Height", format: "number" },
+  { key: "nursery", name: "Nursery", format: "text" },
+];
+
+const denseView: ViewDef = {
+  ...view,
+  columns: ["title", "watered", "price", "tags", "height", "nursery"],
+};
+
 const rows: ObjectSummary[] = [
   {
     id: "0190b6d0-0000-7000-8000-000000000001",
@@ -74,6 +87,26 @@ const rows: ObjectSummary[] = [
   },
 ];
 
+function viewportWidth(...matches: string[]) {
+  return vi.spyOn(window, "matchMedia").mockImplementation(
+    (query: string) =>
+      ({
+        matches: matches.includes(query),
+        media: query,
+        onchange: null,
+        addListener: () => undefined,
+        removeListener: () => undefined,
+        addEventListener: () => undefined,
+        removeEventListener: () => undefined,
+        dispatchEvent: () => false,
+      }) as MediaQueryList,
+  );
+}
+
+afterEach(() => {
+  vi.restoreAllMocks();
+});
+
 describe("a list view", () => {
   it("groups its records by the saved select and keeps option order", () => {
     renderWithProviders(
@@ -81,7 +114,7 @@ describe("a list view", () => {
     );
 
     expect(
-      screen.getAllByRole("heading", { level: 3 }).map((heading) => heading.textContent),
+      screen.getAllByRole("heading", { level: 2 }).map((heading) => heading.textContent),
     ).toEqual(["Study", "Kitchen", "No value"]);
     expect(screen.getByText("Monstera")).toBeInTheDocument();
     expect(screen.getByText("Fern")).toBeInTheDocument();
@@ -93,10 +126,102 @@ describe("a list view", () => {
       <ListView spaceId="s1" view={view} rows={rows} properties={properties} />,
     );
 
-    const link = screen.getByText("Monstera").closest("a");
-    expect(link).not.toBeNull();
-    expect(link).toHaveTextContent("Watered");
-    expect(link).not.toHaveTextContent("Room");
+    const row = screen.getByText("Monstera").closest("li");
+    expect(row).not.toBeNull();
+    expect(row).toHaveTextContent("Watered");
+    expect(row).not.toHaveTextContent("Room");
+  });
+
+  it("folds columns beyond the fourth behind one control", () => {
+    renderWithProviders(
+      <ListView
+        spaceId="s1"
+        view={denseView}
+        rows={rows}
+        properties={denseProperties}
+      />,
+    );
+
+    expect(screen.getAllByText("Height").length).toBeGreaterThan(0);
+    expect(screen.queryByText("Nursery")).not.toBeInTheDocument();
+    expect(
+      screen.getAllByRole("button", { name: "Show 1 more field" }),
+    ).toHaveLength(rows.length);
+
+    fireEvent.click(
+      screen.getAllByRole("button", { name: "Show 1 more field" })[0]!,
+    );
+    expect(screen.getByText("Nursery")).toBeInTheDocument();
+    expect(
+      screen.getAllByRole("button", { name: "Show fewer fields" })[0],
+    ).toHaveAttribute("aria-expanded", "true");
+  });
+
+  it("keeps two facts on a phone", () => {
+    viewportWidth("(max-width: 639px)", "(max-width: 47.999rem)");
+    renderWithProviders(
+      <ListView
+        spaceId="s1"
+        view={denseView}
+        rows={rows}
+        properties={denseProperties}
+      />,
+    );
+
+    expect(
+      screen.getAllByRole("button", { name: "Show 3 more fields" }),
+    ).toHaveLength(rows.length);
+    expect(screen.queryByText("Height")).not.toBeInTheDocument();
+  });
+
+  it("keeps two facts below the four-fact measure", () => {
+    viewportWidth("(max-width: 47.999rem)");
+    renderWithProviders(
+      <ListView
+        spaceId="s1"
+        view={denseView}
+        rows={rows}
+        properties={denseProperties}
+      />,
+    );
+
+    expect(
+      screen.getAllByRole("button", { name: "Show 3 more fields" }),
+    ).toHaveLength(rows.length);
+    expect(screen.queryByText("Tags")).not.toBeInTheDocument();
+  });
+
+  it("keeps the row actions when the view saves no facts", () => {
+    renderWithProviders(
+      <ListView
+        spaceId="s1"
+        view={{ ...denseView, columns: ["title"], group_by: undefined }}
+        rows={rows}
+        properties={denseProperties}
+        canEdit
+      />,
+    );
+
+    expect(
+      screen.getByRole("button", { name: "Actions for Monstera" }),
+    ).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /more fields/ })).not.toBeInTheDocument();
+  });
+
+  it("marks a completed scheduled row as done", () => {
+    renderWithProviders(
+      <ListView
+        spaceId="s1"
+        view={view}
+        rows={[
+          { ...rows[0]!, schedule: { status: "done" } },
+          ...rows.slice(1),
+        ]}
+        properties={properties}
+      />,
+    );
+
+    expect(screen.getByText("Done")).toHaveClass("text-muted");
   });
 
   it("uses the saved row height and the first matching rule's tone", () => {
@@ -107,8 +232,33 @@ describe("a list view", () => {
     const study = screen.getByText("Monstera").closest("a");
     const kitchen = screen.getByText("Fern").closest("a");
     expect(study).toHaveAttribute("data-tone", "danger");
-    expect(study).toHaveClass("py-2.5");
+    expect(study?.closest("li")?.firstElementChild).toHaveClass("py-2.5");
     expect(kitchen).not.toHaveAttribute("data-tone");
-    expect(kitchen).toHaveClass("py-2.5");
+    expect(kitchen?.closest("li")?.firstElementChild).toHaveClass("py-2.5");
+  });
+
+  it("shows the due phrase and offers row actions to an editor", () => {
+    const scheduledRows: ObjectSummary[] = [
+      { ...rows[0]!, schedule: { status: "overdue", days_until_due: -8 } },
+      ...rows.slice(1),
+    ];
+    const complete = vi.fn();
+    renderWithProviders(
+      <ListView
+        spaceId="s1"
+        view={view}
+        rows={scheduledRows}
+        properties={properties}
+        canEdit
+        onComplete={complete}
+      />,
+    );
+
+    expect(screen.getByText("Overdue 8d")).toHaveClass("text-danger");
+    fireEvent.click(screen.getByRole("button", { name: "Complete Monstera" }));
+    expect(complete).toHaveBeenCalledWith(scheduledRows[0]);
+    expect(
+      screen.getByRole("button", { name: "Actions for Monstera" }),
+    ).toBeInTheDocument();
   });
 });

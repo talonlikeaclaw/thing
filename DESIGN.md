@@ -634,8 +634,14 @@ is a draft that never reaches the query.
 The view's details and the CSV panel are page editors, not ledger content: they open
 inside the View sheet instead of an inline band that pushes the table down. New view opens
 the same glass popover under its circle, and the shared sheet on a phone, so creating one
-never moves the records either. A tree is a ledger whose title column steps inward by one
-18 px indent per parent, with a disclosure chevron before every branch; a cycle sits at
+never moves the records either. A list is a title-led summary, not a squeezed table: the
+title line carries the record's due phrase at its trailing edge, and up to four saved
+columns (two below the four-fact measure) print as aligned fact columns beneath it, each a
+mono label over its value. A count chevron and the row's complete and menu actions close
+that facts line, so the controls sit beside the data they act on rather than floating
+against the title. The rest fold behind the one disclosure. The first matching rule tints
+the row. A tree shares the same summary inside its indent and branch disclosure, keeps the
+facts on a wide screen and hides them on a phone so hierarchy owns the row. A cycle sits at
 the roots instead of hiding. A timeline is a day ruler: a fixed record column, then a
 horizontal scrollport whose 34 px days carry each record's bar, with month bands and day
 ticks above and lanes from a select in option order. The view tabs

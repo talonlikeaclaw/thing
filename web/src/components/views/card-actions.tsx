@@ -28,6 +28,10 @@ interface CardActionsProps {
    * light with a dark halo, which holds on a bright sky and a dark leaf alike.
    */
   onImage?: boolean;
+  /** A matte list row has no glass to refract; its controls get a plain body. */
+  plain?: boolean;
+  /** A list row names the complete verb; a tile's action stays a glyph. */
+  showVerb?: boolean;
 }
 
 /** One row of any card or attachment action menu, at the shared menu scale. */
@@ -35,11 +39,14 @@ export const cardMenuItem =
   "w-full rounded-[8px] px-2 py-1.5 text-left hover:bg-[var(--color-accent-wash-hover)] focus:bg-[var(--color-accent-wash-hover)] focus:outline-none pointer-coarse:min-h-11";
 
 const button =
-  "card-action press-scale inline-flex h-8 w-8 items-center justify-center rounded-full transition-[background-color,color,transform] duration-[var(--duration-fast)] ease-[var(--ease-out)] disabled:cursor-not-allowed disabled:opacity-50 pointer-coarse:h-11 pointer-coarse:w-11";
+  "card-action press-scale inline-flex h-8 w-8 items-center justify-center rounded-full transition-[background-color,color,transform] duration-[var(--duration-fast)] ease-[var(--ease-out)] motion-reduce:transition-none disabled:cursor-not-allowed disabled:opacity-50 pointer-coarse:h-11 pointer-coarse:w-11";
+
+const plainButton =
+  "press-scale inline-flex h-8 w-8 items-center justify-center rounded-full text-faint transition-colors motion-reduce:transition-none hover:bg-raised hover:text-ink disabled:cursor-not-allowed disabled:opacity-50 pointer-coarse:h-11 pointer-coarse:w-11";
 
 /** The pane's glyph treatment, then any per-surface modifiers. */
-function buttonClass(onImage: boolean, extra?: string | false) {
-  return cn(button, onImage && "card-action-photo", extra);
+function buttonClass(onImage: boolean, plain: boolean, extra?: string | false) {
+  return cn(plain ? plainButton : button, onImage && "card-action-photo", extra);
 }
 
 const MENU_WIDTH = 168;
@@ -68,6 +75,8 @@ export function CardActions({
   onTrash,
   menuCompleteOnCoarse = false,
   onImage = false,
+  plain = false,
+  showVerb = false,
 }: CardActionsProps) {
   const [open, setOpen] = useState(false);
   const [position, setPosition] = useState({ top: 0, left: 0 });
@@ -167,10 +176,24 @@ export function CardActions({
       aria-label={`${verb} ${row.title}`}
       title={verb}
       disabled={completing || pending}
-      className={buttonClass(onImage, menuCompleteOnCoarse && "pointer-coarse:hidden")}
+      className={buttonClass(
+        onImage,
+        plain,
+        cn(
+          plain &&
+            "bg-accent-wash text-accent-on-wash hover:bg-[var(--color-accent-wash-hover)] hover:text-accent-on-wash",
+          showVerb &&
+            "w-auto px-3 text-[12px] font-medium whitespace-nowrap pointer-coarse:w-auto pointer-coarse:px-3",
+          menuCompleteOnCoarse && "pointer-coarse:hidden",
+        ),
+      )}
       onClick={onComplete}
     >
-      <Check aria-hidden size={15} strokeWidth={2.4} />
+      {showVerb ? (
+        <span className="max-w-[7rem] truncate">{verb}</span>
+      ) : (
+        <Check aria-hidden size={15} strokeWidth={2.4} />
+      )}
     </button>
   ) : null;
 
@@ -182,7 +205,7 @@ export function CardActions({
       aria-haspopup="menu"
       aria-expanded={open}
       title="Actions"
-      className={buttonClass(onImage)}
+      className={buttonClass(onImage, plain)}
       onClick={toggle}
     >
       <MoreHorizontal aria-hidden size={16} strokeWidth={2.4} />

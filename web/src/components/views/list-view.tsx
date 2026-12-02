@@ -1,11 +1,12 @@
-import { Link } from "react-router";
-
 import type { ObjectSummary, PropertyDef, ViewDef } from "@/api/types";
-import { PropertyValue } from "@/components/property-cell";
-import { ThingIcon } from "@/components/thing-icon";
-import { ROW_HEIGHT, TONE_SURFACE } from "@/components/views/tone";
+import { CardActions } from "@/components/views/card-actions";
+import { RecordSummary } from "@/components/views/record-summary";
+import { ROW_HEIGHT } from "@/components/views/tone";
 import { cn } from "@/lib/cn";
+import { useNarrowWidth } from "@/lib/media";
 import { groupRows, rowTone } from "@/lib/views";
+
+const NO_PENDING_ROWS: ReadonlySet<string> = new Set();
 
 interface ListViewProps {
   spaceId: string;
@@ -14,11 +15,19 @@ interface ListViewProps {
   view: ViewDef;
   rows: ObjectSummary[];
   properties: PropertyDef[];
+  canEdit?: boolean;
+  completing?: boolean;
+  pendingRows?: ReadonlySet<string>;
+  verb?: string;
+  onComplete?: (row: ObjectSummary) => void;
+  onDuplicate?: (row: ObjectSummary) => void;
+  onTrash?: (row: ObjectSummary) => void;
 }
 
 /**
- * A list: one line per record, its inline columns beside the title, section
- * headers when the view groups by a select, and the first matching rule's tone.
+ * A list: a title-led row with its due state, row actions and inline columns,
+ * section headers when the view groups by a select, and the first matching
+ * rule's tone.
  */
 export function ListView({
   spaceId,
@@ -26,16 +35,27 @@ export function ListView({
   view,
   rows,
   properties,
+  canEdit = false,
+  completing = false,
+  pendingRows = NO_PENDING_ROWS,
+  verb = "Complete",
+  onComplete = () => undefined,
+  onDuplicate = () => undefined,
+  onTrash = () => undefined,
 }: ListViewProps) {
+  const narrow = useNarrowWidth();
   const propertyByKey = new Map(properties.map((property) => [property.key, property]));
   const group = view.group_by ? propertyByKey.get(view.group_by) : undefined;
   const columns = view.columns.filter((key) => key !== "title");
   const lanes = group ? groupRows(rows, group) : null;
-  const rowHeight = ROW_HEIGHT[view.row_height ?? "regular"] ?? ROW_HEIGHT.regular;
+  const rowHeight =
+    ROW_HEIGHT[view.row_height ?? "regular"] ?? ROW_HEIGHT.regular ?? "py-1.5";
 
   if (rows.length === 0) {
     return (
-      <p className="mt-6 border-t rule pt-4 text-muted">No records match this view.</p>
+      <div className="mt-6 rounded-card-lg border border-line bg-surface px-4 py-5 sm:px-5">
+        <p className="text-[13px] text-muted">No records match this view.</p>
+      </div>
     );
   }
 
@@ -50,92 +70,74 @@ export function ListView({
         </p>
       ) : null}
 
-      {sections.map((lane) => (
-        <section key={lane.key || "no-value"} aria-label={lane.label || undefined}>
-          {lanes ? (
-            <div className="flex items-baseline justify-between gap-2 border-b rule px-1 pb-1.5">
-              <h3 className="label truncate">{lane.label}</h3>
-              <span className="label tnum">{lane.rows.length}</span>
-            </div>
-          ) : null}
+      {sections.map((lane) => {
+        const laneOption =
+          group?.format === "select" && lane.key
+            ? group.options?.find((option) => option.key === lane.key)
+            : undefined;
+        return (
+          <section key={lane.key || "no-value"} aria-label={lane.label || undefined}>
+            {lanes ? (
+              <div className="flex items-baseline justify-between gap-2 border-b rule px-1 pb-1.5">
+                <h2 className="label flex min-w-0 items-center gap-1.5">
+                  {laneOption ? (
+                    <span
+                      aria-hidden
+                      className="size-2 shrink-0 rounded-full border border-line-strong"
+                      style={{ backgroundColor: laneOption.color }}
+                    />
+                  ) : null}
+                  <span className="truncate">{lane.label}</span>
+                </h2>
+                <span className="label tnum">{lane.rows.length}</span>
+              </div>
+            ) : null}
 
-          <ul
-            className={cn(
-              "overflow-hidden rounded-[16px] border border-line bg-surface",
-              lanes ? "mt-1" : null,
-            )}
-          >
-            {lane.rows.map((row) => {
-              const tone = rowTone(view, row, properties);
-              return (
-                <li key={row.id} className="border-b rule last:border-b-0">
-                  <Link
-                    to={`/s/${spaceId}/o/${row.id}`}
-                    data-tone={tone ?? undefined}
-                    className={cn(
-                      "flex min-h-11 min-w-0 items-baseline gap-2 px-3 transition-colors pointer-coarse:min-h-12",
-                      rowHeight,
-                      tone ? TONE_SURFACE[tone] : "hover:bg-raised/60",
-                    )}
-                  >
-                    <span className="flex min-w-0 max-w-[45%] shrink-0 items-baseline gap-1.5">
-                      {row.icon ? (
-                        <ThingIcon
-                          icon={row.icon}
-                          name={row.title}
-                          size="sm"
-                          className="shrink-0 self-center"
-                        />
-                      ) : null}
-                      <span
-                        title={row.title}
-                        className="truncate text-[length:var(--text-small)] font-medium text-ink"
-                      >
-                        {row.title}
-                      </span>
-                    </span>
-
-                    {columns.length > 0 ? (
-                      <span className="flex min-w-0 flex-1 flex-wrap justify-end gap-x-3 gap-y-0.5 text-data">
-                        {columns.map((key) => {
-                          const property = propertyByKey.get(key);
-                          if (!property) {
-                            return (
-                              <span key={key} className="font-mono text-[11px] text-faint">
-                                {key}
-                              </span>
-                            );
-                          }
-                          return (
-                            <span
-                              key={key}
-                              className="inline-flex min-w-0 items-baseline gap-1"
-                            >
-                              <span className="shrink-0 text-[11px] text-faint">
-                                {property.name}
-                              </span>
-                              <span className="max-w-[14rem] truncate text-muted">
-                                <PropertyValue
-                                  property={property}
-                                  value={row.values[key]?.value}
-                                  label={row.values[key]?.label ?? ""}
-                                  missing={row.values[key]?.missing}
-                                  schedule={row.schedule}
-                                  timeZone={timeZone}
-                                />
-                              </span>
-                            </span>
-                          );
-                        })}
-                      </span>
-                    ) : null}
-                  </Link>
-                </li>
-              );
-            })}
-          </ul>
-        </section>
-      ))}
+            <ul
+              className={cn(
+                "overflow-hidden rounded-[16px] border border-line bg-surface",
+                lanes ? "mt-1" : null,
+              )}
+            >
+              {lane.rows.map((row) => {
+                const tone = rowTone(view, row, properties);
+                const actions = canEdit ? (
+                  <CardActions
+                    row={row}
+                    canEdit={canEdit}
+                    completing={completing}
+                    pending={pendingRows.has(row.id)}
+                    showComplete={
+                      row.schedule !== undefined && row.schedule.status !== "done"
+                    }
+                    verb={verb}
+                    onComplete={() => onComplete(row)}
+                    onDuplicate={() => onDuplicate(row)}
+                    onTrash={() => onTrash(row)}
+                    plain
+                    showVerb
+                  />
+                ) : null;
+                return (
+                  <li key={row.id} className="border-b rule last:border-b-0">
+                    <RecordSummary
+                      spaceId={spaceId}
+                      row={row}
+                      columns={columns}
+                      propertyByKey={propertyByKey}
+                      timeZone={timeZone}
+                      tone={tone ?? undefined}
+                      rowClassName={rowHeight}
+                      inlineFacts={narrow ? 2 : 4}
+                      actions={actions}
+                    />
+                  </li>
+                );
+              })}
+            </ul>
+          </section>
+        );
+      })}
     </div>
   );
 }

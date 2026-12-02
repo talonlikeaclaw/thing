@@ -1272,6 +1272,13 @@ export function TypeTable({
             view={view}
             rows={rows}
             properties={properties}
+            canEdit={canEdit}
+            completing={complete.isPending}
+            pendingRows={pendingRows}
+            verb={verb}
+            onComplete={completeRecord}
+            onDuplicate={duplicateRecord}
+            onTrash={trashRecord}
           />
         ) : view.kind === "tree" ? (
           <TreeView
