@@ -644,7 +644,11 @@ the row. A tree shares the same summary inside its indent and branch disclosure,
 facts on a wide screen and hides them on a phone so hierarchy owns the row. A cycle sits at
 the roots instead of hiding. A timeline is a day ruler: a fixed record column, then a
 horizontal scrollport whose 34 px days carry each record's bar, with month bands and day
-ticks above and lanes from a select in option order. The view tabs
+ticks above and lanes from a select in option order. A pivot is a matrix: one select's
+options run down a sticky label column and another's across the header row, both in their
+saved order with a trailing No value lane, and a totals row and column summarise the same
+rows the table's footer would. Every pivot cell is read-only text, right-aligned in the
+mono face. The view tabs
 are a recessed segmented track with the active
 segment on the accent wash. The strip closes the panel, sitting below the search and tools on the
 container's bottom edge, so a view is chosen where the views meet the records. Its two

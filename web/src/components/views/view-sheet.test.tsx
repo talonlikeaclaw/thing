@@ -74,6 +74,12 @@ describe("ViewSheet", () => {
       "save",
       "data",
     ]);
+    expect(viewSheetPanels(true, "pivot")).toEqual([
+      "settings",
+      "sort",
+      "save",
+      "data",
+    ]);
     expect(viewSheetPanels(true, "calendar")).toEqual(["settings", "save", "data"]);
     expect(viewSheetPanels(false, "table")).toEqual(["sort", "data"]);
   });

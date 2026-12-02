@@ -41,7 +41,7 @@ export const CHANGELOG: ChangelogEntry[] = [
     title: "Views that read deeper",
     upcoming: true,
     summary:
-      "A type can save a list that leads with each record's title, due state and first saved facts, a tree that nests a record under its parent, and a timeline that places dated records on a day ruler. A table can group its rows under a select property's options.",
+      "A type can save a list that leads with each record's title, due state and first saved facts, a pivot that tables two select properties, a tree that nests a record under its parent, and a timeline that places dated records on a day ruler. A table can group its rows under a select property's options.",
     sections: [
       {
         title: "Views",
@@ -74,6 +74,22 @@ export const CHANGELOG: ChangelogEntry[] = [
           {
             lead: "A list with sections",
             body: "A list groups the same way, and saves its own row height and tint rules.",
+          },
+          {
+            lead: "A pivot of two selects",
+            body: "A Pivot view crosses two select properties, one down the rows and one across the columns, and follows each property's saved option order.",
+          },
+          {
+            lead: "A No value lane",
+            body: "A record that leaves a pivot's row or column property unset falls into the trailing No value lane.",
+          },
+          {
+            lead: "Totals in the pivot",
+            body: "Every pivot prints a totals row and a totals column beside its cells.",
+          },
+          {
+            lead: "One measure per pivot",
+            body: "A pivot's cells count records until its view names a measure property; every cell is read-only.",
           },
           {
             lead: "A tree of records",

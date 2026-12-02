@@ -64,6 +64,7 @@ import { ColumnPanel } from "@/components/views/column-panel";
 import { DataPanel } from "@/components/views/data-panel";
 import { GalleryView } from "@/components/views/gallery-view";
 import { ListView } from "@/components/views/list-view";
+import { PivotView } from "@/components/views/pivot-view";
 import { TableView } from "@/components/views/table-view";
 import { TimelineView } from "@/components/views/timeline-view";
 import { TreeView } from "@/components/views/tree-view";
@@ -1302,12 +1303,14 @@ export function TypeTable({
             onOpenSettings={() => openView("settings")}
           />
         ) : view.kind === "pivot" ? (
-          // The pivot renderer arrives in the next checkpoint; the view stays
-          // selectable without borrowing the table's surface.
-          <p className="mt-6 max-w-[52ch] border-t rule pt-4 text-muted">
-            This pivot view is not drawn yet. Its records are unchanged and stay
-            available through the type's other views.
-          </p>
+          <PivotView
+            timeZone={timeZone}
+            view={view}
+            rows={rows}
+            properties={properties}
+            canEdit={canEdit}
+            onOpenSettings={() => openView("settings")}
+          />
         ) : (
           // The selection band floats over the scrollport instead of pushing the
           // table down; the scrollport keeps room at its end so no row is
