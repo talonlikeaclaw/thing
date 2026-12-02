@@ -65,6 +65,8 @@ import { DataPanel } from "@/components/views/data-panel";
 import { GalleryView } from "@/components/views/gallery-view";
 import { ListView } from "@/components/views/list-view";
 import { TableView } from "@/components/views/table-view";
+import { TimelineView } from "@/components/views/timeline-view";
+import { TreeView } from "@/components/views/tree-view";
 import {
   ViewSheet,
   viewSheetPanels,
@@ -1271,14 +1273,32 @@ export function TypeTable({
             rows={rows}
             properties={properties}
           />
-        ) : view.kind === "pivot" ||
-          view.kind === "tree" ||
-          view.kind === "timeline" ? (
-          // The three deeper renderers arrive in the next two checkpoints; a
-          // view of one of those kinds stays selectable without borrowing the
-          // table's surface and reading as something it is not.
+        ) : view.kind === "tree" ? (
+          <TreeView
+            key={view.key}
+            spaceId={spaceId}
+            typeKey={type.key}
+            timeZone={timeZone}
+            view={view}
+            rows={rows}
+            properties={properties}
+            canEdit={canEdit}
+            onOpenSettings={() => openView("settings")}
+          />
+        ) : view.kind === "timeline" ? (
+          <TimelineView
+            spaceId={spaceId}
+            view={view}
+            rows={rows}
+            properties={properties}
+            canEdit={canEdit}
+            onOpenSettings={() => openView("settings")}
+          />
+        ) : view.kind === "pivot" ? (
+          // The pivot renderer arrives in the next checkpoint; the view stays
+          // selectable without borrowing the table's surface.
           <p className="mt-6 max-w-[52ch] border-t rule pt-4 text-muted">
-            This {view.kind} view is not drawn yet. Its records are unchanged and stay
+            This pivot view is not drawn yet. Its records are unchanged and stay
             available through the type's other views.
           </p>
         ) : (

@@ -1,0 +1,18 @@
+import type { Tone } from "@/api/types";
+
+/** The row surface the first matching rule gives a record. */
+export const TONE_SURFACE: Record<Tone, string> = {
+  accent:
+    "bg-[color-mix(in_srgb,var(--color-accent)_9%,var(--color-surface))] hover:bg-[color-mix(in_srgb,var(--color-accent)_13%,var(--color-surface))]!",
+  warning:
+    "bg-[color-mix(in_srgb,var(--color-warning)_11%,var(--color-surface))] hover:bg-[color-mix(in_srgb,var(--color-warning)_16%,var(--color-surface))]!",
+  danger:
+    "bg-[color-mix(in_srgb,var(--color-danger)_10%,var(--color-surface))] hover:bg-[color-mix(in_srgb,var(--color-danger)_15%,var(--color-surface))]!",
+};
+
+/** The padding steps a table or list saves as its row height. */
+export const ROW_HEIGHT: Record<string, string> = {
+  compact: "py-0.5",
+  regular: "py-1.5",
+  relaxed: "py-2.5",
+};

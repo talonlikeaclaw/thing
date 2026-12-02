@@ -41,11 +41,11 @@ export const CHANGELOG: ChangelogEntry[] = [
     title: "Views that read deeper",
     upcoming: true,
     summary:
-      "A type can save a list that reads one line per record, and a table can group its rows under a select property's options.",
+      "A type can save a list that reads one line per record, a tree that nests a record under its parent, and a timeline that places dated records on a day ruler. A table can group its rows under a select property's options.",
     sections: [
       {
         title: "Views",
-        intro: "The same records, read in a flatter order.",
+        intro: "The same records, read in the order the work asks for.",
         items: [
           {
             lead: "A list of records",
@@ -58,6 +58,22 @@ export const CHANGELOG: ChangelogEntry[] = [
           {
             lead: "A list with sections",
             body: "A list groups the same way, and saves its own row height and tint rules.",
+          },
+          {
+            lead: "A tree of records",
+            body: "A Tree view nests a record under the parent its single self-relation names, with a disclosure chevron for every branch.",
+          },
+          {
+            lead: "A cycle stays visible",
+            body: "A parent loop lifts all its members to the roots, so no record disappears from the tree.",
+          },
+          {
+            lead: "A timeline of dates",
+            body: "A Timeline view draws each dated record as a bar from its date property to its end date, or a single day without one.",
+          },
+          {
+            lead: "Lanes on the timeline",
+            body: "A timeline can group its bars under a select property's options, in their saved order.",
           },
           {
             lead: "A create panel",

@@ -634,7 +634,11 @@ is a draft that never reaches the query.
 The view's details and the CSV panel are page editors, not ledger content: they open
 inside the View sheet instead of an inline band that pushes the table down. New view opens
 the same glass popover under its circle, and the shared sheet on a phone, so creating one
-never moves the records either. The view tabs
+never moves the records either. A tree is a ledger whose title column steps inward by one
+18 px indent per parent, with a disclosure chevron before every branch; a cycle sits at
+the roots instead of hiding. A timeline is a day ruler: a fixed record column, then a
+horizontal scrollport whose 34 px days carry each record's bar, with month bands and day
+ticks above and lanes from a select in option order. The view tabs
 are a recessed segmented track with the active
 segment on the accent wash. The strip closes the panel, sitting below the search and tools on the
 container's bottom edge, so a view is chosen where the views meet the records. Its two

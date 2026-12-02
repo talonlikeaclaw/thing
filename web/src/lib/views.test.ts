@@ -2,8 +2,10 @@ import { describe, expect, it } from "vitest";
 
 import type { ObjectSummary, PropertyDef, TypeDef, ViewDef } from "@/api/types";
 import {
+  addDays,
   addMonths,
   clampWidth,
+  daysBetween,
   defaultWidth,
   effectiveQuery,
   groupByDate,
@@ -17,6 +19,8 @@ import {
   queryIsDirty,
   recordsByDate,
   selectedView,
+  timelineSpan,
+  treeRows,
   withColumn,
   withWidth,
   withoutColumn,
@@ -254,6 +258,94 @@ describe("board grouping", () => {
       ["kitchen", 1, false],
       ["balcony", 0, false],
     ]);
+  });
+});
+
+describe("tree order", () => {
+  function linked(id: string, parent?: string | string[]): ObjectSummary {
+    return {
+      ...row(id, undefined),
+      values:
+        parent === undefined
+          ? {}
+          : { parent: { value: parent, label: "" } },
+    };
+  }
+
+  it("draws a parent before its children and keeps every root in input order", () => {
+    const rows = [
+      linked("child", "root"),
+      linked("root"),
+      linked("orphan", "outside-the-read"),
+      linked("cycle_a", "cycle_b"),
+      linked("cycle_b", ["cycle_a"]),
+      linked("cycle_child", "cycle_a"),
+    ];
+    const tree = treeRows(rows, "parent");
+    expect(tree.map((node) => node.row.id)).toEqual([
+      "root",
+      "child",
+      "orphan",
+      "cycle_a",
+      "cycle_child",
+      "cycle_b",
+    ]);
+    expect(tree.map((node) => node.depth)).toEqual([0, 1, 0, 0, 1, 0]);
+    expect(tree.map((node) => node.hasChildren)).toEqual([
+      true,
+      false,
+      false,
+      true,
+      false,
+      false,
+    ]);
+    expect(tree.find((node) => node.row.id === "child")?.parentId).toBe("root");
+  });
+
+  it("lifts a self-parent to a root and draws the row once", () => {
+    const tree = treeRows([linked("self", "self")], "parent");
+    expect(tree).toHaveLength(1);
+    expect(tree[0]).toMatchObject({ depth: 0, parentId: null, hasChildren: false });
+  });
+});
+
+describe("timeline spans", () => {
+  function dated(id: string, start?: string, end?: string): ObjectSummary {
+    return {
+      ...row(id, undefined),
+      values: {
+        ...(start === undefined ? {} : { start: { value: start, label: start } }),
+        ...(end === undefined ? {} : { end: { value: end, label: end } }),
+      },
+    };
+  }
+
+  it("covers the start day through the end day, inclusive", () => {
+    expect(daysBetween("2026-12-30", "2027-01-02")).toBe(3);
+    expect(addDays("2026-12-30", 3)).toBe("2027-01-02");
+    expect(timelineSpan(dated("a", "2026-12-30", "2027-01-02"), "start", "end")).toEqual({
+      start: "2026-12-30",
+      end: "2027-01-02",
+      days: 4,
+    });
+  });
+
+  it("draws one day when the end is absent or earlier", () => {
+    expect(timelineSpan(dated("a", "2027-01-02"), "start", "end")).toEqual({
+      start: "2027-01-02",
+      end: "2027-01-02",
+      days: 1,
+    });
+    expect(timelineSpan(dated("a", "2027-01-02", "2027-01-01"), "start", "end")).toEqual({
+      start: "2027-01-02",
+      end: "2027-01-02",
+      days: 1,
+    });
+  });
+
+  it("leaves an undated or impossible day out", () => {
+    expect(timelineSpan(dated("a"), "start", "end")).toBeNull();
+    expect(timelineSpan(dated("a", "2026-02-31"), "start", "end")).toBeNull();
   });
 });
 

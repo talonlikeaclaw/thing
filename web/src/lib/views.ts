@@ -288,6 +288,93 @@ export function groupRows(rows: ObjectSummary[], property: PropertyDef): BoardLa
     : [...lanes, ...orderedUnknown];
 }
 
+/** One record in a tree, in the order it reads: parent before its children. */
+export interface TreeRow {
+  row: ObjectSummary;
+  /** Zero at a root; each parent adds one. */
+  depth: number;
+  /** The parent this row is drawn under, or `null` at a root. */
+  parentId: string | null;
+  hasChildren: boolean;
+}
+
+/** The first id a relation value holds, whether it stores one id or a list. */
+function relationId(value: unknown): string | null {
+  if (typeof value === "string") {
+    return value;
+  }
+  if (Array.isArray(value)) {
+    return typeof value[0] === "string" ? value[0] : null;
+  }
+  return null;
+}
+
+/**
+ * A record hierarchy in pre-order. A row whose parent is outside the read is a
+ * root; the members of a parent cycle are all roots, so every row is drawn once
+ * and none disappears when a parent loop would otherwise have no entry.
+ */
+export function treeRows(rows: ObjectSummary[], parentProperty: string): TreeRow[] {
+  const byId = new Map(rows.map((row) => [row.id, row]));
+  const parentOf = new Map<string, string | null>();
+  for (const row of rows) {
+    const parent = relationId(row.values[parentProperty]?.value);
+    parentOf.set(row.id, parent !== null && byId.has(parent) ? parent : null);
+  }
+
+  // A row on a parent loop has no natural root. Walk every chain until it
+  // repeats; the repeated stretch is the cycle, and each of its members is
+  // promoted to a root below. A row that merely descends from a cycle stays a
+  // child of the cycle member it names.
+  const cycles = new Set<string>();
+  for (const row of rows) {
+    const path: string[] = [];
+    const seen = new Map<string, number>();
+    let current: string | null = row.id;
+    while (current !== null) {
+      const at = seen.get(current);
+      if (at !== undefined) {
+        for (const id of path.slice(at)) {
+          cycles.add(id);
+        }
+        break;
+      }
+      seen.set(current, path.length);
+      path.push(current);
+      current = parentOf.get(current) ?? null;
+    }
+  }
+
+  const children = new Map<string, ObjectSummary[]>();
+  const roots: ObjectSummary[] = [];
+  for (const row of rows) {
+    const parent = cycles.has(row.id) ? null : (parentOf.get(row.id) ?? null);
+    if (parent === null) {
+      roots.push(row);
+      continue;
+    }
+    const bucket = children.get(parent);
+    if (bucket) {
+      bucket.push(row);
+    } else {
+      children.set(parent, [row]);
+    }
+  }
+
+  const ordered: TreeRow[] = [];
+  function visit(row: ObjectSummary, depth: number, parentId: string | null) {
+    const kids = children.get(row.id) ?? [];
+    ordered.push({ row, depth, parentId, hasChildren: kids.length > 0 });
+    for (const child of kids) {
+      visit(child, depth + 1, row.id);
+    }
+  }
+  for (const root of roots) {
+    visit(root, 0, null);
+  }
+  return ordered;
+}
+
 /** A row's raw value for `title` or a property key. */
 function rawValue(row: ObjectSummary, key: string): unknown {
   return key === "title" ? row.title : row.values[key]?.value;
@@ -515,11 +602,67 @@ export function groupByDate<T>(
   return byDate;
 }
 
+const DAY = /^\d{4}-\d{2}-\d{2}$/;
+
+/** The day's whole-day index, or `null` when the text is not a real day. */
+function dayNumber(day: string): number | null {
+  if (!DAY.test(day)) {
+    return null;
+  }
+  const at = new Date(`${day}T00:00:00Z`);
+  if (Number.isNaN(at.getTime()) || at.toISOString().slice(0, 10) !== day) {
+    return null;
+  }
+  return Math.round(at.getTime() / 86_400_000);
+}
+
+/** A `YYYY-MM-DD` day moved by whole days, in UTC so no date shifts. */
+export function addDays(day: string, delta: number): string {
+  const index = dayNumber(day);
+  if (index === null) {
+    return day;
+  }
+  return new Date((index + delta) * 86_400_000).toISOString().slice(0, 10);
+}
+
+/** Whole days from `from` to `to`; `0` when they are not both real days. */
+export function daysBetween(from: string, to: string): number {
+  const start = dayNumber(from);
+  const end = dayNumber(to);
+  return start === null || end === null ? 0 : end - start;
+}
+
+/** One record's day span: a start and an inclusive end, never shorter than a day. */
+export interface TimelineSpan {
+  start: string;
+  end: string;
+  /** Inclusive days the bar covers. */
+  days: number;
+}
+
+/**
+ * The day span a row reads on a timeline. An absent, malformed or earlier end
+ * date collapses the bar to its start day.
+ */
+export function timelineSpan(
+  row: ObjectSummary,
+  dateProperty: string,
+  endDateProperty?: string,
+): TimelineSpan | null {
+  const start = dateOfRow(dateProperty)(row);
+  if (!start) {
+    return null;
+  }
+  const rawEnd = endDateProperty ? dateOfRow(endDateProperty)(row) : "";
+  const end = rawEnd && daysBetween(start, rawEnd) >= 0 ? rawEnd : start;
+  return { start, end, days: daysBetween(start, end) + 1 };
+}
+
 /** The `YYYY-MM-DD` a row stores under `property`, or `""` when it has none. */
 export function dateOfRow(property: string): (row: ObjectSummary) => string {
   return (row) => {
     const value = row.values[property]?.value;
-    return typeof value === "string" && /^\d{4}-\d{2}-\d{2}$/.test(value) ? value : "";
+    return typeof value === "string" && dayNumber(value) !== null ? value : "";
   };
 }
 

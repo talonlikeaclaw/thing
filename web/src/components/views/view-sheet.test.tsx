@@ -61,6 +61,19 @@ describe("ViewSheet", () => {
       "save",
       "data",
     ]);
+    expect(viewSheetPanels(true, "tree")).toEqual([
+      "settings",
+      "columns",
+      "sort",
+      "save",
+      "data",
+    ]);
+    expect(viewSheetPanels(true, "timeline")).toEqual([
+      "settings",
+      "sort",
+      "save",
+      "data",
+    ]);
     expect(viewSheetPanels(true, "calendar")).toEqual(["settings", "save", "data"]);
     expect(viewSheetPanels(false, "table")).toEqual(["sort", "data"]);
   });
