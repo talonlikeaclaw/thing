@@ -30,9 +30,11 @@ const view: ViewDef = {
 /** The panel over one layout the host owns, like the type page. */
 function Host() {
   const [current, setCurrent] = useState<ViewDef>(view);
+  const [patch, setPatch] = useState<Record<string, unknown> | null>(null);
   return (
     <div>
       <output data-testid="layout">{JSON.stringify(current.columns)}</output>
+      <output data-testid="patch">{JSON.stringify(patch)}</output>
       <ColumnPanel
         spaceId="s1"
         typeKey="album"
@@ -40,9 +42,10 @@ function Host() {
         properties={properties}
         disabled={false}
         canEdit
-        onPatch={(change) =>
-          setCurrent((existing) => ({ ...existing, ...change }) as ViewDef)
-        }
+        onPatch={(change) => {
+          setPatch(change as Record<string, unknown>);
+          setCurrent((existing) => ({ ...existing, ...change }) as ViewDef);
+        }}
         onAddProperty={() => undefined}
       />
     </div>
@@ -51,6 +54,13 @@ function Host() {
 
 function published(): string[] {
   return JSON.parse(screen.getByTestId("layout").textContent ?? "[]") as string[];
+}
+
+/** The whole UpdateView the panel last wrote. */
+function lastPatch(): Record<string, unknown> {
+  return JSON.parse(
+    screen.getByTestId("patch").textContent ?? "{}",
+  ) as Record<string, unknown>;
 }
 
 describe("ColumnPanel", () => {
@@ -132,17 +142,18 @@ describe("ColumnPanel", () => {
     ).toBeTruthy();
   });
 
-  it("puts the fixed title's lock on the position selector's edge", () => {
+  it("keeps the reading order canonical for a left hand", () => {
     renderWithProviders(
       <HandednessProvider value={{ handedness: "left", setHandedness: () => undefined }}>
         <Host />
       </HandednessProvider>,
     );
 
+    // The mirror is CSS on the row's grid; the DOM keeps name before actions.
     const lock = screen.getByText("Title is fixed first");
     const name = screen.getByText("Title");
     expect(
-      lock.compareDocumentPosition(name) & Node.DOCUMENT_POSITION_FOLLOWING,
+      name.compareDocumentPosition(lock) & Node.DOCUMENT_POSITION_FOLLOWING,
     ).toBeTruthy();
   });
 
@@ -154,12 +165,46 @@ describe("ColumnPanel", () => {
     );
 
     const position = screen.getByRole("button", { name: "Move Room: position 1 of 2" });
-    const hide = screen.getByRole("button", { name: "Hide Room" });
-    expect(position.compareDocumentPosition(hide) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-
     fireEvent.click(position);
     const anchored = screen.getByRole("menu").closest("[data-align]");
     expect(anchored).toHaveAttribute("data-align", "start");
+  });
+
+  it("labels every column of the list's grid", () => {
+    renderWithProviders(<Host />);
+
+    for (const label of ["Column", "Type", "Summary", "Actions"]) {
+      expect(screen.getByText(label)).toBeInTheDocument();
+    }
+  });
+
+  it("keeps the format and names the summary on a phone", () => {
+    const media = vi.spyOn(window, "matchMedia").mockImplementation(
+      (query: string) =>
+        ({
+          matches: query === "(max-width: 639px)" || query === "(pointer: coarse)",
+          media: query,
+          onchange: null,
+          addListener: () => undefined,
+          removeListener: () => undefined,
+          addEventListener: () => undefined,
+          removeEventListener: () => undefined,
+          dispatchEvent: () => false,
+        }) as MediaQueryList,
+    );
+    renderWithProviders(<Host />);
+
+    const room = screen
+      .getByRole("button", { name: "Hide Room" })
+      .closest("li") as HTMLElement;
+    // The chip rides the name line instead of a type column.
+    expect(within(room).getByText("Select")).toBeInTheDocument();
+    // The band control names itself where the header has no column for it.
+    expect(within(room).getByText("Summary")).toBeInTheDocument();
+    // A phone spends the width on rows, not on a header with one column.
+    expect(screen.queryByText("Column")).not.toBeInTheDocument();
+
+    media.mockRestore();
   });
 
   it("opens the property editor over the view from a row menu", async () => {
@@ -259,6 +304,39 @@ describe("ColumnPanel", () => {
     const shown = screen.getByRole("button", { name: "Hide Room" }).closest("li");
     expect(shown).not.toBeNull();
     expect(within(shown as HTMLElement).getByText("Select")).toBeInTheDocument();
+  });
+
+  it("sets a column's band measure from its own row", () => {
+    renderWithProviders(<Host />);
+
+    fireEvent.change(screen.getByLabelText("Summary for Bedroom"), {
+      target: { value: "checked" },
+    });
+
+    expect(lastPatch()).toEqual({ footer_summary: { bedroom: "checked" } });
+  });
+
+  it("turns a column's band cell off from its own row", () => {
+    renderWithProviders(<Host />);
+
+    fireEvent.change(screen.getByLabelText("Summary for Bedroom"), {
+      target: { value: "off" },
+    });
+
+    expect(lastPatch()).toEqual({ footer_hidden: ["bedroom"] });
+  });
+
+  it("restores a turned-off band cell to the format's default", () => {
+    renderWithProviders(<Host />);
+
+    fireEvent.change(screen.getByLabelText("Summary for Bedroom"), {
+      target: { value: "off" },
+    });
+    fireEvent.change(screen.getByLabelText("Summary for Bedroom"), {
+      target: { value: "" },
+    });
+
+    expect(lastPatch()).toEqual({ footer_hidden: [], footer_summary: {} });
   });
 });
 

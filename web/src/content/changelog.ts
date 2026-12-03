@@ -85,11 +85,55 @@ export const CHANGELOG: ChangelogEntry[] = [
           },
           {
             lead: "Totals in the pivot",
-            body: "Every pivot prints a totals row and a totals column beside its cells.",
+            body: "A pivot split by two selects prints a totals row and a totals column beside its cells.",
           },
           {
             lead: "One measure per pivot",
             body: "A pivot's cells count records until its view names a measure property; every cell is read-only.",
+          },
+          {
+            lead: "Pivot settings",
+            body: "A pivot's rows, columns and measure are editable in view settings, so a missing reference is repaired without recreating the view.",
+          },
+          {
+            lead: "A pivot in one pass",
+            body: "The new view form carries a pivot's columns and measure beside its rows.",
+          },
+          {
+            lead: "Tree settings",
+            body: "A tree's parent relation is editable in view settings.",
+          },
+          {
+            lead: "Timeline settings",
+            body: "A timeline's end date and lanes are editable in view settings.",
+          },
+          {
+            lead: "One margin in a one-column pivot",
+            body: "A pivot with no column select drops the totals column that repeated its single column.",
+          },
+          {
+            lead: "One settings panel",
+            body: "A view's columns and a table's summary band live in the view's general settings, and the separate Columns tab is gone.",
+          },
+          {
+            lead: "A column and its total together",
+            body: "Each column's row carries the total it prints in the band: off, or the measure its format offers.",
+          },
+          {
+            lead: "The columns list reads as a table",
+            body: "Each column row lines up under labels for its type, its band summary and its actions, and every summary select keeps one width.",
+          },
+          {
+            lead: "A column's type on a phone",
+            body: "A phone keeps each column's format chip beside its name instead of dropping the type.",
+          },
+          {
+            lead: "A column's total on a phone",
+            body: "Each summary control takes a labelled line of its own, and the header row that no longer has a column to name is gone.",
+          },
+          {
+            lead: "The columns list in a left hand",
+            body: "In left-hand mode the column rows mirror as one grid, so the name keeps its width and the actions sit at the thumb edge.",
           },
           {
             lead: "A tree of records",
@@ -114,6 +158,10 @@ export const CHANGELOG: ChangelogEntry[] = [
           {
             lead: "A create panel",
             body: "New view opens over the page in its own panel, so adding one no longer pushes the records down.",
+          },
+          {
+            lead: "A description for every view kind",
+            body: "The New view form says what the chosen kind shows and the question it is chosen to answer, so Pivot, Tree and Timeline are not bare names.",
           },
         ],
       },

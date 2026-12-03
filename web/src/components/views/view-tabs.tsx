@@ -19,6 +19,7 @@ import { useCreateView, useMoveView } from "@/api/queries";
 import { ThumbRow, useThumbHandedness } from "@/components/handedness";
 import type {
   CreateView,
+  Metric,
   PropertyDef,
   TypeDef,
   ViewDef,
@@ -31,6 +32,7 @@ import {
   TextField,
 } from "@/components/ui/controls";
 import { ViewPanel } from "@/components/ui/view-panel";
+import { MeasureEditor } from "@/components/views/measure-editor";
 import { readError } from "@/lib/display";
 import { cn } from "@/lib/cn";
 import { useCompactWidth } from "@/lib/media";
@@ -64,6 +66,42 @@ const KIND_LABELS: Record<ViewKind, string> = {
   pivot: "pivot",
   tree: "tree",
   timeline: "timeline",
+};
+
+/** What one kind shows, and the question it is chosen to answer. */
+const KIND_HELP: Record<ViewKind, { shows: string; use: string }> = {
+  table: {
+    shows: "A grid of records, one property per column.",
+    use: "Compare values, edit cells in place and total a column.",
+  },
+  board: {
+    shows: "Cards in one column per option of a select property.",
+    use: "Move work through stages such as Todo, Doing and Done.",
+  },
+  gallery: {
+    shows: "Large cards led by a picture or an option's tint.",
+    use: "Browse images, collections and visual material.",
+  },
+  calendar: {
+    shows: "Records placed on the day a date property names.",
+    use: "See what is due or planned on each day of a month.",
+  },
+  list: {
+    shows: "Title-led lines with each record's first saved properties.",
+    use: "Scan a queue and complete or open a record without leaving it.",
+  },
+  pivot: {
+    shows: "Records counted or measured where two select properties cross.",
+    use: "Compare groups, with totals down the side and across the foot.",
+  },
+  tree: {
+    shows: "Records nested under the parent their self-relation names.",
+    use: "Read a hierarchy and collapse the branches you do not need.",
+  },
+  timeline: {
+    shows: "Bars from one date property to another on a day ruler.",
+    use: "See when work overlaps and how long each span runs.",
+  },
 };
 
 export function viewKindIcon(kind: ViewKind) {
@@ -120,6 +158,8 @@ export function ViewTabs({
   const [parentProperty, setParentProperty] = useState("");
   const [endDateProperty, setEndDateProperty] = useState("");
   const [laneBy, setLaneBy] = useState("");
+  const [columnProperty, setColumnProperty] = useState("");
+  const [metric, setMetric] = useState<Metric | null>(null);
 
   const keyboardNav = useRef(false);
   const stripRef = useRef<HTMLDivElement | null>(null);
@@ -168,6 +208,8 @@ export function ViewTabs({
         : (dateProperties[0]?.key ?? ""),
     );
     setRowProperty(selectProperties[0]?.key ?? "");
+    setColumnProperty("");
+    setMetric(null);
     setParentProperty(parentProperties[0]?.key ?? "");
     setEndDateProperty("");
     setLaneBy("");
@@ -250,6 +292,12 @@ export function ViewTabs({
     }
     if (kind === "pivot" && rowProperty) {
       input.row_property = rowProperty;
+      if (columnProperty) {
+        input.column_property = columnProperty;
+      }
+      if (metric) {
+        input.metric = metric;
+      }
     }
     if (kind === "tree" && parentProperty) {
       input.parent_property = parentProperty;
@@ -430,7 +478,9 @@ export function ViewTabs({
           open={open}
           onOpenChange={setOpen}
           anchor={newViewRef}
-          popoverClassName="w-[30rem]"
+          // The form grows with the selected kind's explanation; cap it so the
+          // footer's Create action stays inside a short viewport.
+          popoverClassName="w-[30rem] max-h-[min(34rem,calc(100dvh-21rem))]"
           footer={
             <ThumbRow className="w-full items-center gap-2">
               <Button
@@ -491,6 +541,15 @@ export function ViewTabs({
                     {label}
                   </button>
                 ))}
+              </div>
+              <div
+                aria-live="polite"
+                className="rounded-[10px] border border-line bg-raised/30 px-2.5 py-2"
+              >
+                <p className="text-[13px] text-ink">{KIND_HELP[kind].shows}</p>
+                <p className="mt-0.5 text-data leading-[1.5] text-muted">
+                  {KIND_HELP[kind].use}
+                </p>
               </div>
             </div>
 
@@ -556,18 +615,39 @@ export function ViewTabs({
             missingPivot ? (
               <p className="max-w-[62ch] border-l border-warning pl-3 text-[13px] text-warning">
                 A pivot needs a select property to row the grid by. Add one to this type
-                in Types & properties first.
+                in Types &amp; properties first.
               </p>
             ) : (
-              <SelectField
-                label="Pivot rows by"
-                value={rowProperty}
-                options={selectProperties.map((property) => ({
-                  value: property.key,
-                  label: property.name,
-                }))}
-                onValueChange={setRowProperty}
-              />
+              <div className="grid gap-3">
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <SelectField
+                    label="Pivot rows by"
+                    value={rowProperty}
+                    options={selectProperties.map((property) => ({
+                      value: property.key,
+                      label: property.name,
+                    }))}
+                    onValueChange={setRowProperty}
+                  />
+                  <SelectField
+                    label="Columns"
+                    value={columnProperty}
+                    options={[
+                      { value: "", label: "No columns (one column)" },
+                      ...selectProperties.map((property) => ({
+                        value: property.key,
+                        label: property.name,
+                      })),
+                    ]}
+                    onValueChange={setColumnProperty}
+                  />
+                </div>
+                <MeasureEditor
+                  properties={properties}
+                  value={metric}
+                  onChange={setMetric}
+                />
+              </div>
             )
           ) : null}
 

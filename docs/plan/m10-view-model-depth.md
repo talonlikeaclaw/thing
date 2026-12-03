@@ -1,11 +1,12 @@
 # M10 — View model depth, v0.10.0
 
-Target: workspace `0.10.0`, on-disk `schema: 9`. Eleven checkpoints, one per turn under the
-AGENTS delivery protocol. Written 2026-12-01.
+Target: workspace `0.10.0`, on-disk `schema: 9`. Thirteen checkpoints, one per turn under the
+AGENTS delivery protocol. Written 2026-12-01; the 6.5 and 6.6 patches were added 2026-12-02 after
+the first six landed.
 
-**Status: in progress at schema 9; checkpoints 1–6 landed.** The roadmap's M10 entry
+**Status: in progress at schema 9; checkpoints 1–6.5 landed.** The roadmap's M10 entry
 ([`docs/ROADMAP.md`](../ROADMAP.md)) names the scope; this file is the execution spec for it.
-Checkpoints 1–11 are implemented later, one per turn, each ending uncommitted.
+Checkpoints 1–13 are implemented later, one per turn, each ending uncommitted.
 
 ## Working agreement — AGENTS.md is binding
 
@@ -98,8 +99,10 @@ across types cannot be saved.
    absent means `{kind: rows, property: title}`). `metric.kind` must satisfy the existing
    `SummaryKind::fits` (`model.rs:361`) for the resolved format, and `title` accepts only `rows` —
    the footer's exact rule. A pivot carries no `columns`, `widths` or footer fields. Row and column
-   order follow option order with a trailing "No value"; a totals row and a totals column always
-   render. A cell is read-only; click-through is deliberately not in `0.10.0`.
+   order follow option order with a trailing "No value". A totals row always renders; a totals
+   column renders only when `column_property` splits the grid, because the one-column
+   "All records" grid would print the same margin twice. A cell is read-only; click-through is
+   deliberately not in `0.10.0`.
 5. **Tree grammar.** `parent_property` (required) names a single — not `multi` — `relation` member
    whose `target_type` is this type. Roots are rows with no parent value, or whose parent is outside
    the filtered row set; a cycle renders its members at root level. Cycles are render-time only —
@@ -422,7 +425,8 @@ before the file is written.
 - `timeline-view.tsx`: a day-granularity ruler in the space's zone, bars from `date_property` to
   `end_date_property` (or one day), optional lanes from `group_by`, horizontal scroll.
 - `pivot-view.tsx`: option-order rows and columns with a trailing "No value", cells computed
-  through `lib/aggregate`, a totals row and a totals column; cells are read-only.
+  through `lib/aggregate`, a totals row always and a totals column only when a column property
+  splits the grid; cells are read-only.
 - `table-view.tsx` and `board-view.tsx`/`gallery-view.tsx` render `rules` as `data-tone` on the row
   or card. `row_height` steps table/list padding; the coarse-pointer 44 px floor wins. `pinned`
   stacks sticky left offsets after the title.
@@ -598,6 +602,68 @@ footer over the same rows; a record with no value lands in "No value"; no cell i
 
 **Files:** `web/src/components/views/pivot-view.tsx` (+ test), `web/src/components/views/
 view-sheet.tsx`, `web/src/content/changelog.ts`.
+
+### Checkpoint 6.5 — View settings depth
+
+Web only, schema 9, no route or format change; `UpdateView` already accepts every field.
+
+- `web/src/components/views/view-settings.tsx` gains one per-kind block in the General panel:
+  - **Pivot**: Rows, Columns, Measure (record count or a property) and Summary (the measure's
+    kind), writing `row_property`, `column_property: null` and `metric: null` on clear.
+  - **Tree**: Parent relation, writing `parent_property`, refusing an empty choice.
+  - **Timeline**: Date property, End date property and Lanes, matching the create form.
+- `web/src/components/views/view-tabs.tsx`: the pivot's create form gains the same Columns,
+  Measure and Summary fields, so a two-select pivot with a measure is creatable without the API.
+- The measure authoring is one shared component — record count or a stored property, with the
+  summary choices the format offers — reused by the create form and the General panel.
+- `web/src/components/views/pivot-view.tsx`: the totals column renders only when a column property
+  splits the grid; the one-column grid keeps its rows and totals row without the duplicate margin.
+- `SETTINGS_BLURB` and the sheet's copy name what each panel now edits.
+- Tests pin the create payloads, the PATCH bodies, the totals-column rule and a recovered
+  missing reference; a browser pass edits a pivot, a tree and a timeline in place.
+
+**Acceptance:** a pivot over two selects with a sum measure is creatable and editable through the
+sheet alone; changing a tree's parent or a timeline's dates repairs the view without a reload; the
+one-column pivot no longer prints an "All records" column beside an identical "Total" column.
+
+**Files:** `web/src/components/views/{view-settings,view-tabs,pivot-view}.tsx` (+ tests),
+the new shared measure authoring component, `web/src/components/views/view-sheet.tsx`,
+`web/src/content/changelog.ts`.
+
+### Checkpoint 6.6 — Property management UX
+
+Web only, schema 9, no route or format change. The audit covers every stored format: text, number,
+checkbox, date, datetime, select, multi-select, url, email, relation, recurrence, file, image,
+attachments and member.
+
+- **The view column is a choice, not a side effect.** `add-property.tsx` asks "Show in this view"
+  only when the view carries columns (table, list, tree), on by default for a table and off for
+  the others, and skips the view stage otherwise; `object-panel.tsx` stops silently adding a
+  table column after a record-page add.
+- **Select options at creation.** The add sheet carries the existing `OptionEditor` for
+  select and multi-select, sending `optionInputs` with the create; the schema page's create form
+  and the add sheet no longer diverge.
+- **The format grid has no orphan.** The fifteen stored format cards fill their last row at every
+  width, and choosing a format brings the configuration beneath it — display, validation, options,
+  relation or membership — into view.
+- **Generated and calculated read as what they are.** `manage-properties.tsx` renders schedule
+  keys as locked rows with a plain sentence and no blank gap where Edit and Remove would sit,
+  and keeps formula and rollup properties in the editable list with their kind beside the format.
+- The audit produces one format matrix — which fields each format needs, which are optional, what
+  a new record defaults to, and what stays editable after values exist — and the add sheet, the
+  schema page and the property editor follow it.
+- Tests pin the view-column choice and its absence on non-column kinds, options in the create
+  payload, the orphan-free grid, the post-format focus and the locked generated row; a browser
+  pass over every format.
+
+**Acceptance:** adding a property from a board, gallery, calendar, pivot or timeline view never
+writes that view's columns; a select property is created with its options in one pass; the format
+grid's last row is full at 390, 768 and 1440; every generated row reads as locked rather than
+misaligned.
+
+**Files:** `web/src/components/{add-property,manage-properties,object-panel}.tsx` (+ tests),
+`web/src/components/schema/{computed-fields,option-editor,property-editor,property-list}.tsx`
+(+ tests), `web/src/lib/schema.ts`, `web/src/content/changelog.ts`.
 
 ### Checkpoint 7 — Table craft
 

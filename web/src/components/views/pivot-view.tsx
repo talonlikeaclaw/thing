@@ -31,8 +31,10 @@ function laneKey(lane: BoardLane): string {
  * A pivot: records counted or measured at the crossing of two select
  * properties. Rows and columns follow their options' saved order, a trailing
  * "No value" lane holds the records that leave one unset, and the totals row
- * and column summarise the same rows the table's footer would. A cell is text:
- * the grid never edits a record.
+ * and column summarise the same rows the table's footer would — the totals
+ * column only when a second select splits the grid, because a one-column
+ * pivot would print its single margin twice. A cell is text: the grid never
+ * edits a record.
  */
 export function PivotView({
   timeZone,
@@ -104,6 +106,9 @@ export function PivotView({
   const columnLanes: BoardLane[] = column
     ? groupRows(rows, column)
     : [{ key: "", label: "All records", rows, noValue: false }];
+  // A totals column repeats the one "All records" column's margins, so it
+  // renders only when a column property actually splits the grid.
+  const splitByColumn = column !== undefined;
 
   // The measure: absent means a row count, and a measure property that no
   // longer resolves falls back to that count rather than blanking the grid.
@@ -193,12 +198,14 @@ export function PivotView({
                   </span>
                 </th>
               ))}
-              <th
-                scope="col"
-                className="border-l rule bg-raised px-3 py-2 text-right"
-              >
-                <span className="label">Total</span>
-              </th>
+              {splitByColumn ? (
+                <th
+                  scope="col"
+                  className="border-l rule bg-raised px-3 py-2 text-right"
+                >
+                  <span className="label">Total</span>
+                </th>
+              ) : null}
             </tr>
           </thead>
           <tbody>
@@ -235,13 +242,15 @@ export function PivotView({
                       </td>
                     );
                   })}
-                  <td
-                    aria-label={rowSummary.long}
-                    title={rowSummary.long}
-                    className="border-l rule px-3 py-2 text-right font-mono text-[13px] tnum text-ink"
-                  >
-                    {rowSummary.short}
-                  </td>
+                  {splitByColumn ? (
+                    <td
+                      aria-label={rowSummary.long}
+                      title={rowSummary.long}
+                      className="border-l rule px-3 py-2 text-right font-mono text-[13px] tnum text-ink"
+                    >
+                      {rowSummary.short}
+                    </td>
+                  ) : null}
                 </tr>
               );
             })}
@@ -270,13 +279,15 @@ export function PivotView({
                   </td>
                 );
               })}
-              <td
-                aria-label={grandSummary.long}
-                title={grandSummary.long}
-                className="border-l rule bg-surface px-3 py-2 text-right font-mono text-[13px] tnum text-ink"
-              >
-                {grandSummary.short}
-              </td>
+              {splitByColumn ? (
+                <td
+                  aria-label={grandSummary.long}
+                  title={grandSummary.long}
+                  className="border-l rule bg-surface px-3 py-2 text-right font-mono text-[13px] tnum text-ink"
+                >
+                  {grandSummary.short}
+                </td>
+              ) : null}
             </tr>
           </tfoot>
         </table>

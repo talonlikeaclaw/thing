@@ -1,7 +1,6 @@
 import { Dialog } from "@base-ui/react/dialog";
 import {
   ArrowUpDown,
-  Columns3,
   FileSpreadsheet,
   Plus,
   Settings2,
@@ -20,24 +19,16 @@ import { viewKindIcon, viewKindLabel } from "@/components/views/view-tabs";
 import { cn } from "@/lib/cn";
 
 /** Every surface the one View sheet can show. */
-export type ViewSheetPanel = "columns" | "sort" | "settings" | "save" | "data";
+export type ViewSheetPanel = "sort" | "settings" | "save" | "data";
 
 /**
- * The panels this reader may open, in the strip's reading order: the view's own
- * page first, then the two that shape it, then the two that create or move data.
- * A calendar, pivot and timeline have no columns to order, and a viewer keeps
- * Sort and Data.
+ * The panels this reader may open, in the strip's reading order: the view's
+ * own page first — it carries the columns — then the two that create or move
+ * data. A viewer keeps Sort and Data.
  */
 export function viewSheetPanels(canEdit: boolean, kind: ViewKind): ViewSheetPanel[] {
-  const hasColumns =
-    kind === "table" ||
-    kind === "board" ||
-    kind === "gallery" ||
-    kind === "list" ||
-    kind === "tree";
   return [
     ...(canEdit ? (["settings"] as const) : []),
-    ...(canEdit && hasColumns ? (["columns"] as const) : []),
     ...(kind !== "calendar" ? (["sort"] as const) : []),
     ...(canEdit ? (["save"] as const) : []),
     "data",
@@ -61,7 +52,7 @@ interface ViewSheetProps {
 
 interface PanelCopy {
   label: string;
-  icon: typeof Columns3;
+  icon: typeof ArrowUpDown;
   /** The panel's own heading, one step more specific than its tab. */
   title: string;
   blurb: string;
@@ -70,12 +61,6 @@ interface PanelCopy {
 }
 
 const PANELS: Record<ViewSheetPanel, PanelCopy> = {
-  columns: {
-    label: "Columns",
-    icon: Columns3,
-    title: "Shown columns",
-    blurb: "What the records show, and the order they read in.",
-  },
   sort: {
     label: "Sort",
     icon: ArrowUpDown,
@@ -86,7 +71,7 @@ const PANELS: Record<ViewSheetPanel, PanelCopy> = {
     label: "General",
     icon: Settings2,
     title: "View details",
-    blurb: "The view's name and its default.",
+    blurb: "The view's name, its default and its kind's own settings.",
   },
   save: {
     label: "Save as view",
@@ -107,20 +92,19 @@ const PANELS: Record<ViewSheetPanel, PanelCopy> = {
  * The writes this sheet makes land as they happen, so no panel of it carries a
  * Save; the footer says so once, for the three panels that edit in place.
  */
-/** The General panel holds one kind-specific control, and says which. */
+/** The General panel's blurb names what its kind edits, columns included. */
 const SETTINGS_BLURB: Record<ViewKind, string> = {
-  table: "The view's name, its default, grouping, density and summary band.",
-  board: "The view's name, its default, and the property the columns group by.",
-  gallery: "The view's name, its default, and the cover each tile leads with.",
+  table: "The view's name, its default, columns, grouping, density and the summary band.",
+  board: "The view's name, its default, columns and the property the lanes group by.",
+  gallery: "The view's name, its default, columns and the cover each tile leads with.",
   calendar: "The view's name, its default, and the date it plots.",
-  list: "The view's name, its default, grouping and row density.",
-  pivot: "The view's name and its default.",
-  tree: "The view's name and its default.",
-  timeline: "The view's name and its default.",
+  list: "The view's name, its default, columns, grouping and row density.",
+  pivot: "The view's name, its default, and the rows, columns and measure the grid crosses.",
+  tree: "The view's name, its default, columns and the relation it branches on.",
+  timeline: "The view's name, its default, and the dates and lanes it plots.",
 };
 
 const LIVE_PANEL: Record<ViewSheetPanel, boolean> = {
-  columns: true,
   sort: true,
   settings: true,
   save: false,
@@ -154,7 +138,7 @@ export function ViewSheet({
 
   const meta = [
     `${viewKindLabel(kind)} view`,
-    available.includes("columns") && counts.columns > 0
+    counts.columns > 0
       ? `${counts.columns} ${counts.columns === 1 ? "column" : "columns"}`
       : null,
     available.includes("sort") && counts.sorts > 0
@@ -253,12 +237,7 @@ export function ViewSheet({
                 const entry = PANELS[value];
                 const { label, icon: Icon } = entry;
                 const selected = panel === value;
-                const count =
-                  value === "columns"
-                    ? counts.columns
-                    : value === "sort"
-                      ? counts.sorts
-                      : 0;
+                const count = value === "sort" ? counts.sorts : 0;
                 return (
                   <span key={value} role="none" className="flex shrink-0 items-center">
                     {entry.creation ? (

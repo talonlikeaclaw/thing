@@ -503,11 +503,13 @@ usability move ahead of search.
   note favicon with the product's 2 × 2 ledger mark, a theme-aware SVG plus apple-touch and manifest
   icons. The Night Glass materials, the record sheet, the table model and the day grammar do not
   change.
-- **M10 — View model depth.** **Planned** at `0.10.0`, schema 9, eleven checkpoints; spec:
+- **M10 — View model depth.** **Planned** at `0.10.0`, schema 9, thirteen checkpoints; spec:
   [`docs/plan/m10-view-model-depth.md`](plan/m10-view-model-depth.md) (written 2026-12-01).
   List, pivot, tree-over-a-self-relation and timeline views; grouping in table and list;
   conditional formatting as saved view rules; row height and pinned columns; record layout;
-  relation preview configuration; and saved cross-type queries. Persisted aggregations moved to
+  relation preview configuration; and saved cross-type queries. The 6.5 and 6.6 patches added
+  2026-12-02 make the new kinds' settings editable after creation and give property management
+  its UX pass. Persisted aggregations moved to
   M9 with the table's summary band; the rest of view depth stays here.
   - **M10.1 — Charts and overview.** `0.10.1`, schema 9. Chart view kinds (bar, line, pie), metric
     blocks, and a space overview composed of pinned views — not a freeform block canvas.

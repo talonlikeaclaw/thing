@@ -2,21 +2,16 @@ import { Check } from "lucide-react";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 
 import { useDeleteView, useSetDefaultView, useUpdateView } from "@/api/queries";
-import type { PropertyDef, SummaryKind, TypeDef, ViewDef } from "@/api/types";
+import type { PropertyDef, TypeDef, ViewDef } from "@/api/types";
 import { ThumbRow } from "@/components/handedness";
 import { Button, SelectField, TextField } from "@/components/ui/controls";
 import { useToast } from "@/components/ui/toast";
+import { ColumnPanel } from "@/components/views/column-panel";
+import { MeasureEditor } from "@/components/views/measure-editor";
 import { RulesEditor } from "@/components/views/rules-editor";
-import { summaryChoices, summaryFixedLabel } from "@/lib/aggregate";
 import { readError } from "@/lib/display";
-import { TITLE_COLUMN_KEY } from "@/lib/grid";
 import { keyFromName } from "@/lib/schema";
-import {
-  footerHiddenWith,
-  footerSummaryWith,
-  isCoverFormat,
-  MAX_PINNED,
-} from "@/lib/views";
+import { isCoverFormat, MAX_PINNED } from "@/lib/views";
 
 interface ViewSettingsProps {
   spaceId: string;
@@ -25,6 +20,8 @@ interface ViewSettingsProps {
   properties: PropertyDef[];
   /** The space zone's today, for a rule's date shortcuts. */
   today: string;
+  /** Opens the add-property dialog shared with the type page. */
+  onAddProperty: () => void;
   onClose: () => void;
   onDeleted: (nextViewKey: string) => void;
 }
@@ -61,9 +58,10 @@ function Block({
 }
 
 /**
- * The General panel of the one View sheet: the view's name, its default, the
- * summary band and its deletion. Every write lands as it is made, so there is
- * no Save; the sheet's footer says so once.
+ * The General panel of the one View sheet: the view's name, its default, its
+ * columns and the summary band, the kind's own controls, and its deletion.
+ * Every write lands as it is made, so there is no Save; the sheet's footer
+ * says so once.
  */
 export function ViewSettings({
   spaceId,
@@ -71,6 +69,7 @@ export function ViewSettings({
   view,
   properties,
   today,
+  onAddProperty,
   onClose,
   onDeleted,
 }: ViewSettingsProps) {
@@ -111,32 +110,57 @@ export function ViewSettings({
     view.kind === "gallery" &&
     view.cover !== undefined &&
     (coverProperty === undefined || !isCoverFormat(coverProperty.format));
+  const parentProperties = properties.filter(
+    (property) =>
+      property.format === "relation" &&
+      !property.multi &&
+      property.target_type === type.key,
+  );
+  const rowProperty = properties.find((property) => property.key === view.row_property);
+  const rowProblem =
+    view.kind === "pivot" &&
+    view.row_property !== undefined &&
+    rowProperty?.format !== "select";
+  const columnProperty = properties.find(
+    (property) => property.key === view.column_property,
+  );
+  const columnProblem =
+    view.kind === "pivot" &&
+    view.column_property !== undefined &&
+    columnProperty?.format !== "select";
+  const measureProperty =
+    view.metric && view.metric.property !== "title"
+      ? properties.find((property) => property.key === view.metric?.property)
+      : undefined;
+  const measureProblem =
+    view.kind === "pivot" &&
+    view.metric !== undefined &&
+    view.metric.property !== "title" &&
+    measureProperty === undefined;
+  const parentProblem =
+    view.kind === "tree" &&
+    view.parent_property !== undefined &&
+    !parentProperties.some((property) => property.key === view.parent_property);
+  const timelineDateProperty = properties.find(
+    (property) => property.key === view.date_property,
+  );
+  const timelineDateProblem =
+    view.kind === "timeline" &&
+    view.date_property !== undefined &&
+    timelineDateProperty?.format !== "date";
+  const endDateProblem =
+    view.kind === "timeline" &&
+    view.end_date_property !== undefined &&
+    !dateProperties.some((property) => property.key === view.end_date_property);
+  const laneProblem =
+    view.kind === "timeline" &&
+    view.group_by !== undefined &&
+    !selectProperties.some((property) => property.key === view.group_by);
 
   useEffect(() => {
     setName(view.name);
     setConfirming(false);
   }, [view.key, view.name]);
-
-  // Every shown column can be summarised; the denylist is what turns one off.
-  // A column whose property is gone has no cell to write, so it is left out.
-  const summarisedColumns = view.columns.flatMap((key) => {
-    const title = key === TITLE_COLUMN_KEY;
-    const property = title
-      ? undefined
-      : properties.find((entry) => entry.key === key);
-    if (!title && property === undefined) {
-      return [];
-    }
-    return [
-      {
-        key,
-        label: property?.name ?? "Title",
-        choices: summaryChoices(property?.format, title),
-        fixed: summaryFixedLabel(property?.format, title),
-      },
-    ];
-  });
-  const hiddenSummaries = view.footer_hidden ?? [];
 
   function rename(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -207,6 +231,44 @@ export function ViewSettings({
         }
       />
 
+      {view.columns.length > 0 ? (
+        <Block
+          title="Columns"
+          blurb={
+            view.kind === "table"
+              ? "What the records show, and the order they read in. With the band on, each column also totals under the records; the number's currency and decimals come from the property."
+              : "What the records show, and the order they read in."
+          }
+          action={
+            view.kind === "table" ? (
+              <label className="flex shrink-0 cursor-pointer items-center gap-1.5 text-[13px] text-ink">
+                <input
+                  type="checkbox"
+                  checked={view.footer !== false}
+                  disabled={update.isPending}
+                  className="h-4 w-4 shrink-0 accent-[var(--color-accent)] pointer-coarse:h-5 pointer-coarse:w-5"
+                  onChange={(event) =>
+                    update.mutate({ footer: event.target.checked ? null : false })
+                  }
+                />
+                Summary band
+              </label>
+            ) : undefined
+          }
+        >
+          <ColumnPanel
+            spaceId={spaceId}
+            typeKey={type.key}
+            view={view}
+            properties={properties}
+            disabled={update.isPending}
+            canEdit
+            onPatch={(change) => update.mutate(change)}
+            onAddProperty={onAddProperty}
+          />
+        </Block>
+      ) : null}
+
       {view.kind === "table" || view.kind === "list" ? (
         <Block
           title="Rows"
@@ -268,100 +330,6 @@ export function ViewSettings({
               disabled={update.isPending}
               hint="Pinned columns stay beside the title while the rest scroll sideways."
             />
-          ) : null}
-        </Block>
-      ) : null}
-
-      {view.kind === "table" ? (
-        <Block>
-          <label className="flex cursor-pointer items-start justify-between gap-3">
-            <span className="min-w-0">
-              <span className="block text-[13px] font-medium text-ink">Summary band</span>
-              <span className="mt-0.5 block text-data leading-[1.5] text-muted">
-                A row under the records that totals each column. Each view chooses its
-                own measure; the number&apos;s currency and decimals come from the
-                property.
-              </span>
-            </span>
-            <input
-              type="checkbox"
-              checked={view.footer !== false}
-              disabled={update.isPending}
-              className="mt-0.5 h-4 w-4 shrink-0 accent-[var(--color-accent)] pointer-coarse:h-5 pointer-coarse:w-5"
-              onChange={(event) =>
-                update.mutate({ footer: event.target.checked ? null : false })
-              }
-            />
-          </label>
-
-          {view.footer !== false ? (
-            <div className="mt-1 border-l border-line pl-3">
-              <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 pb-1">
-                <span className="label">Column</span>
-                <span className="label text-right">Summary</span>
-              </div>
-              <ul>
-                {summarisedColumns.map((column) => {
-                  const off = hiddenSummaries.includes(column.key);
-                  return (
-                    <li
-                      key={column.key}
-                      className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 border-b rule py-1 last:border-b-0"
-                    >
-                      <label className="flex min-h-8 min-w-0 items-center gap-2 text-[13px] text-ink pointer-coarse:min-h-11">
-                        <input
-                          type="checkbox"
-                          aria-label={`Summarise ${column.label}`}
-                          checked={!off}
-                          disabled={update.isPending}
-                          className="h-4 w-4 shrink-0 accent-[var(--color-accent)] pointer-coarse:h-5 pointer-coarse:w-5"
-                          onChange={(event) => {
-                            update.mutate({
-                              footer_hidden: footerHiddenWith(
-                                view,
-                                column.key,
-                                event.target.checked,
-                              ),
-                            });
-                          }}
-                        />
-                        <span className="truncate">{column.label}</span>
-                      </label>
-                      {column.choices.length > 1 ? (
-                        <select
-                          aria-label={`Summary for ${column.label}`}
-                          value={view.footer_summary?.[column.key] ?? ""}
-                          disabled={update.isPending || off}
-                          className="h-8 shrink-0 rounded-[10px] border border-line-interactive/70 bg-raised/40 px-2 text-data text-ink transition-colors hover:border-line-strong focus:border-accent disabled:opacity-50 pointer-coarse:h-11 pointer-coarse:text-[14px]"
-                          onChange={(event) => {
-                            update.mutate({
-                              footer_summary: footerSummaryWith(
-                                view,
-                                column.key,
-                                event.target.value as SummaryKind,
-                              ),
-                            });
-                          }}
-                        >
-                          {column.choices.map((choice) => (
-                            <option key={choice.value} value={choice.value}>
-                              {choice.label}
-                            </option>
-                          ))}
-                        </select>
-                      ) : (
-                        <span className="pr-2 font-mono text-[11px] text-faint">
-                          {column.fixed ?? column.choices[0]?.label ?? "—"}
-                        </span>
-                      )}
-                    </li>
-                  );
-                })}
-              </ul>
-              <p className="mt-2 text-data leading-[1.5] text-muted">
-                A column you leave off keeps its place and reads blank in the band.
-              </p>
-            </div>
           ) : null}
         </Block>
       ) : null}
@@ -485,6 +453,185 @@ export function ViewSettings({
               The saved date property{" "}
               <span className="font-mono">{view.date_property}</span> no longer exists.
               Choose another one here.
+            </p>
+          ) : null}
+        </Block>
+      ) : null}
+
+      {view.kind === "pivot" ? (
+        <Block
+          title="Pivot grid"
+          blurb="The select properties the rows and columns cross, and what each cell prints."
+        >
+          <SelectField
+            label="Rows"
+            value={view.row_property ?? ""}
+            options={selectProperties.map((property) => ({
+              value: property.key,
+              label: property.name,
+            }))}
+            onValueChange={(next) => {
+              if (next) {
+                update.mutate({ row_property: next });
+              }
+            }}
+            disabled={update.isPending}
+            hint={
+              selectProperties.length === 0
+                ? "Add a select property in Types & properties first."
+                : undefined
+            }
+          />
+          {rowProblem ? (
+            <p className="border-l border-warning pl-3 text-data text-warning">
+              The saved row property{" "}
+              <span className="font-mono">{view.row_property}</span>{" "}
+              {rowProperty ? "is not a select property." : "no longer exists."} Choose
+              another one here.
+            </p>
+          ) : null}
+          <SelectField
+            label="Columns"
+            value={view.column_property ?? ""}
+            options={[
+              { value: "", label: "No columns (one column)" },
+              ...selectProperties.map((property) => ({
+                value: property.key,
+                label: property.name,
+              })),
+            ]}
+            onValueChange={(next) => update.mutate({ column_property: next || null })}
+            disabled={update.isPending}
+          />
+          {columnProblem ? (
+            <p className="border-l border-warning pl-3 text-data text-warning">
+              The saved column property{" "}
+              <span className="font-mono">{view.column_property}</span>{" "}
+              {columnProperty ? "is not a select property." : "no longer exists."} The
+              pivot reads as one column until you choose another.
+            </p>
+          ) : null}
+          <MeasureEditor
+            properties={properties}
+            value={view.metric ?? null}
+            disabled={update.isPending}
+            onChange={(metric) => update.mutate({ metric })}
+          />
+          {measureProblem ? (
+            <p className="border-l border-warning pl-3 text-data text-warning">
+              The saved measure property{" "}
+              <span className="font-mono">{view.metric?.property}</span> no longer
+              exists. Cells count the records until you choose another.
+            </p>
+          ) : null}
+        </Block>
+      ) : null}
+
+      {view.kind === "tree" ? (
+        <Block
+          title="Branches"
+          blurb="The single relation to this same type that parents each row."
+        >
+          {parentProperties.length === 0 ? (
+            <p className="max-w-[62ch] border-l border-warning pl-3 text-data text-warning">
+              A tree needs a single relation to this same type. Add one in Types
+              &amp; properties first.
+            </p>
+          ) : (
+            <SelectField
+              label="Parent relation"
+              value={view.parent_property ?? ""}
+              options={parentProperties.map((property) => ({
+                value: property.key,
+                label: property.name,
+              }))}
+              onValueChange={(next) => {
+                if (next) {
+                  update.mutate({ parent_property: next });
+                }
+              }}
+              disabled={update.isPending}
+            />
+          )}
+          {parentProblem ? (
+            <p className="border-l border-warning pl-3 text-data text-warning">
+              The saved parent relation{" "}
+              <span className="font-mono">{view.parent_property}</span> no longer names
+              a single relation to this type. Choose another one here.
+            </p>
+          ) : null}
+        </Block>
+      ) : null}
+
+      {view.kind === "timeline" ? (
+        <Block
+          title="Timeline dates"
+          blurb="The date a bar starts, the date it ends, and the select its lanes group by."
+        >
+          <SelectField
+            label="Date property"
+            value={view.date_property ?? ""}
+            options={dateProperties.map((property) => ({
+              value: property.key,
+              label: property.name,
+            }))}
+            onValueChange={(next) => {
+              if (next) {
+                update.mutate({ date_property: next });
+              }
+            }}
+            disabled={update.isPending}
+            hint={
+              dateProperties.length === 0
+                ? "Add a date property in Types & properties first."
+                : undefined
+            }
+          />
+          {timelineDateProblem ? (
+            <p className="border-l border-warning pl-3 text-data text-warning">
+              The saved date property{" "}
+              <span className="font-mono">{view.date_property}</span>{" "}
+              {timelineDateProperty ? "is not a date property." : "no longer exists."}{" "}
+              Choose another one here.
+            </p>
+          ) : null}
+          <SelectField
+            label="End date property"
+            value={view.end_date_property ?? ""}
+            options={[
+              { value: "", label: "No end date (one day)" },
+              ...dateProperties.map((property) => ({
+                value: property.key,
+                label: property.name,
+              })),
+            ]}
+            onValueChange={(next) => update.mutate({ end_date_property: next || null })}
+            disabled={update.isPending}
+          />
+          {endDateProblem ? (
+            <p className="border-l border-warning pl-3 text-data text-warning">
+              The saved end date property{" "}
+              <span className="font-mono">{view.end_date_property}</span> no longer
+              exists. Bars read as single days until you choose another.
+            </p>
+          ) : null}
+          <SelectField
+            label="Lanes"
+            value={view.group_by ?? ""}
+            options={[
+              { value: "", label: "No lanes" },
+              ...selectProperties.map((property) => ({
+                value: property.key,
+                label: property.name,
+              })),
+            ]}
+            onValueChange={(next) => update.mutate({ group_by: next || null })}
+            disabled={update.isPending}
+          />
+          {laneProblem ? (
+            <p className="border-l border-warning pl-3 text-data text-warning">
+              The saved lane property <span className="font-mono">{view.group_by}</span>{" "}
+              no longer exists. Choose another one here.
             </p>
           ) : null}
         </Block>

@@ -5,3 +5,8 @@ data/
 .env
 .DS_Store
 web/tsconfig.tsbuildinfo
+
+# Machine-local Impeccable installs and consent.
+.agents/
+.codex/
+.impeccable/config.local.json

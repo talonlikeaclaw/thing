@@ -39,7 +39,6 @@ import type {
   PropertyDef,
   Sort,
   TypeDef,
-  UpdateView,
   Uuid,
   WriteResult,
 } from "@/api/types";
@@ -60,7 +59,6 @@ import { PageHeader } from "@/components/ui/page";
 import { useToast } from "@/components/ui/toast";
 import { BoardView } from "@/components/views/board-view";
 import { CalendarView } from "@/components/views/calendar-view";
-import { ColumnPanel } from "@/components/views/column-panel";
 import { DataPanel } from "@/components/views/data-panel";
 import { GalleryView } from "@/components/views/gallery-view";
 import { ListView } from "@/components/views/list-view";
@@ -293,15 +291,6 @@ export function TypeTable({
     } else {
       toast.showToast(readError(error), "danger");
     }
-  }
-
-  function reportLayout(error: unknown) {
-    report(error);
-    void client.invalidateQueries({ queryKey: queryKeys.type(spaceId, type.key) });
-  }
-
-  function writeLayout(change: UpdateView) {
-    layout.mutate(change, { onError: reportLayout });
   }
 
   /**
@@ -1064,23 +1053,6 @@ export function TypeTable({
                 onChange={setSorts}
               />
             ),
-          columns:
-            canEdit && viewPanels.includes("columns") ? (
-              <ColumnPanel
-                spaceId={spaceId}
-                typeKey={type.key}
-                id="view-sheet-columns"
-                view={view}
-                properties={properties}
-                disabled={layout.isPending}
-                canEdit={canEdit}
-                onPatch={writeLayout}
-                onAddProperty={() => {
-                  closeView();
-                  setAddPropertyOpen(true);
-                }}
-              />
-            ) : null,
           settings: canEdit ? (
             <ViewSettings
               spaceId={spaceId}
@@ -1088,6 +1060,10 @@ export function TypeTable({
               view={view}
               properties={properties}
               today={today}
+              onAddProperty={() => {
+                closeView();
+                setAddPropertyOpen(true);
+              }}
               onClose={closeView}
               onDeleted={(key) => {
                 selectView(key);

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-11-30T12:00:00Z",
+  "generatedAt": "2026-12-03T00:00:00Z",
   "title": "Design System: thing",
   "extensions": {
     "colorMeta": {
@@ -231,7 +231,7 @@
       },
       "line-interactive": {
         "role": "neutral",
-        "displayName": "line-interactive",
+        "displayName": "Field Edge",
         "tonalRamp": [
           "oklch(15% 0.03 150)",
           "oklch(26% 0.03 150)",
@@ -275,6 +275,81 @@
         "role": "custom",
         "displayName": "Glass Edge",
         "canonical": "rgba(255,255,255,0.12)",
+        "tonalRamp": []
+      },
+      "chrome-muted": {
+        "role": "neutral",
+        "displayName": "Chrome Muted",
+        "canonical": "#d5ded6",
+        "tonalRamp": [
+          "oklch(15% 0.015 150)",
+          "oklch(26% 0.015 150)",
+          "oklch(37% 0.015 150)",
+          "oklch(48% 0.015 150)",
+          "oklch(59% 0.015 150)",
+          "oklch(70% 0.015 150)",
+          "oklch(83% 0.015 150)",
+          "oklch(95% 0.015 150)"
+        ]
+      },
+      "chrome-faint": {
+        "role": "neutral",
+        "displayName": "Chrome Faint",
+        "canonical": "#cad4cc",
+        "tonalRamp": [
+          "oklch(15% 0.016 150)",
+          "oklch(26% 0.016 150)",
+          "oklch(37% 0.016 150)",
+          "oklch(48% 0.016 150)",
+          "oklch(59% 0.016 150)",
+          "oklch(70% 0.016 150)",
+          "oklch(83% 0.016 150)",
+          "oklch(95% 0.016 150)"
+        ]
+      },
+      "chrome-danger": {
+        "role": "secondary",
+        "displayName": "Chrome Ember",
+        "canonical": "#ffb4a3",
+        "tonalRamp": []
+      },
+      "chrome-warning": {
+        "role": "tertiary",
+        "displayName": "Chrome Amber",
+        "canonical": "#f2cd7c",
+        "tonalRamp": []
+      },
+      "action-fallback": {
+        "role": "neutral",
+        "displayName": "Action Fallback",
+        "canonical": "#323833",
+        "tonalRamp": [
+          "oklch(15% 0.012 150)",
+          "oklch(26% 0.012 150)",
+          "oklch(37% 0.012 150)",
+          "oklch(48% 0.012 150)",
+          "oklch(59% 0.012 150)",
+          "oklch(70% 0.012 150)",
+          "oklch(83% 0.012 150)",
+          "oklch(95% 0.012 150)"
+        ]
+      },
+      "pane-wash": {
+        "role": "custom",
+        "displayName": "Pane Wash",
+        "canonical": "oklch(0.158 0 0 / 0.62)",
+        "tonalRamp": []
+      },
+      "pane-glass": {
+        "role": "custom",
+        "displayName": "Pane Glass",
+        "canonical": "color-mix(in srgb, #c8d96b 10%, oklch(0.2586 0.035 150 / 0.78))",
+        "tonalRamp": []
+      },
+      "accent-wash-hover": {
+        "role": "primary",
+        "displayName": "Accent Wash Hover",
+        "canonical": "color-mix(in srgb, #c8d96b 24%, transparent)",
         "tonalRamp": []
       }
     },
@@ -424,49 +499,39 @@
       {
         "name": "float",
         "value": "0 20px 50px -22px rgba(0,0,0,0.72)",
-        "purpose": "One ambient shadow on every glass panel. Light: 0 20px 44px -24px rgba(40,44,34,0.28)."
+        "purpose": "The one ambient shadow on every glass panel. Light: 0 20px 44px -24px rgba(40,44,34,0.28)."
       },
       {
         "name": "dock",
         "value": "0 18px 40px -16px rgba(0,0,0,0.66)",
-        "purpose": "The phone dock only; it sits closer to the thumb and needs a tighter throw."
-      },
-      {
-        "name": "accent-action",
-        "value": "0 10px 24px -14px color-mix(in srgb, var(--color-accent) 60%, transparent)",
-        "purpose": "The primary pill and the capture circle; never a zero-offset halo."
+        "purpose": "The phone dock only. Light: 0 18px 36px -20px rgba(40,44,34,0.24)."
       }
     ],
     "motion": [
       {
         "name": "ease-out",
         "value": "cubic-bezier(0.16, 1, 0.3, 1)",
-        "purpose": "One exponential ease-out for every entrance and state transition."
+        "purpose": "The only easing; every state change and entrance uses it."
       },
       {
         "name": "fast",
         "value": "120ms",
-        "purpose": "Result changes, hover colour and palette result entrance."
+        "purpose": "Hover, focus and colour feedback."
       },
       {
         "name": "base",
         "value": "180ms",
-        "purpose": "Popover and toast entrance."
+        "purpose": "Popover and palette entrances."
       },
       {
         "name": "slow",
         "value": "240ms",
-        "purpose": "The one page-content settle and the sheet rise."
-      },
-      {
-        "name": "settle",
-        "value": "240ms cubic-bezier(0.16, 1, 0.3, 1)",
-        "purpose": "One entrance on a page's main content; fill-mode backwards so a fixed descendant is never trapped in a wrapper; removed under prefers-reduced-motion."
+        "purpose": "Sheet and dialog rise."
       },
       {
         "name": "sheet",
         "value": "240ms translateY(18px) rise in, 120ms fade out",
-        "purpose": "One entrance for every overlay. The panel lands opaque so its glass is live in the first frame — an opacity fade would defer the frosted face; static under prefers-reduced-motion."
+        "purpose": "The one overlay entrance; the glass is already in place."
       }
     ],
     "breakpoints": [
@@ -574,26 +639,37 @@
   ],
   "narrative": {
     "northStar": "Night Glass",
-    "overview": "A field guide read through a lit instrument. The chrome — header, rail, dock, sheets, menus, palette, save state — floats as frosted glass over a top-lit green-black ground. Data stays on matte, opaque cards: the space ledger, the record sheet, the table, the property grid and every form. One shared accent marks state; the capture circle is the only saturated chrome.",
+    "overview": "thing is a field guide read through a lit instrument. A ground tinted by the space's own accent sits under one soft top light, and the chrome — header, rail, phone dock, sheets, menus, the command palette, the save state — floats above the page as frosted glass. Data never floats: tables, ledgers, record bodies, forms and property grids stay on matte, opaque stock so they hold still and stay readable while the chrome moves over them.\n\nThe world supplies type, palette, density, material and one signature move — the floating glass dock whose active destination is an inverted circular seal. It does not supply the navigation model or the controls: routes, permissions, tables, fields and keyboard behaviour are the standard web ones this product already had.\n\nThe reference is the self-hosted travel planner TREK, read from its source rather than its screenshots: a near-black ground with a radial screen wash, translucent panels with one lit edge, 24–40px backdrop blur, full-pill chrome, a 56px raised action and one wide ambient shadow. What does not transfer is its travel content: no photographic covers, no mascots, no playful colour, no card grid of trip tiles.",
     "keyCharacteristics": [
-      "A top-lit ground: #141c16 at the top edge to #0a0e0b and #070a08.",
-      "Glass at 55% (chrome) and 62% (sheets), 18-24px blur, saturate 150-160%, one lit edge and one ambient shadow.",
-      "Matte 18-24px cards for every data surface; hairline borders only, no shadow.",
-      "Pills for actions and segments, circles for icon actions, 12/18/28px corners for fields, cards and sheets.",
+      "A top-lit ground in the space's accent hue: Ground Lift at the top edge, Ground in the middle, Inset at the bottom; Lichen, the default, is #080f09 ground, Cyan is #060f10 and Pink #120a0d.",
+      "Frosted glass for chrome only: 78% fill at rest and 84% for sheets in dark, 82% and 86% in light, 18–24px blur, 150–160% saturation, one lit 1px edge and one wide ambient shadow; chrome text has its own muted/faint step that holds 4.5:1 over a bright photo.",
+      "Matte, opaque surfaces for data: cards at Surface (Lichen dark #131b14; #fafaf7 in light) with a single hairline border and no blur.",
+      "Pills for actions, segments and chips, circles for icon actions, 12px inside small wells, 18–22px for cards and the record, 28px for sheets.",
       "The 68px dock with 44px destinations and one 56px accent capture circle; 40px icon circles in the header and rail.",
-      "Maple Mono display and data, IBM Plex Sans sentences; one accent per space, Lichen by default.",
-      "The tab and home-screen mark is a 2 x 2 ledger: three filled cells and one empty cell, the top-left cell in the accent."
+      "Maple Mono for display, page and record titles, keys, counts and labels; IBM Plex Sans for sentences; one shared accent per space, Lichen by default.",
+      "The tab and home-screen mark is a 2 × 2 ledger: three filled cells and one empty cell, the top-left cell in the accent.",
+      "Reading order never moves; only thumb-zone action order and the dock mirror with handedness."
     ],
     "rules": [
       {
-        "name": "The Glass Is Chrome Rule",
-        "section": "materials",
-        "body": "Glass is allowed on navigation, headers, toolbars, overlays, menus, toasts and floating actions. It is never the ground of a table cell, a record body, a property grid, a form or prose. A surface that holds data is opaque."
+        "name": "The Theme Is the Accent Rule",
+        "section": "colors",
+        "body": "There is no second appearance setting. A space's accent sets the state colour and the room's hue together; an unset accent is Lichen."
+      },
+      {
+        "name": "The Chrome Text Rule",
+        "section": "colors",
+        "body": "Chrome carries its own text step, chrome-muted and chrome-faint, that clears 4.5:1 against the lightest composite a glass fill can produce over a bright photo. Data surfaces keep muted and faint; the photo viewer is exempt."
       },
       {
         "name": "The Scrim Is Not a Colour Rule",
-        "section": "materials",
-        "body": "An overlay scrim is the page itself, blurred and slightly dimmed. It never adds a coloured wash; a tint over the green ground reads as a flat plate."
+        "section": "elevation",
+        "body": "An overlay scrim is the page itself, blurred and dimmed to 55% in dark and 80% in light. It never adds a coloured wash."
+      },
+      {
+        "name": "The Glass Is Chrome Rule",
+        "section": "elevation",
+        "body": "Glass is allowed on navigation, headers, toolbars, overlays, menus, toasts and floating actions. It is never the ground of a table cell, a record body, a property grid, a form or prose. A surface that holds data is opaque."
       },
       {
         "name": "The One Light Rule",
@@ -601,35 +677,60 @@
         "body": "The radial wash exists so the glass has something to refract. It is the only gradient in the product; components never add a second one."
       },
       {
+        "name": "The Shared Accent Rule",
+        "section": "colors",
+        "body": "The accent is one shared property of a space, not a per-person skin. One owner sets it; every member sees the same state colour."
+      },
+      {
+        "name": "The Profile Theme Rule",
+        "section": "colors",
+        "body": "A reader may store a profile accent in Account settings with a switch for whether it replaces a space's accent. Inside a space the shared accent wins until that switch is on."
+      },
+      {
         "name": "The One Accent Rule",
         "section": "colors",
-        "body": "The shared accent marks state and one primary action. It never fills large areas and never appears twice in a row for two meanings. The 12% wash is the only tint; at full strength the accent is text, a glyph or the capture circle."
-      },
-      {
-        "name": "The Radius Family Rule",
-        "section": "layout",
-        "body": "Pills for actions, segments, chips, the dock and status seals; 12px for fields; 18-24px for cards and the record; 28px for sheets. One control never mixes corners."
-      },
-      {
-        "name": "The Edge or the Cards Rule",
-        "section": "materials",
-        "body": "A matte card declares one hairline and no shadow. A glass panel declares one lit edge and one ambient shadow. Never both a wide shadow and a drawn border on the same matte surface."
+        "body": "The accent marks state and one primary action. It never fills a large area, never appears twice in a row for two meanings and never becomes a second accent; the 12% wash is the only fill."
       },
       {
         "name": "The Light Is the Same Instrument Rule",
         "section": "colors",
-        "body": "Light mode swaps the ground to bone, the glass to white and darkens the accent; it keeps every radius, type role, rule and composition."
+        "body": "Light mode swaps the ground to bone and darkens the accent; it keeps every radius, type role, rule and composition."
+      },
+      {
+        "name": "The Mono Is a Voice Rule",
+        "section": "typography",
+        "body": "Maple Mono sets display and page titles, the record title and one pull-quote or empty-state line per surface at 400 with negative tracking. Body, controls, tables and prose stay sans. A monospaced paragraph is a defect."
+      },
+      {
+        "name": "The Keys Are Mono Rule",
+        "section": "typography",
+        "body": "Identifiers and measurements are mono and tabular; sentences are sans. No functional text below 11px."
+      },
+      {
+        "name": "The Edge or the Cards Rule",
+        "section": "elevation",
+        "body": "A matte card declares one hairline and no shadow. A glass panel declares one lit edge and one ambient shadow. Never both a wide shadow and a drawn border on the same matte surface."
+      },
+      {
+        "name": "The Radius Family Rule",
+        "section": "shapes",
+        "body": "Pills for actions, segments, chips, the dock and status seals; 12px for inputs and small wells; 18–22px for cards and the record; 28px for sheets. One control never mixes corners."
       },
       {
         "name": "Every State Is Visible Rule",
-        "section": "controls",
+        "section": "components",
         "body": "Hover, focus-visible, active, selected, disabled, loading, empty, error and read-only are defined once in the UI primitives. A control with no focus-visible replacement is a defect."
+      },
+      {
+        "name": "The Cell Editor Rule",
+        "section": "components",
+        "body": "A cell edits in place for text, number, date, datetime, URL, checkbox, select, multi-select and relation; a value that outgrows a cell opens its panel field. A refused value keeps the editor open on what was typed."
       }
     ],
     "dos": [
       "Float the chrome and keep the data still.",
       "Use one accent for state and one saturated capture circle.",
-      "Use ellipses and cards with a single hairline for data.",
+      "Use cards with a single hairline for data.",
       "Keep the 44px coarse target and the 16px coarse input.",
       "Keep reading order fixed and mirror only thumb actions."
     ],
@@ -639,7 +740,8 @@
       "Do not add a second accent, a component gradient, a neon glow or a decorative halo.",
       "Do not use glass to avoid choosing a layout.",
       "Do not animate layout, tables or prose.",
-      "Do not turn the product into a travel app with photographic covers or mascots."
+      "Do not turn the product into a travel app with photographic covers, mascots or playful colour.",
+      "Do not replace the type voice: Maple Mono and IBM Plex Sans stay."
     ]
   }
 }

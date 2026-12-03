@@ -200,16 +200,13 @@ describe("a pivot view", () => {
     expect(screen.queryAllByRole("combobox")).toHaveLength(0);
   });
 
-  it("reads as one column when no column property is saved", () => {
+  it("drops the totals column when no column property splits the grid", () => {
     render({ ...view, column_property: undefined });
 
     expect(
       screen.getAllByRole("columnheader").map((header) => header.textContent),
-    ).toEqual(["Room", "All records", "Total"]);
-    expect(cells(screen.getByRole("rowheader", { name: "Study" }))).toEqual([
-      "2 rows",
-      "2 rows",
-    ]);
+    ).toEqual(["Room", "All records"]);
+    expect(cells(screen.getByRole("rowheader", { name: "Study" }))).toEqual(["2 rows"]);
   });
 
   it("names a column property that no longer exists and keeps the grid", () => {
@@ -218,7 +215,7 @@ describe("a pivot view", () => {
     expect(screen.getByText(/mood no longer exists/)).toBeInTheDocument();
     expect(
       screen.getAllByRole("columnheader").map((header) => header.textContent),
-    ).toEqual(["Room", "All records", "Total"]);
+    ).toEqual(["Room", "All records"]);
   });
 
   it("asks for a select when the row property cannot pivot", () => {

@@ -1176,6 +1176,121 @@
 }
 
 /*
+ * The columns list is one table: a single grid on `.columns-body` owns the
+ * tracks, and the header, every shown row and every hidden row subgrid them,
+ * so the name, the type, the summary select and the three actions line up
+ * whatever each row holds — the type track fits the widest chip across the
+ * whole list, never just one row. The select keeps one width everywhere: its
+ * track decides. A phone keeps the format chip beside the name, gives the
+ * summary its own labelled line under the row, and drops the header that has
+ * no second column to name; a left hand mirrors the tracks, so the actions
+ * stay at the thumb edge while the DOM and the reading order stay canonical.
+ */
+.columns-table {
+  --column-action: 2.25rem;
+}
+
+@media (pointer: coarse) {
+  .columns-table {
+    --column-action: 2.75rem;
+  }
+}
+
+.columns-table .columns-body {
+  column-gap: 0.5rem;
+  display: grid;
+}
+
+/* Everything the body holds spans the table edge to edge. */
+.columns-table .columns-body > * {
+  grid-column: 1 / -1;
+}
+
+.columns-table .columns-table-head,
+.columns-table .columns-body > ul {
+  display: grid;
+  grid-template-columns: subgrid;
+}
+
+.columns-table .columns-body ul > li {
+  align-items: center;
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  row-gap: 0.25rem;
+}
+
+.columns-table[data-layout="wide"][data-summary="on"] .columns-body {
+  grid-template-columns:
+    [name] minmax(0, 1fr) [type] minmax(4rem, max-content) [summ] 9rem
+    [more] var(--column-action) [hide] var(--column-action) [pos] var(--column-action);
+}
+
+.columns-table[data-layout="wide"][data-summary="on"] ul > li {
+  grid-template-areas: "name type summ more hide pos";
+}
+
+.columns-table[data-layout="wide"][data-summary="on"] .columns-table-head {
+  grid-template-areas: "name type summ acts acts acts";
+}
+
+.columns-table[data-layout="wide"][data-summary="off"] .columns-body {
+  grid-template-columns:
+    [name] minmax(0, 1fr) [type] minmax(4rem, max-content)
+    [more] var(--column-action) [hide] var(--column-action) [pos] var(--column-action);
+}
+
+.columns-table[data-layout="wide"][data-summary="off"] ul > li {
+  grid-template-areas: "name type more hide pos";
+}
+
+.columns-table[data-layout="wide"][data-summary="off"] .columns-table-head {
+  grid-template-areas: "name type acts acts acts";
+}
+
+.columns-table[data-layout="compact"][data-summary="on"] .columns-body {
+  grid-template-columns:
+    [name] minmax(0, 1fr)
+    [more] var(--column-action) [hide] var(--column-action) [pos] var(--column-action);
+}
+
+.columns-table[data-layout="compact"][data-summary="on"] ul > li {
+  grid-template-areas:
+    "name more hide pos"
+    "summ summ summ summ";
+}
+
+.columns-table[data-layout="compact"][data-summary="off"] .columns-body {
+  grid-template-columns:
+    [name] minmax(0, 1fr)
+    [more] var(--column-action) [hide] var(--column-action) [pos] var(--column-action);
+}
+
+.columns-table[data-layout="compact"][data-summary="off"] ul > li {
+  grid-template-areas: "name more hide pos";
+}
+
+@media (max-width: 63.99rem) {
+  /* A subgrid inherits its tracks from the body, so the body carries the
+     mirror; the rows then place their named areas into the mirrored tracks. */
+  :root[data-hand="left"] .columns-table .columns-body {
+    direction: rtl;
+  }
+
+  /* Labels and sentences keep their reading order; only the tracks move. */
+  :root[data-hand="left"] .columns-table .columns-body > :is(span.label, p) {
+    direction: ltr;
+  }
+
+  :root[data-hand="left"]
+    .columns-table
+    :is(.columns-table-head, ul > li)
+    > * {
+    direction: ltr;
+  }
+}
+
+/*
  * The outline-width utilities also set the outline colour to `currentColor`.
  * This unlayered rule puts every focus ring back on the accent and on the 3px
  * offset; the photo viewer is the one exception, because its neutral dark pane
