@@ -9,7 +9,6 @@ import {
   MoreHorizontal,
   Pencil,
   Plus,
-  Search,
   Settings2,
   SlidersHorizontal,
   Undo2,
@@ -46,6 +45,7 @@ import { PropertyEditorSheet } from "@/components/schema/property-editor";
 import { ThingIcon } from "@/components/thing-icon";
 import { Button, StickyActionBar } from "@/components/ui/controls";
 import { FormatChip } from "@/components/ui/page";
+import { SearchRow } from "@/components/ui/search-row";
 import { useToast } from "@/components/ui/toast";
 import { cn } from "@/lib/cn";
 import { isDayTitle } from "@/lib/daily";
@@ -1096,20 +1096,14 @@ export function ObjectPanel({
     ) : null;
 
   const propertySearch = searchableProperties ? (
-    <div className="mt-3 flex items-center gap-2 rounded-[10px] border border-line-interactive/70 bg-raised/40 px-2.5">
-      <Search aria-hidden size={13} className="shrink-0 text-faint" />
-      <input
-        type="search"
-        value={propertyQuery}
-        aria-label="Search properties"
-        placeholder="Search properties."
-        onChange={(event) => setPropertyQuery(event.target.value)}
-        className="h-9 min-w-0 flex-1 bg-transparent text-[13px] text-ink outline-none placeholder:text-faint pointer-coarse:h-11 pointer-coarse:text-base"
-      />
-      <span className="tnum shrink-0 font-mono text-[11px] text-faint">
-        {visibleKeys.length} of {keys.length}
-      </span>
-    </div>
+    <SearchRow
+      className="mt-3"
+      value={propertyQuery}
+      onChange={setPropertyQuery}
+      label="Search properties"
+      placeholder="Search properties."
+      count={`${visibleKeys.length} of ${keys.length}`}
+    />
   ) : null;
 
   const propertyCards = (
@@ -1357,7 +1351,7 @@ export function ObjectPanel({
       {type?.schedule && object.schedule ? (
         <section
           aria-label="Schedule"
-          className="mt-4 rounded-[16px] bg-raised/45 px-3.5 py-3 sm:px-4 xl:col-span-8 xl:col-start-1"
+          className="mt-4 rounded-[16px] bg-raised px-3.5 py-3 sm:px-4 xl:col-span-8 xl:col-start-1"
         >
           <div className="grid gap-1.5">
             <ThumbRow className="items-start gap-3">
@@ -1535,12 +1529,12 @@ export function ObjectPanel({
 
       <aside className="mt-4 min-w-0 xl:col-span-4 xl:col-start-9 xl:mt-0 xl:[grid-row:1/span_99]">
         {dayContext ? (
-          <div className="mb-3 rounded-[16px] bg-raised/45 p-3 sm:p-4">{dayContext}</div>
+          <div className="mb-3 rounded-[16px] bg-raised p-3 sm:p-4">{dayContext}</div>
         ) : null}
         <fieldset
           aria-label="Properties"
           disabled={update.isPending}
-          className="m-0 min-w-0 rounded-[16px] bg-raised/45 p-3 sm:p-4"
+          className="m-0 min-w-0 rounded-[16px] bg-inset p-3 sm:p-4"
         >
           {wide ? (
             <div className="xl:sticky xl:top-[calc(var(--shell-header-h)+1rem)]">

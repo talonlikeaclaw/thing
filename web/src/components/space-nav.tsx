@@ -442,12 +442,10 @@ export function SpaceNav({
                   id="space-switcher-mobile"
                   spaceId={spaceId}
                   spaceName={space.data?.name ?? "This space"}
-                  role={role}
                   list={list}
                   onNavigate={close}
                 />
                 <div className="mt-4">
-                  <AllSpacesLink onNavigate={close} />
                   <NavLinks
                     spaceId={spaceId}
                     pathname={pathname}
@@ -512,7 +510,6 @@ export function SpaceNav({
           spaceId={spaceId}
           spaceName={space.data?.name ?? "This space"}
           spaceIcon={space.data?.icon}
-          role={role}
           list={list}
           folded={folded}
           control={
@@ -540,7 +537,6 @@ export function SpaceNav({
         />
 
         <div className={cn("flex flex-col", folded ? "mt-2 gap-1" : "mt-4")}>
-          <AllSpacesLink folded={folded} />
           <NavLinks
             spaceId={spaceId}
             pathname={pathname}
@@ -620,7 +616,6 @@ function SpaceSwitcher({
   spaceId,
   spaceName,
   spaceIcon,
-  role,
   list,
   folded = false,
   control,
@@ -630,7 +625,6 @@ function SpaceSwitcher({
   spaceId: string;
   spaceName: string;
   spaceIcon?: string | null;
-  role: Role;
   list: SpaceSummary[];
   folded?: boolean;
   /** The rail's fold toggle, in the same row as the Space label. */
@@ -688,10 +682,10 @@ function SpaceSwitcher({
           </select>
         </div>
       ) : (
-        <>
+        <div className="mt-2 rounded-[16px] bg-inset p-2">
           <select
             id={id}
-            className="mt-1 h-9 w-full rounded-[10px] border border-line-interactive/70 bg-raised/40 px-3 text-[14px] text-ink transition-colors hover:border-line-strong focus:border-accent pointer-coarse:h-11 pointer-coarse:text-[16px]"
+            className="h-9 w-full rounded-[10px] border border-line-interactive/70 bg-raised/40 px-3 text-[14px] text-ink transition-colors hover:border-line-strong focus:border-accent pointer-coarse:h-11 pointer-coarse:text-[16px]"
             value={spaceId}
             onChange={(event) => {
               if (event.target.value !== spaceId) {
@@ -710,8 +704,7 @@ function SpaceSwitcher({
               </option>
             ))}
           </select>
-          <p className="mt-1 font-mono text-[11px] text-faint">{role}</p>
-        </>
+        </div>
       )}
     </div>
   );
@@ -755,24 +748,46 @@ export function TypesList({
           ) : null}
         </div>
       )}
-      {types.length === 0 ? (
-        folded ? null : <p className="mt-2 text-data text-muted">No types yet.</p>
-      ) : (
-        <ul className={cn("flex flex-col", folded ? "gap-1" : "mt-1")}>
+      {types.length === 0 ? null : (
+        <ul
+          className={cn(
+            folded
+              ? "flex flex-col gap-1"
+              : "mt-2 grid gap-1.5 rounded-[16px] bg-inset p-2",
+          )}
+        >
           {types.map((type) => {
             const to = `/s/${spaceId}/t/${type.key}`;
             const active = pathname === to;
             return (
               <li
                 key={type.key}
-                className={cn("group flex items-center", folded && "justify-center")}
+                className={cn(
+                  "group flex items-center transition-colors",
+                  folded
+                    ? cn(
+                        "rounded-full",
+                        active ? "bg-accent-wash" : "hover:bg-raised/60",
+                      )
+                    : cn(
+                        "rounded-[12px] pr-1",
+                        active ? "bg-accent-wash" : "bg-surface hover:bg-raised",
+                      ),
+                )}
               >
                 <Link
                   to={to}
                   aria-current={active ? "page" : undefined}
                   title={folded ? type.name_plural : undefined}
                   onClick={onNavigate}
-                  className={cn(railItem(active, folded), folded ? "mx-auto" : "flex-1")}
+                  className={cn(
+                    folded
+                      ? cn(railItem(active, true), "mx-auto")
+                      : cn(
+                          "flex min-h-9 min-w-0 flex-1 items-center gap-2 rounded-[12px] py-2 pl-2.5 pr-1 text-[14px] transition-colors pointer-coarse:min-h-11",
+                          active ? "text-accent-on-wash" : "text-muted hover:text-ink",
+                        ),
+                  )}
                 >
                   <span className={cn(folded ? "flex items-center" : "flex min-w-0 items-center gap-1.5")}>
                     <ThingIcon icon={type.icon} name={type.name} size="sm" />
@@ -785,7 +800,10 @@ export function TypesList({
                     aria-label={`Edit ${type.name}`}
                     title={`Edit ${type.name}`}
                     onClick={onNavigate}
-                    className="inline-flex size-9 shrink-0 items-center justify-center rounded-full text-faint opacity-0 transition-colors hover:bg-raised/60 hover:text-ink focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent group-hover:opacity-100 pointer-coarse:size-11 pointer-coarse:opacity-100"
+                    className={cn(
+                      "inline-flex size-9 shrink-0 items-center justify-center rounded-full opacity-0 transition-colors hover:bg-raised/40 focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent group-hover:opacity-100 pointer-coarse:size-11 pointer-coarse:opacity-100",
+                      active ? "text-accent-on-wash" : "text-faint hover:text-ink",
+                    )}
                   >
                     <Pencil aria-hidden size={13} />
                   </Link>
@@ -795,28 +813,6 @@ export function TypesList({
           })}
         </ul>
       )}
-    </div>
-  );
-}
-
-function AllSpacesLink({
-  folded = false,
-  onNavigate,
-}: {
-  folded?: boolean;
-  onNavigate?: () => void;
-}) {
-  return (
-    <div className={cn(folded && "flex justify-center")}>
-      <Link
-        to="/"
-        title={folded ? "All spaces" : undefined}
-        onClick={onNavigate}
-        className={cn(railItem(false, folded), folded && "mx-auto")}
-      >
-        <LayoutGrid aria-hidden size={14} className="shrink-0 text-faint" />
-        <span className={folded ? "sr-only" : undefined}>All spaces</span>
-      </Link>
     </div>
   );
 }
@@ -858,7 +854,35 @@ function NavLinks({
   const base = `/s/${spaceId}`;
   return (
     <>
-      <ul className={cn("flex flex-col", folded && "gap-1")}>
+      <ul
+        className={cn(
+          folded
+            ? "flex flex-col gap-1"
+            : "mt-2 grid gap-1.5 rounded-[16px] bg-inset p-2",
+        )}
+      >
+        <li
+          className={cn(
+            "flex items-center gap-1",
+            folded
+              ? "justify-center"
+              : "rounded-[12px] bg-surface transition-colors hover:bg-raised",
+          )}
+        >
+          <Link
+            to="/"
+            title={folded ? "All spaces" : undefined}
+            onClick={onNavigate}
+            className={cn(
+              folded
+                ? cn(railItem(false, true), "mx-auto")
+                : "flex min-h-9 min-w-0 flex-1 items-center gap-2 rounded-[12px] py-2 pl-2.5 pr-1 text-[14px] text-muted transition-colors hover:text-ink pointer-coarse:min-h-11",
+            )}
+          >
+            <LayoutGrid aria-hidden size={14} className="shrink-0 text-faint" />
+            <span className={folded ? "sr-only" : "truncate"}>All spaces</span>
+          </Link>
+        </li>
         {visible.map((key, index) => {
           const item = NAV_DESTINATIONS[key];
           const Icon = item.icon;
@@ -867,15 +891,30 @@ function NavLinks({
           // its own page, so an exact match is the whole test.
           const active = navLinkActive(key, to, pathname, journalOpen);
           return (
-            <li key={key} className={cn("flex items-center gap-1", folded && "justify-center")}>
+            <li
+              key={key}
+              className={cn(
+                "flex items-center gap-1",
+                folded
+                  ? "justify-center"
+                  : cn(
+                      "rounded-[12px] pr-1 transition-colors",
+                      active ? "bg-accent-wash" : "bg-surface hover:bg-raised",
+                    ),
+              )}
+            >
               <Link
                 to={to}
                 aria-current={active ? "page" : undefined}
                 title={folded ? item.label : undefined}
                 onClick={onNavigate}
                 className={cn(
-                  railItem(active, folded),
-                  folded ? "mx-auto" : "flex-1 justify-between",
+                  folded
+                    ? cn(railItem(active, true), "mx-auto")
+                    : cn(
+                        "flex min-h-9 min-w-0 flex-1 items-center justify-between gap-2 rounded-[12px] py-2 pl-2.5 pr-1 text-[14px] transition-colors pointer-coarse:min-h-11",
+                        active ? "text-accent-on-wash" : "text-muted hover:text-ink",
+                      ),
                 )}
               >
                 <span className={cn(folded ? "flex items-center" : "flex min-w-0 items-center gap-2")}>

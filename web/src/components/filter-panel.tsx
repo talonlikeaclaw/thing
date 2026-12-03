@@ -218,7 +218,7 @@ export function FilterPanel({
       {draft.length === 0 ? (
         <p className="mt-3 text-[13px] text-muted">Every record in this type.</p>
       ) : (
-        <ul className="mt-2">
+        <ul className="mt-2 grid gap-1.5 rounded-[16px] bg-inset p-2">
           {draft.map((condition, index) => (
             <ConditionRow
               key={`${condition.property}-${index}`}

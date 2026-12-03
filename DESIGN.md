@@ -4,7 +4,7 @@ description: A self-hosted, markdown-backed tracker whose schema you own.
 colors:
   ground: "oklch(0.158 0.015 150)"
   ground-lift: "oklch(0.216 0.022 150)"
-  inset: "oklch(0.14 0.012 150)"
+  inset: "oklch(0.18 0.012 150)"
   surface: "oklch(0.211 0.017 150)"
   raised: "oklch(0.248 0.02 150)"
   line: "oklch(0.3 0.022 150)"

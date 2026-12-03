@@ -204,7 +204,7 @@ function Bucket({
         <h2 className="text-[17px] font-medium">{title}</h2>
         <span className="label tnum">{rows.length}</span>
       </div>
-      <ul>
+      <ul className="mt-2 grid gap-1.5 rounded-[16px] bg-inset p-2">
         {rows.map((row) => (
           <AgendaEntry
             key={row.id}
@@ -251,7 +251,7 @@ function AgendaEntry({
   return (
     <li
       className={cn(
-        "grid grid-cols-[minmax(0,1fr)_fit-content(12rem)] items-center gap-x-4 border-b rule last:border-b-0 pointer-coarse:min-h-11",
+        "grid grid-cols-[minmax(0,1fr)_fit-content(12rem)] items-center gap-x-4 rounded-[12px] bg-surface px-2.5 pointer-coarse:min-h-11",
         leftHanded
           ? "max-lg:grid-cols-[fit-content(45%)_minmax(0,1fr)]"
           : "max-lg:grid-cols-[minmax(0,1fr)_fit-content(45%)]",

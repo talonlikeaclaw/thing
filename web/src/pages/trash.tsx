@@ -384,34 +384,19 @@ function TrashList({
             </div>
           ) : null}
 
-          <div
-            className={cn(
-              "mt-6 hidden items-baseline border-b rule pb-1.5 md:grid md:gap-4",
-              canEdit
-                ? "md:grid-cols-[auto_minmax(0,1fr)_9rem_9rem_auto]"
-                : "md:grid-cols-[minmax(0,1fr)_9rem_9rem]",
-            )}
-          >
-            {canEdit ? <span aria-hidden /> : null}
-            <span className="label">Record</span>
-            <span className="label">Type</span>
-            <span className="label">Deleted</span>
-            {canEdit ? <span className="label text-right">Actions</span> : null}
-          </div>
-
-          <ul className="border-t rule md:border-t-0">
+          <ul className="mt-4 grid gap-1.5 rounded-[16px] bg-inset p-2">
             {items.map((item) => {
               const isConfirming = confirming === item.id;
               const isPending = pending.has(item.id);
               const error = rowErrors[item.id];
               return (
-                <li key={item.id} className="border-b rule py-3">
+                <li key={item.id} className="rounded-[12px] bg-surface p-3">
                   <div
                     className={cn(
                       "grid gap-2 md:items-center md:gap-4",
                       canEdit
-                        ? "md:grid-cols-[auto_minmax(0,1fr)_9rem_9rem_auto]"
-                        : "md:grid-cols-[minmax(0,1fr)_9rem_9rem]",
+                        ? "md:grid-cols-[auto_minmax(0,1fr)_auto]"
+                        : "md:grid-cols-[minmax(0,1fr)]",
                     )}
                   >
                     {canEdit ? (
@@ -433,6 +418,17 @@ function TrashList({
                           rev {item.rev}
                         </span>
                       </div>
+                      <p className="mt-0.5 flex flex-wrap items-baseline gap-x-2 font-mono text-[11px] text-faint">
+                        <span className="truncate text-muted">
+                          {typeNames.get(item.type) ?? item.type}
+                        </span>
+                        <span aria-hidden>·</span>
+                        <span>{item.type}</span>
+                        <span aria-hidden>·</span>
+                        <span className="tnum">
+                          deleted {item.trashed_at ? formatDate(item.trashed_at, timeZone) : "unknown"}
+                        </span>
+                      </p>
                       {item.trashed_from ? (
                         <p
                           className="mt-0.5 truncate font-mono text-[11px] text-faint"
@@ -443,19 +439,8 @@ function TrashList({
                       ) : null}
                     </div>
 
-                    <div className="min-w-0">
-                      <span className="block truncate text-[13px] text-muted">
-                        {typeNames.get(item.type) ?? item.type}
-                      </span>
-                      <span className="block font-mono text-[11px] text-faint">{item.type}</span>
-                    </div>
-
-                    <div className="font-mono text-[11px] text-muted tnum">
-                      {item.trashed_at ? formatDate(item.trashed_at, timeZone) : "unknown"}
-                    </div>
-
                     {canEdit && !isConfirming ? (
-                      <ThumbRow className="flex-wrap items-center gap-2">
+                      <ThumbRow className="flex-wrap items-center gap-2 md:justify-self-end">
                         <button
                           type="button"
                           className="text-[13px] text-danger underline decoration-danger/40 underline-offset-2 hover:decoration-danger pointer-coarse:min-h-11"

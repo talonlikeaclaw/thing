@@ -15,7 +15,7 @@
 @theme static {
   --color-ground: oklch(0.158 0.015 150);
   --color-ground-lift: oklch(0.216 0.022 150);
-  --color-inset: oklch(0.14 0.012 150);
+  --color-inset: oklch(0.18 0.012 150);
   --color-surface: oklch(0.211 0.017 150);
   --color-raised: oklch(0.248 0.02 150);
   --color-line: oklch(0.3 0.022 150);
@@ -143,7 +143,7 @@
   --theme-hue: 150;
   --color-ground: oklch(0.158 0.015 var(--theme-hue));
   --color-ground-lift: oklch(0.216 0.022 var(--theme-hue));
-  --color-inset: oklch(0.14 0.012 var(--theme-hue));
+  --color-inset: oklch(0.18 0.012 var(--theme-hue));
   --color-surface: oklch(0.211 0.017 var(--theme-hue));
   --color-raised: oklch(0.248 0.02 var(--theme-hue));
   --color-line: oklch(0.3 0.022 var(--theme-hue));
@@ -241,7 +241,7 @@
     --theme-hue: 95;
     --color-ground: oklch(0.951 0.012 var(--theme-hue));
     --color-ground-lift: oklch(0.984 0.005 var(--theme-hue));
-    --color-inset: oklch(0.918 0.016 var(--theme-hue));
+    --color-inset: oklch(0.932 0.016 var(--theme-hue));
     --color-surface: oklch(0.984 0.004 var(--theme-hue));
     --color-raised: oklch(0.945 0.014 var(--theme-hue));
     --color-line: oklch(0.882 0.02 var(--theme-hue));
@@ -1176,15 +1176,12 @@
 }
 
 /*
- * The columns list is one table: a single grid on `.columns-body` owns the
- * tracks, and the header, every shown row and every hidden row subgrid them,
- * so the name, the type, the summary select and the three actions line up
- * whatever each row holds — the type track fits the widest chip across the
- * whole list, never just one row. The select keeps one width everywhere: its
- * track decides. A phone keeps the format chip beside the name, gives the
- * summary its own labelled line under the row, and drops the header that has
- * no second column to name; a left hand mirrors the tracks, so the actions
- * stay at the thumb edge while the DOM and the reading order stay canonical.
+ * The columns list is one stack of bands in a tray at every width: a single
+ * grid on `.columns-body` owns the tracks, the shown list and the hidden list
+ * subgrid them, and every row is a surface card. The name carries its format
+ * chip and the summary takes a labelled line of its own; no column of a table
+ * disappears at a breakpoint. A left hand mirrors the tracks below `lg`, so the
+ * actions stay at the thumb edge while the DOM and reading order stay canonical.
  */
 .columns-table {
   --column-action: 2.25rem;
@@ -1199,17 +1196,20 @@
 .columns-table .columns-body {
   column-gap: 0.5rem;
   display: grid;
+  grid-template-columns:
+    [name] minmax(0, 1fr)
+    [more] var(--column-action) [hide] var(--column-action) [pos] var(--column-action);
 }
 
-/* Everything the body holds spans the table edge to edge. */
+/* Everything the body holds spans the tray edge to edge. */
 .columns-table .columns-body > * {
   grid-column: 1 / -1;
 }
 
-.columns-table .columns-table-head,
 .columns-table .columns-body > ul {
   display: grid;
   grid-template-columns: subgrid;
+  row-gap: 0.5rem;
 }
 
 .columns-table .columns-body ul > li {
@@ -1217,56 +1217,16 @@
   display: grid;
   grid-column: 1 / -1;
   grid-template-columns: subgrid;
-  row-gap: 0.25rem;
+  row-gap: 0.375rem;
 }
 
-.columns-table[data-layout="wide"][data-summary="on"] .columns-body {
-  grid-template-columns:
-    [name] minmax(0, 1fr) [type] minmax(4rem, max-content) [summ] 9rem
-    [more] var(--column-action) [hide] var(--column-action) [pos] var(--column-action);
-}
-
-.columns-table[data-layout="wide"][data-summary="on"] ul > li {
-  grid-template-areas: "name type summ more hide pos";
-}
-
-.columns-table[data-layout="wide"][data-summary="on"] .columns-table-head {
-  grid-template-areas: "name type summ acts acts acts";
-}
-
-.columns-table[data-layout="wide"][data-summary="off"] .columns-body {
-  grid-template-columns:
-    [name] minmax(0, 1fr) [type] minmax(4rem, max-content)
-    [more] var(--column-action) [hide] var(--column-action) [pos] var(--column-action);
-}
-
-.columns-table[data-layout="wide"][data-summary="off"] ul > li {
-  grid-template-areas: "name type more hide pos";
-}
-
-.columns-table[data-layout="wide"][data-summary="off"] .columns-table-head {
-  grid-template-areas: "name type acts acts acts";
-}
-
-.columns-table[data-layout="compact"][data-summary="on"] .columns-body {
-  grid-template-columns:
-    [name] minmax(0, 1fr)
-    [more] var(--column-action) [hide] var(--column-action) [pos] var(--column-action);
-}
-
-.columns-table[data-layout="compact"][data-summary="on"] ul > li {
+.columns-table[data-summary="on"] ul > li {
   grid-template-areas:
     "name more hide pos"
     "summ summ summ summ";
 }
 
-.columns-table[data-layout="compact"][data-summary="off"] .columns-body {
-  grid-template-columns:
-    [name] minmax(0, 1fr)
-    [more] var(--column-action) [hide] var(--column-action) [pos] var(--column-action);
-}
-
-.columns-table[data-layout="compact"][data-summary="off"] ul > li {
+.columns-table[data-summary="off"] ul > li {
   grid-template-areas: "name more hide pos";
 }
 
@@ -1282,10 +1242,7 @@
     direction: ltr;
   }
 
-  :root[data-hand="left"]
-    .columns-table
-    :is(.columns-table-head, ul > li)
-    > * {
+  :root[data-hand="left"] .columns-table .columns-body ul > li > * {
     direction: ltr;
   }
 }

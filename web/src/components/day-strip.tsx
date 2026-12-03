@@ -8,7 +8,7 @@ import { useGlobalHotkeys, type ShortcutDescriptor } from "@/lib/hotkeys";
 import { shiftDay } from "@/lib/timezone";
 
 const step =
-  "inline-flex min-h-9 max-w-full min-w-0 items-center gap-1 rounded-full border border-line-interactive/70 bg-raised/40 px-2 text-[13px] whitespace-nowrap text-muted transition-colors hover:border-line-strong hover:bg-raised hover:text-ink pointer-coarse:min-h-11 sm:px-3";
+  "glass inline-flex min-h-9 max-w-full min-w-0 items-center gap-1 rounded-full px-2 text-[13px] whitespace-nowrap text-ink transition-colors hover:bg-raised/70 active:bg-raised/60 pointer-coarse:min-h-11 sm:px-3";
 /** The middle slot when the day is today: the chip's own pressed state. */
 const todayChip = "border-accent/40 bg-accent-wash text-accent-on-wash";
 
@@ -87,7 +87,9 @@ export function DayRail({ spaceId, day, today }: DayRailProps) {
 export function DayStrip({ spaceId, day, today }: DayRailProps) {
   return (
     <header className="glass mb-4 rounded-card-lg px-4 py-3 sm:px-5 sm:py-4">
-      <DayRail spaceId={spaceId} day={day} today={today} />
+      <div className="rounded-[16px] bg-inset p-2">
+        <DayRail spaceId={spaceId} day={day} today={today} />
+      </div>
     </header>
   );
 }

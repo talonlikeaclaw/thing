@@ -122,7 +122,7 @@ export function PageHeader({
             {hasChips ? (
               <div
                 className={cn(
-                  "flex min-w-0 flex-wrap items-center gap-[var(--space-2)] max-sm:order-2 max-sm:w-full sm:order-1",
+                  "flex min-w-0 flex-wrap items-center gap-[var(--space-2)] rounded-[16px] bg-inset p-2 max-sm:order-2 max-sm:w-full sm:order-1",
                   controlsClassName,
                 )}
               >
@@ -245,7 +245,7 @@ interface FieldRowProps {
 }
 
 /**
- * One label/value row in a long editor: label in a fixed leading column, the
+ * One label/value card in a long editor: label in a fixed leading column, the
  * control beside it from `sm` up, stacked on a phone.
  */
 export function FieldRow({ label, htmlFor, hint, children, className }: FieldRowProps) {
@@ -253,7 +253,7 @@ export function FieldRow({ label, htmlFor, hint, children, className }: FieldRow
   return (
     <div
       className={cn(
-        "grid gap-[var(--space-1)] py-[var(--space-3)] sm:grid-cols-[10rem_minmax(0,1fr)] sm:items-start sm:gap-[var(--space-6)]",
+        "grid gap-[var(--space-1)] rounded-[12px] bg-surface px-3 py-3 sm:grid-cols-[12rem_minmax(0,1fr)] sm:items-start sm:gap-[var(--space-6)]",
         className,
       )}
     >
@@ -288,17 +288,17 @@ interface GroupProps {
 
 /**
  * One named group of a long schema form: the reader's decision first, then the
- * controls that answer it. A form stacks these under one hairline each, so the
- * body reads as chapters rather than one flat list.
+ * controls that answer it in a recessed tray of cards, so the body reads as
+ * chapters rather than one flat list.
  */
 export function Group({ title, hint, id, children, className }: GroupProps) {
   return (
-    <section id={id} className={cn("pt-4 pb-1", className)}>
+    <section id={id} className={cn(className)}>
       <h3 className="label">{title}</h3>
       {hint ? (
         <p className="mt-1 max-w-[52ch] text-data leading-[1.5] text-muted">{hint}</p>
       ) : null}
-      <div className="mt-1 grid">{children}</div>
+      <div className="mt-2 grid gap-1.5 rounded-[16px] bg-inset p-2">{children}</div>
     </section>
   );
 }
@@ -310,7 +310,7 @@ export function Group({ title, hint, id, children, className }: GroupProps) {
  * own labels.
  */
 export function GroupControl({ children }: { children: ReactNode }) {
-  return <div className="py-3">{children}</div>;
+  return <div className="rounded-[12px] bg-surface px-3 py-3">{children}</div>;
 }
 
 /**

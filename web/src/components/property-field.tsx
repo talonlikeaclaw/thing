@@ -8,6 +8,7 @@ import { AttachmentField } from "@/components/attachment-field";
 import { FileField } from "@/components/file-field";
 import { ThumbRow, useThumbHandedness } from "@/components/handedness";
 import { RecurrenceInput } from "@/components/recurrence-input";
+import { SearchRow } from "@/components/ui/search-row";
 import { cn } from "@/lib/cn";
 import { formatDateTime, formatDay, readError, shortId } from "@/lib/display";
 import { fileName, fileUrl, isImagePath, thumbnailUrl } from "@/lib/files";
@@ -777,13 +778,13 @@ function MemberField({ spaceId, property, value, label, onChange }: PropertyFiel
             }
           }}
         >
-          <input
-            autoFocus
-            aria-label={`Search ${property.name} members`}
-            className="h-8 w-full rounded-[10px] border border-line-interactive/70 bg-raised/40 px-2 text-[13px] outline-none focus:border-accent pointer-coarse:h-11 pointer-coarse:text-[16px]"
-            placeholder="Search people"
+          <SearchRow
+            size="compact"
             value={query}
-            onChange={(event) => setQuery(event.target.value)}
+            onChange={setQuery}
+            label={`Search ${property.name} members`}
+            placeholder="Search people"
+            inputProps={{ autoFocus: true }}
           />
           {absent.length > 0 ? (
             <ul aria-label="Missing members" className="grid gap-0.5 border-b rule pb-1">
@@ -965,13 +966,13 @@ function RelationField({ spaceId, property, value, label, onChange }: PropertyFi
             }
           }}
         >
-          <input
-            autoFocus
-            aria-label={`Filter ${property.name} records`}
-            className="h-8 w-full rounded-[10px] border border-line-interactive/70 bg-raised/40 px-2 text-[13px] outline-none focus:border-accent pointer-coarse:h-11 pointer-coarse:text-[16px]"
-            placeholder={multi ? "Filter records" : "Search records"}
+          <SearchRow
+            size="compact"
             value={query}
-            onChange={(event) => setQuery(event.target.value)}
+            onChange={setQuery}
+            label={`Filter ${property.name} records`}
+            placeholder={multi ? "Filter records" : "Search records"}
+            inputProps={{ autoFocus: true }}
           />
           {absent.length > 0 ? (
             <ul aria-label="Missing records" className="grid gap-0.5 border-b rule pb-1">

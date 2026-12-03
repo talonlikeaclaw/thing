@@ -18,7 +18,7 @@ import type {
   TypeSummary,
 } from "@/api/types";
 import { AgendaSwitch } from "@/components/agenda/switch";
-import { AGENDA_SEGMENT, AGENDA_TOOLBAR } from "@/components/agenda/toolbar";
+import { AGENDA_SEGMENT, AGENDA_TOOLBAR_GLASS } from "@/components/agenda/toolbar";
 import { TypeFilter } from "@/components/agenda/type-filter";
 import { Breadcrumbs } from "@/components/breadcrumbs";
 import { ErrorState } from "@/components/error-state";
@@ -253,7 +253,7 @@ function LibraryGrid({
             </div>
             <span
               className={cn(
-                AGENDA_TOOLBAR,
+                AGENDA_TOOLBAR_GLASS,
                 "w-full focus-within:border-accent sm:w-[13rem]",
               )}
             >
@@ -342,7 +342,7 @@ function FramedSelect({
   children: ReactNode;
 }) {
   return (
-    <span className={cn(AGENDA_TOOLBAR, "max-sm:w-full")}>
+    <span className={cn(AGENDA_TOOLBAR_GLASS, "max-sm:w-full")}>
       <select
         aria-label={label}
         value={value}

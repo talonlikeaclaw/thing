@@ -175,7 +175,7 @@ export function SettingsPage() {
           count={update.isPending ? "saving" : undefined}
         />
         {owner ? (
-          <form className="mt-2 grid divide-y divide-line" onSubmit={onSave}>
+          <form className="mt-2 grid gap-1.5 rounded-[16px] bg-inset p-2" onSubmit={onSave}>
             <FieldRow label="Icon" htmlFor="space-icon">
               <div>
                 <IconPicker
@@ -237,25 +237,27 @@ export function SettingsPage() {
                 ) : null}
               </select>
             </FieldRow>
-            <div className="py-3">
-              <FormError message={update.error ? readError(update.error) : null} />
-              <ThumbRow className="mt-2 flex-wrap items-baseline gap-3">
-                {dirty ? (
-                  <span key="status" className="label">
-                    unsaved changes
-                  </span>
-                ) : update.isSuccess ? (
-                  <span key="status" className="label text-accent">
-                    saved
-                  </span>
-                ) : null}
-                {dirty ? (
-                  <Button key="save" type="submit" disabled={invalid || update.isPending}>
-                    {update.isPending ? "Saving…" : "Save changes"}
-                  </Button>
-                ) : null}
-              </ThumbRow>
-            </div>
+            {update.error || dirty || update.isSuccess ? (
+              <div className="rounded-[12px] bg-surface px-3 py-3">
+                <FormError message={update.error ? readError(update.error) : null} />
+                <ThumbRow className="mt-2 flex-wrap items-baseline gap-3">
+                  {dirty ? (
+                    <span key="status" className="label">
+                      unsaved changes
+                    </span>
+                  ) : update.isSuccess ? (
+                    <span key="status" className="label text-accent">
+                      saved
+                    </span>
+                  ) : null}
+                  {dirty ? (
+                    <Button key="save" type="submit" disabled={invalid || update.isPending}>
+                      {update.isPending ? "Saving…" : "Save changes"}
+                    </Button>
+                  ) : null}
+                </ThumbRow>
+              </div>
+            ) : null}
           </form>
         ) : (
           <div className="mt-4 grid gap-2">
@@ -270,7 +272,7 @@ export function SettingsPage() {
           </div>
         )}
 
-        <div className="mt-2 border-t rule">
+        <div className="mt-2 rounded-[16px] bg-inset p-2">
           <FieldRow label="Types & properties">
             <Link
               to={`/s/${detail.id}/schema`}
@@ -294,13 +296,15 @@ export function SettingsPage() {
           and the primary action.{" "}
           {owner ? "Every open client follows." : "Only an owner can change it."}
         </p>
-        <AccentPicker
-          value={accent}
-          onChange={chooseAccent}
-          labelledBy="space-appearance"
-          disabled={!owner || accentPending}
-        />
-        <FormError message={accentUpdate.error ? readError(accentUpdate.error) : null} />
+        <div className="mt-2 rounded-[16px] bg-raised p-3.5 sm:p-4">
+          <AccentPicker
+            value={accent}
+            onChange={chooseAccent}
+            labelledBy="space-appearance"
+            disabled={!owner || accentPending}
+          />
+          <FormError message={accentUpdate.error ? readError(accentUpdate.error) : null} />
+        </div>
       </section>
 
       <StorageSection spaceId={detail.id} owner={owner} />
@@ -315,7 +319,7 @@ export function SettingsPage() {
             Deletes <span className="font-mono">{detail.id}</span> and every file inside it. This
             cannot be undone; restore the data directory from a backup to get it back.
           </p>
-          <div className="mt-4 grid gap-3">
+          <div className="mt-4 grid gap-3 rounded-[16px] bg-raised p-3.5 sm:p-4">
             <TextField
               label={
                 <>
@@ -381,8 +385,8 @@ export function StorageSection({ spaceId, owner }: { spaceId: string; owner: boo
       {library.isPending ? (
         <p className="mt-4 text-[13px] text-muted">Measuring the storage…</p>
       ) : library.data ? (
-        <>
-          <p className="mt-4 text-[13px] text-muted">
+        <div className="mt-2 grid gap-3 rounded-[16px] bg-raised p-3.5 sm:p-4">
+          <p className="text-[13px] text-muted">
             {formatBytes(library.data.total_bytes)} used by this space's covers, attachments and
             bodies.
             {library.data.unused_bytes > 0
@@ -391,7 +395,7 @@ export function StorageSection({ spaceId, owner }: { spaceId: string; owner: boo
           </p>
           <FormError message={collect.error ? readError(collect.error) : null} />
           {owner ? (
-            <ThumbRow className="mt-4 flex-wrap items-center gap-3">
+            <ThumbRow className="flex-wrap items-center gap-3">
               <span className="text-data text-faint">
                 Removes only the bytes no record, cover or body names.
               </span>
@@ -405,11 +409,11 @@ export function StorageSection({ spaceId, owner }: { spaceId: string; owner: boo
               </Button>
             </ThumbRow>
           ) : (
-            <p className="mt-3 text-[13px] text-muted">
+            <p className="text-[13px] text-muted">
               Only an owner can collect unused files.
             </p>
           )}
-        </>
+        </div>
       ) : null}
     </section>
   );

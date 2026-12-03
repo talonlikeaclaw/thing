@@ -1,4 +1,3 @@
-import { Search } from "lucide-react";
 import { type FormEvent, useState } from "react";
 
 import { useCreateProperty } from "@/api/queries";
@@ -20,6 +19,7 @@ import {
 } from "@/components/schema/validation-fields";
 import { Button, FormError, SelectField, TextField } from "@/components/ui/controls";
 import { EmptyState, FormatChip, SectionRule } from "@/components/ui/page";
+import { SearchRow } from "@/components/ui/search-row";
 import { cn } from "@/lib/cn";
 import { readApiProblems, readError } from "@/lib/display";
 import { searchProperties } from "@/lib/property-search";
@@ -75,23 +75,6 @@ export function PropertyList({
         count={properties.length}
       />
 
-      {properties.length > 0 ? (
-        <div className="flex items-center gap-2 border-b rule px-1 py-2">
-          <Search aria-hidden size={13} className="shrink-0 text-faint" />
-          <input
-            type="search"
-            value={query}
-            aria-label="Search properties"
-            placeholder="Search names and keys."
-            onChange={(event) => setQuery(event.target.value)}
-            className="h-9 min-w-0 flex-1 bg-transparent text-[13px] text-ink outline-none placeholder:text-faint pointer-coarse:h-11 pointer-coarse:text-base max-sm:h-11 max-sm:text-base"
-          />
-          <span className="tnum shrink-0 font-mono text-[11px] text-faint">
-            {matches.length} of {properties.length}
-          </span>
-        </div>
-      ) : null}
-
       {canEdit && creating && inlineCreate ? (
         <PropertyCreateForm
           spaceId={spaceId}
@@ -108,50 +91,61 @@ export function PropertyList({
 
       {properties.length === 0 ? (
         <EmptyState inline sentence="No properties yet. A property is a column definition the whole space can use." />
-      ) : matches.length === 0 ? (
-        <p className="px-2.5 py-4 text-[13px] text-muted">
-          No property matches “{query.trim()}”.
-        </p>
       ) : (
-        <ul>
-          {matches.map((property) => {
-            const current = property.key === selectedKey;
-            const kind = computeKindLabel(property);
-            return (
-              <li key={property.key} className="border-b rule">
-                <button
-                  type="button"
-                  aria-current={current ? "true" : undefined}
-                  className="flex w-full items-center justify-between gap-3 rounded-[12px] px-2.5 py-2.5 text-left transition-colors hover:text-accent aria-[current=true]:bg-accent-wash aria-[current=true]:text-accent-on-wash pointer-coarse:min-h-11"
-                  onClick={() => onSelect(property.key)}
-                >
-                  <span className="min-w-0">
-                    <span
-                      className={cn(
-                        "block truncate text-[15px]",
-                        current ? "text-accent-on-wash" : "font-medium text-accent",
-                      )}
+        <div className="mt-2 rounded-[16px] bg-inset p-2">
+          <SearchRow
+            value={query}
+            onChange={setQuery}
+            label="Search properties"
+            placeholder="Search names and keys."
+            count={`${matches.length} of ${properties.length}`}
+          />
+          {matches.length === 0 ? (
+            <p className="px-2.5 py-3 text-[13px] text-muted">
+              No property matches “{query.trim()}”.
+            </p>
+          ) : (
+            <ul className="mt-1 grid gap-1.5">
+              {matches.map((property) => {
+                const current = property.key === selectedKey;
+                const kind = computeKindLabel(property);
+                return (
+                  <li key={property.key} className="rounded-[12px] bg-surface">
+                    <button
+                      type="button"
+                      aria-current={current ? "true" : undefined}
+                      className="flex w-full items-center justify-between gap-3 rounded-[12px] px-2.5 py-2.5 text-left transition-colors hover:bg-raised hover:text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent aria-[current=true]:bg-accent-wash aria-[current=true]:text-accent-on-wash pointer-coarse:min-h-11"
+                      onClick={() => onSelect(property.key)}
                     >
-                      {property.name}
-                    </span>
-                  </span>
-                  <span className="flex shrink-0 items-center gap-1.5">
-                    <FormatChip
-                      className={cn(
-                        "border-accent/40 text-accent-on-wash",
-                        current ? undefined : "bg-accent-wash",
-                      )}
-                    >
-                      {kind
-                        ? `${kind} · ${formatLabel(property.format)}`
-                        : formatLabel(property.format)}
-                    </FormatChip>
-                  </span>
-                </button>
-              </li>
-            );
-          })}
-        </ul>
+                      <span className="min-w-0">
+                        <span
+                          className={cn(
+                            "block truncate text-[15px]",
+                            current ? "text-accent-on-wash" : "font-medium text-accent",
+                          )}
+                        >
+                          {property.name}
+                        </span>
+                      </span>
+                      <span className="flex shrink-0 items-center gap-1.5">
+                        <FormatChip
+                          className={cn(
+                            "border-accent/40 text-accent-on-wash",
+                            current ? undefined : "bg-accent-wash",
+                          )}
+                        >
+                          {kind
+                            ? `${kind} · ${formatLabel(property.format)}`
+                            : formatLabel(property.format)}
+                        </FormatChip>
+                      </span>
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+        </div>
       )}
     </section>
   );

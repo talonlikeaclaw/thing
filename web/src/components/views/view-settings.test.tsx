@@ -110,7 +110,9 @@ describe("ViewSettings summary band", () => {
     renderSettings({ ...table, footer: false });
 
     expect(screen.getByRole("checkbox", { name: /Summary band/ })).not.toBeChecked();
-    expect(screen.queryByLabelText("Summary for Amount")).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: /^Summary for Amount/ }),
+    ).not.toBeInTheDocument();
   });
 });
 
@@ -118,9 +120,8 @@ describe("ViewSettings summarised columns", () => {
   it("turns one column's summary off from its row", async () => {
     const body = renderSettings();
 
-    fireEvent.change(screen.getByLabelText("Summary for Amount"), {
-      target: { value: "off" },
-    });
+    fireEvent.click(screen.getByRole("button", { name: /^Summary for Amount/ }));
+    fireEvent.click(screen.getByRole("menuitem", { name: "Off" }));
 
     await waitFor(() => expect(body()).not.toBeNull());
     expect(body()).toEqual({ footer_hidden: ["amount"] });
@@ -128,10 +129,12 @@ describe("ViewSettings summarised columns", () => {
 
   it("turns a hidden summary back on", async () => {
     const body = renderSettings({ ...table, footer_hidden: ["amount"] });
-    const amount = screen.getByLabelText("Summary for Amount") as HTMLSelectElement;
+    const amount = screen.getByRole("button", {
+      name: "Summary for Amount: Off",
+    });
 
-    expect(amount.value).toBe("off");
-    fireEvent.change(amount, { target: { value: "" } });
+    fireEvent.click(amount);
+    fireEvent.click(screen.getByRole("menuitem", { name: "Sum and average" }));
 
     await waitFor(() => expect(body()).not.toBeNull());
     expect(body()).toEqual({ footer_hidden: [], footer_summary: {} });
@@ -141,10 +144,13 @@ describe("ViewSettings summarised columns", () => {
 describe("ViewSettings fixed summaries", () => {
   it("names the title's row count as its one measure", () => {
     renderSettings();
-    const title = screen.getByLabelText("Summary for Title") as HTMLSelectElement;
+    const title = screen.getByRole("button", {
+      name: "Summary for Title: Row count",
+    });
 
-    expect(title.value).toBe("");
-    expect(within(title).getByRole("option", { name: "Row count" })).toBeInTheDocument();
+    expect(title).toHaveTextContent("Row count");
+    fireEvent.click(title);
+    expect(screen.getByRole("menuitem", { name: "Row count" })).toBeInTheDocument();
   });
 });
 
@@ -186,10 +192,12 @@ describe("ViewSettings columns", () => {
 describe("ViewSettings summary measures", () => {
   it("writes the measure chosen for one column", async () => {
     const body = renderSettings();
-    const measure = screen.getByLabelText("Summary for Amount") as HTMLSelectElement;
+    const measure = screen.getByRole("button", {
+      name: "Summary for Amount: Sum and average",
+    });
 
-    expect(measure.value).toBe("");
-    fireEvent.change(measure, { target: { value: "highest" } });
+    fireEvent.click(measure);
+    fireEvent.click(screen.getByRole("menuitem", { name: "Highest" }));
 
     await waitFor(() => expect(body()).not.toBeNull());
     expect(body()).toEqual({ footer_summary: { amount: "highest" } });
@@ -197,10 +205,12 @@ describe("ViewSettings summary measures", () => {
 
   it("clears the choice back to the format's default", async () => {
     const body = renderSettings({ ...table, footer_summary: { amount: "highest" } });
-    const measure = screen.getByLabelText("Summary for Amount") as HTMLSelectElement;
+    const measure = screen.getByRole("button", {
+      name: "Summary for Amount: Highest",
+    });
 
-    expect(measure.value).toBe("highest");
-    fireEvent.change(measure, { target: { value: "" } });
+    fireEvent.click(measure);
+    fireEvent.click(screen.getByRole("menuitem", { name: "Sum and average" }));
 
     await waitFor(() => expect(body()).not.toBeNull());
     expect(body()).toEqual({ footer_summary: {} });

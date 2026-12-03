@@ -7,13 +7,15 @@ import type { ComponentProps, ReactNode } from "react";
 import { ThumbRow } from "@/components/handedness";
 import { cn } from "@/lib/cn";
 
-export type ButtonVariant = "primary" | "ghost" | "quiet" | "destructive";
+export type ButtonVariant = "primary" | "ghost" | "quiet" | "glass" | "destructive";
 
 const buttonStyles: Record<ButtonVariant, string> = {
   primary:
     "bg-accent text-accent-ink shadow-[0_8px_18px_-12px_rgba(0,0,0,0.55)] hover:brightness-105 active:brightness-95 aria-pressed:brightness-95 disabled:hover:brightness-100",
   ghost:
     "border border-line-interactive/70 bg-raised/40 text-ink hover:border-line-strong hover:bg-raised active:bg-raised aria-pressed:border-accent/60 aria-pressed:bg-accent-wash aria-pressed:text-accent-on-wash",
+  glass:
+    "glass text-ink hover:bg-raised/70 active:bg-raised/60 aria-pressed:bg-accent-wash aria-pressed:text-accent-on-wash",
   quiet:
     "border border-transparent text-muted hover:bg-raised hover:text-ink active:bg-raised aria-pressed:bg-accent-wash aria-pressed:text-accent-on-wash",
   destructive:

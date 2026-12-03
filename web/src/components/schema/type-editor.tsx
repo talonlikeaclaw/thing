@@ -234,7 +234,7 @@ export function TypeEditorForm({
 
       <div
         className={cn(
-          "grid divide-y divide-line border-b rule",
+          "grid gap-4",
           headingId ? "mt-2" : undefined,
         )}
       >
@@ -468,7 +468,7 @@ export function TypeEditorForm({
         {type.properties.length === 0 ? (
           <EmptyState inline sentence="This type has no properties yet. Add one to give its records a field." />
         ) : (
-          <ul>
+          <ul className="mt-2 grid gap-1.5 rounded-[16px] bg-inset p-2">
             {type.properties.map((member) => {
               const property = propertyOf(member.key);
               const rules = [
@@ -482,7 +482,7 @@ export function TypeEditorForm({
               return (
                 <li
                   key={member.key}
-                  className="flex flex-wrap items-baseline justify-between gap-2 border-b rule py-2"
+                  className="flex flex-wrap items-baseline justify-between gap-2 rounded-[12px] bg-surface px-2.5 py-2"
                 >
                   <span className="flex min-w-0 items-baseline gap-2">
                     <span className="truncate text-[15px] font-medium text-accent">
@@ -588,7 +588,7 @@ export function TypeEditorForm({
             )}{" "}
             This cannot be undone.
           </p>
-          <div className="mt-3 grid max-w-[34rem] gap-3">
+          <div className="mt-3 grid max-w-[34rem] gap-3 rounded-[16px] bg-raised p-3.5">
             <TextField
               label={
                 <>

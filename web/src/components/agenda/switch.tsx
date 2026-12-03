@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-import { AGENDA_SEGMENT, AGENDA_TOOLBAR } from "@/components/agenda/toolbar";
+import { AGENDA_SEGMENT, AGENDA_TOOLBAR_GLASS } from "@/components/agenda/toolbar";
 import { cn } from "@/lib/cn";
 
 /**
@@ -33,7 +33,7 @@ export function AgendaSwitch<T extends string | number>({
     <div
       role="group"
       aria-label={label}
-      className={cn(AGENDA_TOOLBAR, stretch && "max-sm:w-full")}
+      className={cn(AGENDA_TOOLBAR_GLASS, stretch && "max-sm:w-full")}
     >
       {options.map((option) => (
         <button

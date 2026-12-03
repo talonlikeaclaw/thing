@@ -311,7 +311,7 @@ export function PropertyEditorForm({
 
       <div
         className={cn(
-          "grid divide-y divide-line border-b rule",
+          "grid gap-4",
           headingId ? "mt-2" : undefined,
         )}
       >
@@ -359,7 +359,8 @@ export function PropertyEditorForm({
             </FieldRow>
           ) : null}
           {calculated ? (
-            <FieldRow label={computeKindLabel(property) ?? "Calculation"}>
+            <div className="grid gap-[var(--space-2)] rounded-[12px] bg-surface px-3 py-3">
+              <span className="label">{computeKindLabel(property) ?? "Calculation"}</span>
               <ComputedFields
                 draft={draft}
                 onChange={setDraft}
@@ -370,7 +371,7 @@ export function PropertyEditorForm({
                 idPrefix={`property-${property.key}`}
                 problem={readApiProblems(update.error)[0] ?? null}
               />
-            </FieldRow>
+            </div>
           ) : null}
         </Group>
 
@@ -501,9 +502,12 @@ export function PropertyEditorForm({
         ) : usage.types.length === 0 ? (
           <p className="mt-2 text-[13px] text-muted">No type carries this property.</p>
         ) : (
-          <ul className="mt-2 grid gap-1">
+          <ul className="mt-2 grid gap-1.5 rounded-[16px] bg-inset p-2">
             {usage.types.map((owner) => (
-              <li key={owner.key} className="flex items-baseline gap-2 text-[13px]">
+              <li
+                key={owner.key}
+                className="flex items-baseline gap-2 rounded-[12px] bg-surface px-2.5 py-2 text-[13px]"
+              >
                 <span className="text-accent">{owner.name}</span>
                 {owner.key !== keyFromName(owner.name) ? (
                   <>
@@ -513,7 +517,7 @@ export function PropertyEditorForm({
                 ) : null}
               </li>
             ))}
-            <li className="text-[13px] text-muted">
+            <li className="rounded-[12px] bg-surface px-2.5 py-2 text-[13px] text-muted">
               {usageRecords} live{" "}
               {usageRecords === 1 ? "record holds" : "records hold"} a value.
             </li>
@@ -719,7 +723,7 @@ export function PropertyEditorForm({
               </ul>
             </div>
           ) : (
-            <div className="mt-3 grid max-w-[34rem] gap-3">
+            <div className="mt-3 grid max-w-[34rem] gap-3 rounded-[16px] bg-raised p-3.5">
               {!usage.isPending && inUse ? (
                 <>
                   <p className="text-[13px] text-muted">

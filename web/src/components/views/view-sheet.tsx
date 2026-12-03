@@ -215,7 +215,7 @@ export function ViewSheet({
                 // its tabs away on a short sheet. There is deliberately no
                 // mask here: a mask on a scroll container can break touch
                 // panning in mobile Safari, and the cut tab is the "more" cue.
-                "mx-3 mt-3 flex min-h-11 w-fit min-w-0 max-w-[calc(100%-1.5rem)] flex-nowrap items-center gap-0.5 overflow-x-auto overscroll-x-contain rounded-full border border-line/80 bg-inset/60 p-1 pointer-coarse:min-h-14",
+                "mx-3 mt-3 mb-3 flex min-h-11 w-fit min-w-0 max-w-[calc(100%-1.5rem)] flex-nowrap items-center gap-0.5 overflow-x-auto overscroll-x-contain rounded-full border border-line/80 bg-inset/60 p-1 sm:w-[calc(100%-1.5rem)] pointer-coarse:min-h-14",
               )}
               onKeyDown={(event) => {
                 if (event.key === "ArrowRight" || event.key === "ArrowDown") {
@@ -239,7 +239,11 @@ export function ViewSheet({
                 const selected = panel === value;
                 const count = value === "sort" ? counts.sorts : 0;
                 return (
-                  <span key={value} role="none" className="flex shrink-0 items-center">
+                  <span
+                    key={value}
+                    role="none"
+                    className="flex shrink-0 items-center sm:min-w-0 sm:flex-1"
+                  >
                     {entry.creation ? (
                       <span aria-hidden className="mx-1 h-5 w-px shrink-0 bg-line" />
                     ) : null}
@@ -253,7 +257,7 @@ export function ViewSheet({
                       tabIndex={selected ? 0 : -1}
                       aria-label={count > 0 ? `${label}, ${count}` : label}
                       className={cn(
-                        "inline-flex min-h-8 shrink-0 scroll-mx-2 items-center gap-1.5 rounded-full px-3 text-data transition-colors pointer-coarse:min-h-11",
+                        "inline-flex min-h-8 shrink-0 scroll-mx-2 items-center gap-1.5 rounded-full px-3 text-data transition-colors sm:min-w-0 sm:flex-1 sm:justify-center pointer-coarse:min-h-11",
                         selected
                           ? "bg-accent-wash text-accent-on-wash"
                           : entry.creation

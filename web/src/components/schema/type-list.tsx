@@ -1,4 +1,3 @@
-import { Search } from "lucide-react";
 import { type FormEvent, useState } from "react";
 
 import { useCreateType } from "@/api/queries";
@@ -8,6 +7,7 @@ import { IconPicker } from "@/components/icon-picker";
 import { ThingIcon } from "@/components/thing-icon";
 import { Button, FormError, TextField } from "@/components/ui/controls";
 import { EmptyState, SectionRule } from "@/components/ui/page";
+import { SearchRow } from "@/components/ui/search-row";
 import { cn } from "@/lib/cn";
 import { readError } from "@/lib/display";
 import { foldProperty } from "@/lib/property-search";
@@ -64,70 +64,64 @@ export function TypeList({
         />
       ) : null}
 
-      {types.length > 0 ? (
-        <div className="flex items-center gap-2 border-b rule px-1 py-2">
-          <Search aria-hidden size={13} className="shrink-0 text-faint" />
-          <input
-            type="search"
-            value={query}
-            aria-label="Search types"
-            placeholder="Search names and keys."
-            onChange={(event) => setQuery(event.target.value)}
-            className="h-8 min-w-0 flex-1 bg-transparent text-[13px] text-ink outline-none placeholder:text-faint pointer-coarse:h-11 pointer-coarse:text-base max-sm:h-11 max-sm:text-base"
-          />
-          <span className="tnum shrink-0 font-mono text-[11px] text-faint">
-            {matches.length} of {types.length}
-          </span>
-        </div>
-      ) : null}
-
       {types.length === 0 ? (
         <EmptyState inline sentence="No types yet. A type is a table; its properties are columns and its records are rows." />
-      ) : matches.length === 0 ? (
-        <p className="px-2.5 py-4 text-[13px] text-muted">
-          No type matches “{query.trim()}”.
-        </p>
       ) : (
-        <ul>
-          {matches.map((type) => {
-            const current = type.key === selectedKey;
-            return (
-              <li key={type.key} className="border-b rule">
-                <button
-                  type="button"
-                  aria-current={current ? "true" : undefined}
-                  className="grid w-full grid-cols-[auto_minmax(0,1fr)] items-start gap-x-2.5 rounded-[12px] px-2.5 py-2.5 text-left transition-colors hover:text-accent aria-[current=true]:bg-accent-wash aria-[current=true]:text-accent-on-wash pointer-coarse:min-h-11"
-                  onClick={() => onSelect(type.key)}
-                >
-                  <span className="mt-0.5">
-                    <ThingIcon icon={type.icon} name={type.name} size="sm" />
-                  </span>
-                  <span className="grid min-w-0 gap-0.5">
-                    <span className="flex min-w-0 items-baseline gap-2">
-                      <span className="truncate text-[15px]">{type.name}</span>
-                      {type.schedule ? (
-                        <span className="label shrink-0 text-accent-on-wash">scheduled</span>
-                      ) : null}
-                    </span>
-                    <span
-                      className={cn(
-                        "flex flex-wrap items-baseline justify-between gap-x-2 font-mono text-[11px] leading-4",
-                        current ? "text-accent-on-wash" : "text-faint",
-                      )}
+        <div className="mt-2 rounded-[16px] bg-inset p-2">
+          <SearchRow
+            value={query}
+            onChange={setQuery}
+            label="Search types"
+            placeholder="Search names and keys."
+            count={`${matches.length} of ${types.length}`}
+          />
+          {matches.length === 0 ? (
+            <p className="px-2.5 py-3 text-[13px] text-muted">
+              No type matches “{query.trim()}”.
+            </p>
+          ) : (
+            <ul className="mt-1 grid gap-1.5">
+              {matches.map((type) => {
+                const current = type.key === selectedKey;
+                return (
+                  <li key={type.key} className="rounded-[12px] bg-surface">
+                    <button
+                      type="button"
+                      aria-current={current ? "true" : undefined}
+                      className="grid w-full grid-cols-[auto_minmax(0,1fr)] items-start gap-x-2.5 rounded-[12px] px-2.5 py-2.5 text-left transition-colors hover:bg-raised hover:text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent aria-[current=true]:bg-accent-wash aria-[current=true]:text-accent-on-wash pointer-coarse:min-h-11"
+                      onClick={() => onSelect(type.key)}
                     >
-                      <span className="truncate">{type.key}</span>
-                      <span className="tnum shrink-0">
-                        {type.property_count}{" "}
-                        {type.property_count === 1 ? "property" : "properties"} ·{" "}
-                        {type.object_count} {type.object_count === 1 ? "record" : "records"}
+                      <span className="mt-0.5">
+                        <ThingIcon icon={type.icon} name={type.name} size="sm" />
                       </span>
-                    </span>
-                  </span>
-                </button>
-              </li>
-            );
-          })}
-        </ul>
+                      <span className="grid min-w-0 gap-0.5">
+                        <span className="flex min-w-0 items-baseline gap-2">
+                          <span className="truncate text-[15px]">{type.name}</span>
+                          {type.schedule ? (
+                            <span className="label shrink-0 text-accent-on-wash">scheduled</span>
+                          ) : null}
+                        </span>
+                        <span
+                          className={cn(
+                            "flex flex-wrap items-baseline justify-between gap-x-2 font-mono text-[11px] leading-4",
+                            current ? "text-accent-on-wash" : "text-faint",
+                          )}
+                        >
+                          <span className="truncate">{type.key}</span>
+                          <span className="tnum shrink-0">
+                            {type.property_count}{" "}
+                            {type.property_count === 1 ? "property" : "properties"} ·{" "}
+                            {type.object_count} {type.object_count === 1 ? "record" : "records"}
+                          </span>
+                        </span>
+                      </span>
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+        </div>
       )}
     </section>
   );

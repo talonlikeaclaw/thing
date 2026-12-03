@@ -1,6 +1,6 @@
 import { Link } from "react-router";
 
-import { AGENDA_SEGMENT, AGENDA_TOOLBAR } from "@/components/agenda/toolbar";
+import { AGENDA_SEGMENT, AGENDA_TOOLBAR_GLASS } from "@/components/agenda/toolbar";
 import { cn } from "@/lib/cn";
 import { keepDatedScroll } from "@/lib/kept-scroll";
 
@@ -26,7 +26,7 @@ export function AgendaDoor({
   stretch?: boolean;
 }) {
   return (
-    <span className={cn(AGENDA_TOOLBAR, "shrink-0", stretch && "max-sm:w-full")}>
+    <span className={cn(AGENDA_TOOLBAR_GLASS, "shrink-0", stretch && "max-sm:w-full")}>
       <Link
         to={to}
         preventScrollReset

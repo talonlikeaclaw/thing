@@ -4,7 +4,7 @@ import { Filter } from "lucide-react";
 import { useState } from "react";
 
 import type { TypeSummary } from "@/api/types";
-import { AGENDA_SEGMENT, AGENDA_TOOLBAR } from "@/components/agenda/toolbar";
+import { AGENDA_SEGMENT, AGENDA_TOOLBAR_GLASS } from "@/components/agenda/toolbar";
 import { ThumbRow, useThumbHandedness } from "@/components/handedness";
 import { ThingIcon } from "@/components/thing-icon";
 import {
@@ -69,7 +69,7 @@ export function TypeFilter({
 
   if (!compact) {
     return (
-      <div className={cn(AGENDA_TOOLBAR, "shrink-0", stretch && "max-sm:w-full")}>
+      <div className={cn(AGENDA_TOOLBAR_GLASS, "shrink-0", stretch && "max-sm:w-full")}>
         <Popover.Root>
           <Popover.Trigger
             aria-label={label}
@@ -98,7 +98,7 @@ export function TypeFilter({
 
   return (
     <>
-      <div className={cn(AGENDA_TOOLBAR, "shrink-0", stretch && "max-sm:w-full")}>
+      <div className={cn(AGENDA_TOOLBAR_GLASS, "shrink-0", stretch && "max-sm:w-full")}>
         <button
           type="button"
           aria-label={label}

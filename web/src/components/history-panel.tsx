@@ -58,7 +58,7 @@ export function HistoryPanel({
   const rows = current ? revisionDiff(current, previous) : [];
 
   return (
-    <section aria-label="History" className="mt-6 rounded-[16px] bg-raised/45 p-3.5 sm:p-4">
+    <section aria-label="History" className="mt-6 rounded-[16px] bg-inset p-3.5 sm:p-4">
       <details className="group">
         <summary className="flex min-h-11 cursor-pointer list-none flex-wrap items-center justify-between gap-x-3 gap-y-1 pointer-fine:min-h-8 [&::-webkit-details-marker]:hidden">
           <span className="flex min-w-0 items-center gap-1.5">
@@ -98,16 +98,16 @@ export function HistoryPanel({
         <p className="mt-3 text-[13px] text-muted">No revisions yet.</p>
       ) : current ? (
         <div className="mt-2 grid gap-6 lg:grid-cols-[16rem_minmax(0,1fr)]">
-          <ol className="max-h-[24rem] overflow-auto overscroll-contain">
+          <ol className="grid max-h-[24rem] content-start gap-1.5 overflow-auto overscroll-contain">
             {revisions.map((revision, index) => {
               const active = index === at;
               return (
-                <li key={`${revision.rev}:${revision.at}:${index}`} className="rounded-[10px]">
+                <li key={`${revision.rev}:${revision.at}:${index}`} className="rounded-[12px] bg-surface">
                   <button
                     type="button"
                     aria-current={active ? "true" : undefined}
                     className={cn(
-                      "grid w-full grid-cols-[4.5rem_minmax(0,1fr)] items-baseline gap-2 rounded-[10px] px-2 py-2 text-left transition-colors hover:bg-raised/40 hover:text-accent pointer-coarse:min-h-11",
+                      "grid w-full grid-cols-[4.5rem_minmax(0,1fr)] items-baseline gap-2 rounded-[12px] px-2.5 py-2 text-left transition-colors hover:bg-raised hover:text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent pointer-coarse:min-h-11",
                       active ? "text-accent" : "text-ink",
                     )}
                     onClick={() => setSelectedKey(keyOf(revision))}
@@ -130,7 +130,7 @@ export function HistoryPanel({
             })}
           </ol>
 
-          <div className="min-w-0">
+          <div className="min-w-0 rounded-[12px] bg-surface p-3">
             <div className="flex flex-wrap items-baseline justify-between gap-2">
               <span className="label">
                 Revision {current.rev} · {ACTION_LABELS[current.action]}

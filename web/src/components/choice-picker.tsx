@@ -1,5 +1,5 @@
 import { Popover } from "@base-ui/react/popover";
-import { Check, ChevronDown, Search } from "lucide-react";
+import { Check, ChevronDown } from "lucide-react";
 import {
   useEffect,
   useId,
@@ -9,6 +9,7 @@ import {
   type Ref,
 } from "react";
 
+import { SearchRow } from "@/components/ui/search-row";
 import { cn } from "@/lib/cn";
 import { useCoarsePointer, useCompactWidth } from "@/lib/media";
 
@@ -215,27 +216,28 @@ function ChoiceList({
 
   return (
     <div className="grid min-w-0 gap-1">
-      <div className="flex items-center gap-1.5 border-b rule px-1 pb-1.5">
-        <Search aria-hidden size={12} className="shrink-0 text-faint" />
-        <input
-          ref={fieldRef}
-          role="combobox"
-          aria-expanded
-          aria-haspopup="listbox"
-          aria-controls={listId}
-          aria-autocomplete="list"
-          aria-activedescendant={activeRow ? `${base}-option-${activeRow.id}` : undefined}
-          aria-label={`Search ${label.toLowerCase()}`}
-          placeholder="Search values."
-          value={query}
-          onChange={(event) => {
-            setQuery(event.target.value);
-            setActive(0);
-          }}
-          onKeyDown={onKeyDown}
-          className="h-7 min-w-0 flex-1 bg-transparent text-data text-ink outline-none placeholder:text-faint pointer-coarse:h-11 pointer-coarse:text-[16px]"
-        />
-      </div>
+      <SearchRow
+        size="compact"
+        inputRef={fieldRef}
+        value={query}
+        onChange={(next) => {
+          setQuery(next);
+          setActive(0);
+        }}
+        label={`Search ${label.toLowerCase()}`}
+        placeholder="Search values."
+        inputProps={{
+          role: "combobox",
+          "aria-expanded": true,
+          "aria-haspopup": "listbox",
+          "aria-controls": listId,
+          "aria-autocomplete": "list",
+          "aria-activedescendant": activeRow
+            ? `${base}-option-${activeRow.id}`
+            : undefined,
+          onKeyDown,
+        }}
+      />
 
       <div
         id={listId}

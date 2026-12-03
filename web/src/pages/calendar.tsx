@@ -433,7 +433,7 @@ export function CalendarPage() {
         </p>
       ) : null}
       {nothing && (!noJournal || !noSchedule) && state.view === "week" ? (
-        <EmptyState className="mt-4 max-w-[52ch]" sentence={emptySentence} />
+        <EmptyState className="mt-4" sentence={emptySentence} />
       ) : null}
 
       {state.view === "month" ? (

@@ -136,7 +136,7 @@ describe("ColumnPanel", () => {
 
     const shown = screen.getByRole("button", { name: "Hide Room" }).closest("li");
     const name = within(shown as HTMLElement).getByText("Room");
-    const chip = within(shown as HTMLElement).getByText("Select");
+    const chip = within(shown as HTMLElement).getAllByText("Select")[0]!;
     expect(
       name.compareDocumentPosition(chip) & Node.DOCUMENT_POSITION_FOLLOWING,
     ).toBeTruthy();
@@ -170,41 +170,28 @@ describe("ColumnPanel", () => {
     expect(anchored).toHaveAttribute("data-align", "start");
   });
 
-  it("labels every column of the list's grid", () => {
-    renderWithProviders(<Host />);
-
-    for (const label of ["Column", "Type", "Summary", "Actions"]) {
-      expect(screen.getByText(label)).toBeInTheDocument();
-    }
-  });
-
-  it("keeps the format and names the summary on a phone", () => {
-    const media = vi.spyOn(window, "matchMedia").mockImplementation(
-      (query: string) =>
-        ({
-          matches: query === "(max-width: 639px)" || query === "(pointer: coarse)",
-          media: query,
-          onchange: null,
-          addListener: () => undefined,
-          removeListener: () => undefined,
-          addEventListener: () => undefined,
-          removeEventListener: () => undefined,
-          dispatchEvent: () => false,
-        }) as MediaQueryList,
-    );
+  it("keeps the format and names the summary", () => {
     renderWithProviders(<Host />);
 
     const room = screen
       .getByRole("button", { name: "Hide Room" })
       .closest("li") as HTMLElement;
-    // The chip rides the name line instead of a type column.
-    expect(within(room).getByText("Select")).toBeInTheDocument();
-    // The band control names itself where the header has no column for it.
-    expect(within(room).getByText("Summary")).toBeInTheDocument();
-    // A phone spends the width on rows, not on a header with one column.
-    expect(screen.queryByText("Column")).not.toBeInTheDocument();
-
-    media.mockRestore();
+    // The chip rides the name line, and the phone repeats it on the summary line.
+    expect(within(room).getAllByText("Select")[0]).toBeInTheDocument();
+    // The band control names itself and its current measure on the row's line.
+    const trigger = within(room).getByRole("button", {
+      name: "Summary for Room: Distinct values",
+    });
+    expect(trigger).toHaveTextContent("Summary");
+    fireEvent.click(trigger);
+    expect(screen.getAllByRole("menuitem").map((item) => item.textContent)).toEqual([
+      "Off",
+      "Distinct values",
+      "Distinct count",
+      "Filled count",
+    ]);
+    fireEvent.click(screen.getByRole("menuitem", { name: "Distinct count" }));
+    expect(lastPatch()).toEqual({ footer_summary: { room: "distinct" } });
   });
 
   it("opens the property editor over the view from a row menu", async () => {
@@ -299,19 +286,18 @@ describe("ColumnPanel", () => {
     ).not.toBeInTheDocument();
   });
 
-  it("shows each row's format beside its name", () => {
+  it("shows each row's format", () => {
     renderWithProviders(<Host />);
     const shown = screen.getByRole("button", { name: "Hide Room" }).closest("li");
     expect(shown).not.toBeNull();
-    expect(within(shown as HTMLElement).getByText("Select")).toBeInTheDocument();
+    expect(within(shown as HTMLElement).getAllByText("Select")).not.toHaveLength(0);
   });
 
   it("sets a column's band measure from its own row", () => {
     renderWithProviders(<Host />);
 
-    fireEvent.change(screen.getByLabelText("Summary for Bedroom"), {
-      target: { value: "checked" },
-    });
+    fireEvent.click(screen.getByRole("button", { name: /^Summary for Bedroom/ }));
+    fireEvent.click(screen.getByRole("menuitem", { name: "Checked" }));
 
     expect(lastPatch()).toEqual({ footer_summary: { bedroom: "checked" } });
   });
@@ -319,9 +305,8 @@ describe("ColumnPanel", () => {
   it("turns a column's band cell off from its own row", () => {
     renderWithProviders(<Host />);
 
-    fireEvent.change(screen.getByLabelText("Summary for Bedroom"), {
-      target: { value: "off" },
-    });
+    fireEvent.click(screen.getByRole("button", { name: /^Summary for Bedroom/ }));
+    fireEvent.click(screen.getByRole("menuitem", { name: "Off" }));
 
     expect(lastPatch()).toEqual({ footer_hidden: ["bedroom"] });
   });
@@ -329,12 +314,10 @@ describe("ColumnPanel", () => {
   it("restores a turned-off band cell to the format's default", () => {
     renderWithProviders(<Host />);
 
-    fireEvent.change(screen.getByLabelText("Summary for Bedroom"), {
-      target: { value: "off" },
-    });
-    fireEvent.change(screen.getByLabelText("Summary for Bedroom"), {
-      target: { value: "" },
-    });
+    fireEvent.click(screen.getByRole("button", { name: /^Summary for Bedroom/ }));
+    fireEvent.click(screen.getByRole("menuitem", { name: "Off" }));
+    fireEvent.click(screen.getByRole("button", { name: /^Summary for Bedroom/ }));
+    fireEvent.click(screen.getByRole("menuitem", { name: "Checked of filled" }));
 
     expect(lastPatch()).toEqual({ footer_hidden: [], footer_summary: {} });
   });

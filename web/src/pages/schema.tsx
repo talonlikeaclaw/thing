@@ -8,7 +8,7 @@ import {
 import { Link, useLocation, useParams, useSearchParams } from "react-router";
 
 import { useProperties, useSpace, useType, useTypes } from "@/api/queries";
-import { AGENDA_TOOLBAR } from "@/components/agenda/toolbar";
+import { AGENDA_TOOLBAR_GLASS } from "@/components/agenda/toolbar";
 import { PropertyEditor } from "@/components/schema/property-editor";
 import {
   PropertyCreateForm,
@@ -296,7 +296,7 @@ export function SchemaPage() {
       <PageHeader
         title="Types & properties"
         meta={detail.role === "viewer" ? "viewer" : undefined}
-        actions={
+        titleActions={
           canEdit && !creatingType && !creatingProperty ? (
             <Button
               variant="primary"
@@ -318,8 +318,8 @@ export function SchemaPage() {
               aria-label="Types & properties"
               onKeyDown={handleTabKeyDown}
               className={cn(
-                AGENDA_TOOLBAR,
-                "w-full max-w-full overflow-x-auto bg-surface/70 sm:w-fit",
+                AGENDA_TOOLBAR_GLASS,
+                "w-full max-w-full overflow-x-auto sm:w-fit",
               )}
             >
               <SchemaTabButton

@@ -30,8 +30,8 @@ function SpaceRow({ space }: { space: SpaceSummary }) {
   const noteId = `entry-${space.id}`;
 
   return (
-    <li className="settle border-b rule">
-      <div className="grid grid-cols-[3.5rem_minmax(0,1fr)] items-center gap-3 py-3.5 md:grid-cols-[5rem_minmax(0,1fr)]">
+    <li className="settle rounded-[12px] bg-surface">
+      <div className="grid grid-cols-[3.5rem_minmax(0,1fr)] items-center gap-3 px-2.5 py-2.5 md:grid-cols-[5rem_minmax(0,1fr)]">
         <button
           type="button"
           className="label flex min-h-9 items-center text-left transition-colors hover:text-accent pointer-coarse:min-h-11"
@@ -153,7 +153,7 @@ export function SpaceListPage() {
       <div className="mt-4 rounded-card-lg border border-line bg-surface p-5 sm:p-6">
         <div
           aria-hidden
-          className="grid grid-cols-[3.5rem_minmax(0,1fr)] gap-3 border-b rule pb-2 md:grid-cols-[5rem_minmax(0,1fr)]"
+          className="grid grid-cols-[3.5rem_minmax(0,1fr)] gap-3 px-[18px] pb-2 md:grid-cols-[5rem_minmax(0,1fr)]"
         >
           <span className="label text-faint">key</span>
           <span className="grid grid-cols-[minmax(0,1fr)_auto] gap-3 md:grid-cols-[minmax(0,1fr)_4rem_4rem_6rem]">
@@ -180,7 +180,7 @@ export function SpaceListPage() {
             exists.
           </p>
         ) : (
-          <ul>
+          <ul className="mt-2 grid gap-1.5 rounded-[16px] bg-inset p-2">
             {sorted.map((space) => (
               <SpaceRow key={space.id} space={space} />
             ))}

@@ -38,66 +38,66 @@ export interface ChangelogEntry {
 export const CHANGELOG: ChangelogEntry[] = [
   {
     version: "Unreleased",
-    title: "Views that read deeper",
+    title: "New views, settings and list surfaces",
     upcoming: true,
     summary:
-      "A type can save a list that leads with each record's title, due state and first saved facts, a pivot that tables two select properties, a tree that nests a record under its parent, and a timeline that places dated records on a day ruler. A table can group its rows under a select property's options.",
+      "Adds List, Pivot, Tree and Timeline views, grouping in tables and lists, one view settings panel, shared card layouts for managed lists, and glass buttons on the overview.",
     sections: [
       {
         title: "Views",
-        intro: "The same records, read in the order the work asks for.",
+        intro: "New view kinds, grouping and their settings.",
         items: [
           {
-            lead: "A list of records",
-            body: "A List view leads with the record title and prints its first saved columns as an aligned facts row, each property name over its value, with the row actions and a count chevron closing the line.",
+            lead: "List view",
+            body: "A List view shows the record title, the first saved columns as labelled facts, row actions and a count chevron.",
           },
           {
-            lead: "Due state in a list",
-            body: "A scheduled record shows its due phrase and a completion action in its list row.",
+            lead: "Due state in List rows",
+            body: "A scheduled record shows its due phrase and a Complete button in its List row.",
           },
           {
-            lead: "Row actions in a list",
-            body: "A list row can complete, duplicate or move a record to trash without opening it.",
+            lead: "List row actions",
+            body: "A List row can complete, duplicate or trash a record without opening it.",
           },
           {
-            lead: "One clear action",
-            body: "A list row's complete action names its verb and carries the space's accent.",
+            lead: "Complete button",
+            body: "The Complete button uses the space's accent and the type's own verb.",
           },
           {
-            lead: "A shorter narrow row",
-            body: "A narrow window or a phone keeps two facts and the count chevron, so more records fit without losing the labels.",
+            lead: "Narrow List rows",
+            body: "A narrow window or a phone keeps two facts and the count chevron.",
           },
           {
-            lead: "Sections in a table",
-            body: "A table can group its rows under a select property's options, with a No value section for records that leave it unset.",
+            lead: "Table grouping",
+            body: "A table groups rows under a select property's options, with a No value section for unset records.",
           },
           {
-            lead: "A list with sections",
-            body: "A list groups the same way, and saves its own row height and tint rules.",
+            lead: "List grouping",
+            body: "A List groups the same way and saves its row height and tint rules.",
           },
           {
-            lead: "A pivot of two selects",
-            body: "A Pivot view crosses two select properties, one down the rows and one across the columns, and follows each property's saved option order.",
+            lead: "Pivot view",
+            body: "A Pivot view crosses two select properties, one down the rows and one across the columns, in each property's saved option order.",
           },
           {
-            lead: "A No value lane",
-            body: "A record that leaves a pivot's row or column property unset falls into the trailing No value lane.",
+            lead: "No value lane",
+            body: "An unset row or column value falls into a trailing No value lane.",
           },
           {
-            lead: "Totals in the pivot",
-            body: "A pivot split by two selects prints a totals row and a totals column beside its cells.",
+            lead: "Pivot totals",
+            body: "A pivot split by two selects adds a totals row and a totals column.",
           },
           {
-            lead: "One measure per pivot",
-            body: "A pivot's cells count records until its view names a measure property; every cell is read-only.",
+            lead: "Pivot measure",
+            body: "Pivot cells count records unless the view names a measure property; the cells are read-only.",
           },
           {
             lead: "Pivot settings",
-            body: "A pivot's rows, columns and measure are editable in view settings, so a missing reference is repaired without recreating the view.",
+            body: "A pivot's rows, columns and measure are editable in view settings.",
           },
           {
-            lead: "A pivot in one pass",
-            body: "The new view form carries a pivot's columns and measure beside its rows.",
+            lead: "Pivot in New view",
+            body: "The New view form asks for a pivot's columns and measure.",
           },
           {
             lead: "Tree settings",
@@ -108,60 +108,246 @@ export const CHANGELOG: ChangelogEntry[] = [
             body: "A timeline's end date and lanes are editable in view settings.",
           },
           {
-            lead: "One margin in a one-column pivot",
-            body: "A pivot with no column select drops the totals column that repeated its single column.",
+            lead: "One-column pivot",
+            body: "A pivot with no column select no longer shows a totals column that repeats its only column.",
           },
           {
             lead: "One settings panel",
-            body: "A view's columns and a table's summary band live in the view's general settings, and the separate Columns tab is gone.",
+            body: "Columns and the table summary band are in the view's General settings; the separate Columns tab is gone.",
           },
           {
-            lead: "A column and its total together",
-            body: "Each column's row carries the total it prints in the band: off, or the measure its format offers.",
+            lead: "Column totals",
+            body: "Each column's row carries the total it prints: off, or the measure its format offers.",
           },
           {
-            lead: "The columns list reads as a table",
-            body: "Each column row lines up under labels for its type, its band summary and its actions, and every summary select keeps one width.",
+            lead: "Column cards",
+            body: "Every column is a card in a recessed tray on phones and on desktop.",
           },
           {
-            lead: "A column's type on a phone",
-            body: "A phone keeps each column's format chip beside its name instead of dropping the type.",
+            lead: "Column format chip",
+            body: "Each column shows its format chip at the end of its name row; with the summary band on, a phone moves it above the summary.",
           },
           {
-            lead: "A column's total on a phone",
-            body: "Each summary control takes a labelled line of its own, and the header row that no longer has a column to name is gone.",
+            lead: "Column summary",
+            body: "Each column's total is a bordered button under its name that opens the measure list.",
           },
           {
-            lead: "The columns list in a left hand",
-            body: "In left-hand mode the column rows mirror as one grid, so the name keeps its width and the actions sit at the thumb edge.",
+            lead: "Glass New property",
+            body: "The New property button in the columns list and manage sheet uses the frosted glass style.",
           },
           {
-            lead: "A tree of records",
-            body: "A Tree view nests a record under the parent its single self-relation names, with a disclosure chevron for every branch.",
+            lead: "Space under New property",
+            body: "The New property button has space between it and the first card.",
           },
           {
-            lead: "The same facts in a tree",
-            body: "A Tree view shares the List's title-led facts on a wide screen and keeps a phone row to its title and hierarchy.",
+            lead: "Roomier column rows",
+            body: "Column cards have more padding and more space between the name, the summary and the next card.",
           },
           {
-            lead: "A cycle stays visible",
-            body: "A parent loop lifts all its members to the roots, so no record disappears from the tree.",
+            lead: "Column width tip",
+            body: "The columns list no longer shows the column-width tip on a phone.",
           },
           {
-            lead: "A timeline of dates",
-            body: "A Timeline view draws each dated record as a bar from its date property to its end date, or a single day without one.",
+            lead: "Overview graph well",
+            body: "The overview's graph sits in a recessed well under its heading.",
           },
           {
-            lead: "Lanes on the timeline",
-            body: "A timeline can group its bars under a select property's options, in their saved order.",
+            lead: "Stacked summary on phones",
+            body: "A phone puts each column's summary under its format chip at the full card width.",
           },
           {
-            lead: "A create panel",
-            body: "New view opens over the page in its own panel, so adding one no longer pushes the records down.",
+            lead: "Rail nav links",
+            body: "The rail's All spaces link and destination links sit in a recessed tray of cards.",
           },
           {
-            lead: "A description for every view kind",
-            body: "The New view form says what the chosen kind shows and the question it is chosen to answer, so Pivot, Tree and Timeline are not bare names.",
+            lead: "Space selector well",
+            body: "The rail's space selector sits in a recessed well.",
+          },
+          {
+            lead: "Space role removed",
+            body: "The rail no longer prints the member role under the space selector.",
+          },
+          {
+            lead: "Rail type list",
+            body: "The space rail's types sit in a recessed tray of cards.",
+          },
+          {
+            lead: "Rail empty types",
+            body: "The rail no longer prints a No types yet line.",
+          },
+          {
+            lead: "Glass header controls",
+            body: "The header switches, filters, doors, tabs, day steps and library search use the frosted glass material.",
+          },
+          {
+            lead: "Page header controls",
+            body: "Today, Calendar, Library, Schedule and Types & properties put their header controls in a recessed tray.",
+          },
+          {
+            lead: "Journal day rail",
+            body: "The journal day rail sits in a recessed tray.",
+          },
+          {
+            lead: "Calendar empty width",
+            body: "The Calendar's empty-week message fills the page width.",
+          },
+          {
+            lead: "Type page action tray",
+            body: "The type page's Edit type and Properties buttons sit above the New button in the header's recessed tray; a daily Calendar action takes its own row.",
+          },
+          {
+            lead: "Header primary actions",
+            body: "The New button on a type page and the New type or New property button on Types & properties sit in the header tray with the other buttons.",
+          },
+          {
+            lead: "Type view controls well",
+            body: "The type page's search, View settings and Filter sit in a recessed well.",
+          },
+          {
+            lead: "Glass view controls",
+            body: "The type page's search, View settings and Filter use the frosted glass material.",
+          },
+          {
+            lead: "New view form well",
+            body: "The New view form sits in a recessed well with its fields on one card.",
+          },
+          {
+            lead: "First-type guidance card",
+            body: "The overview's first-type guidance sits in a card on a recessed tray.",
+          },
+          {
+            lead: "Left-hand columns",
+            body: "Left-hand mode mirrors the column rows and keeps the actions at the thumb edge.",
+          },
+          {
+            lead: "Tree view",
+            body: "A Tree view nests a record under the parent named by its single self-relation, with a chevron for every branch.",
+          },
+          {
+            lead: "Tree row facts",
+            body: "A wide Tree row uses the List's title and facts; a phone row shows the title and hierarchy.",
+          },
+          {
+            lead: "Tree cycles",
+            body: "Records in a parent loop move to the roots so none disappear.",
+          },
+          {
+            lead: "Timeline view",
+            body: "A Timeline view draws each dated record as a bar from its date to its end date, or a single day.",
+          },
+          {
+            lead: "Timeline lanes",
+            body: "A timeline groups its bars under a select property's options in saved order.",
+          },
+          {
+            lead: "New view panel",
+            body: "New view opens over the page instead of pushing the records down.",
+          },
+          {
+            lead: "View kind descriptions",
+            body: "The New view form says what each kind shows.",
+          },
+        ],
+      },
+      {
+        title: "Surfaces",
+        intro: "Shared card, band and focus treatments across lists and settings.",
+        items: [
+          {
+            lead: "Band tones",
+            body: "The schedule strip, Links and History use a distinct band tone instead of a shadow.",
+          },
+          {
+            lead: "Item list trays",
+            body: "Member, invite, column, property and manage lists sit in a recessed tray with one card per row.",
+          },
+          {
+            lead: "Member and invite cards",
+            body: "Each member and invite is a card in a tray with its role and actions on the row.",
+          },
+          {
+            lead: "Manage properties cards",
+            body: "The manage-properties sheet puts each property in a card in a recessed tray.",
+          },
+          {
+            lead: "One search row",
+            body: "Property, type, picker and record lists use one search row: a magnifier, the query and the match count above a hairline.",
+          },
+          {
+            lead: "New property under search",
+            body: "The manage-properties sheet puts New property under the search row.",
+          },
+          {
+            lead: "Focus rings",
+            body: "Tab focus draws the accent ring around search fields and managed cards.",
+          },
+          {
+            lead: "Managed list cards",
+            body: "Types, properties, filter conditions, sort rules, links, revisions and trashed records use the same tray-and-card layout as columns.",
+          },
+          {
+            lead: "Space index cards",
+            body: "Each space is a card in a recessed tray under aligned column labels.",
+          },
+          {
+            lead: "Overview list cards",
+            body: "The overview's Types and Activity lists are cards in recessed trays.",
+          },
+          {
+            lead: "Schedule row cards",
+            body: "Each overdue, today and upcoming row is a card in a tray under its heading.",
+          },
+          {
+            lead: "Schema editor cards",
+            body: "The type and property editors put each section's fields in cards in a recessed tray.",
+          },
+          {
+            lead: "Space settings cards",
+            body: "The space's identity fields are cards in a recessed tray.",
+          },
+          {
+            lead: "Settings bands",
+            body: "The accent choices, attachment summary and delete controls are raised bands, not nested trays.",
+          },
+          {
+            lead: "Inset tone",
+            body: "The recessed trays are a little lighter in both schemes.",
+          },
+          {
+            lead: "Overview action tray",
+            body: "The overview's destination buttons share one recessed tray.",
+          },
+          {
+            lead: "Overview action rows",
+            body: "The last row of overview buttons fills the row instead of leaving empty slots.",
+          },
+          {
+            lead: "Overview glass links",
+            body: "The overview's page links are frosted glass buttons on their tray.",
+          },
+          {
+            lead: "Formula width",
+            body: "The expression editor spans the full card, and the insert tabs and examples use its width.",
+          },
+          {
+            lead: "Account settings bands",
+            body: "The account identity, profile theme and handedness controls are raised bands.",
+          },
+          {
+            lead: "Type rail highlight",
+            body: "A type's active rail row highlights across its edit pencil.",
+          },
+          {
+            lead: "Calculated property chip",
+            body: "A narrow sheet marks a calculated property with a kind glyph instead of a text prefix.",
+          },
+          {
+            lead: "View sheet tab strip",
+            body: "The view sheet's tabs fill the sheet width on a wide screen.",
+          },
+          {
+            lead: "Space under view tabs",
+            body: "The view sheet's scrolling panel starts below the tab strip instead of touching it.",
           },
         ],
       },

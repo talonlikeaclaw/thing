@@ -158,14 +158,17 @@ function MemberList({
   return (
     <section aria-labelledby="members" className="mt-8 rounded-card-lg border border-line bg-surface p-5 sm:p-6">
       <SectionRule id="members" title="Members" count={detail.members.length} />
-      <ul>
+      <ul className="mt-3 grid grid-cols-1 gap-1.5 rounded-[16px] bg-inset p-2">
         {detail.members.map((member) => {
           const self = member.user === currentUser;
           const saving = setMember.isPending && setMember.variables?.user === member.user;
           const removingThis = removing === member.user;
           const lastOwner = member.role === "owner" && ownerCount <= 1;
           return (
-            <li key={member.user} className="grid gap-2 border-b rule py-3">
+            <li
+              key={member.user}
+              className="grid gap-2 rounded-[12px] bg-surface px-3 py-2.5"
+            >
               <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
                 <span className="flex min-w-0 items-center gap-3">
                   <MemberAvatar name={member.name} />
@@ -381,7 +384,7 @@ function InviteList({
       {invites.length === 0 ? (
         empty ? <EmptyState inline sentence={empty} /> : null
       ) : (
-        <ul>
+        <ul className="mt-3 grid grid-cols-1 gap-1.5 rounded-[16px] bg-inset p-2">
           {invites.map((invite) => (
             <InviteRow
               key={invite.code}
@@ -424,7 +427,7 @@ function InviteRow({
   }
 
   return (
-    <li className="grid gap-2 border-b rule py-3">
+    <li className="grid gap-2 rounded-[12px] bg-surface px-3 py-2.5">
       <ThumbRow className="flex-wrap items-center justify-between gap-2">
         <span className="flex items-baseline gap-2">
           <span className="label">{invite.role}</span>

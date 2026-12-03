@@ -505,11 +505,12 @@ export function ViewTabs({
         >
           <form
             id={createFormId}
-            className="grid gap-3"
+            className="grid gap-2 rounded-[16px] bg-inset p-2"
             onSubmit={submit}
             aria-label="New view"
           >
             <FormError message={create.error ? readError(create.error) : null} />
+            <div className="grid gap-3 rounded-[12px] bg-surface px-3 py-3">
             <TextField
               label="Name"
               name={`new-${type.key}-view-name`}
@@ -720,6 +721,7 @@ export function ViewTabs({
             kinds also copy its columns. The kind is fixed after creation.
           </p>
 
+            </div>
           </form>
         </ViewPanel>
       ) : null}

@@ -4,7 +4,7 @@ description: A self-hosted, markdown-backed tracker whose schema you own.
 colors:
   ground: "oklch(0.158 0.015 150)"
   ground-lift: "oklch(0.216 0.022 150)"
-  inset: "oklch(0.14 0.012 150)"
+  inset: "oklch(0.18 0.012 150)"
   surface: "oklch(0.211 0.017 150)"
   raised: "oklch(0.248 0.02 150)"
   line: "oklch(0.3 0.022 150)"
@@ -206,7 +206,7 @@ Cyan header is a teal pane and a Pink header a plum one.
 |---|---|---|---|---|
 | `ground` | 0.158 | 0.015 | 0.951 | 0.012 |
 | `ground-lift` | 0.216 | 0.022 | 0.984 | 0.005 |
-| `inset` | 0.140 | 0.012 | 0.918 | 0.016 |
+| `inset` | 0.180 | 0.012 | 0.932 | 0.016 |
 | `surface` | 0.211 | 0.017 | 0.984 | 0.004 |
 | `raised` | 0.248 | 0.020 | 0.945 | 0.014 |
 | `line` | 0.300 | 0.022 | 0.882 | 0.020 |
@@ -449,10 +449,10 @@ five best-connected records; titles off, it draws every record as a dot, because
 is what the hidden names leave room for.
 
 **The Record Sheet.** One matte card at 22px radius. Inside: an identity band, the
-schedule strip, a raised property band, the body glass shell, and Links and History in
-raised bands. On a phone the property band follows the schedule and stays folded to its
-chevron heading until opened; at `xl` it is the 4/12 margin beside the body. It holds one
-matte container per property. On a daily note, the day's outstanding work is its own raised
+schedule strip, a recessed property tray, the body glass shell, and Links and History as
+recessed trays of cards. On a phone the property band follows the schedule and stays
+folded to its chevron heading until opened; at `xl` it is the 4/12 margin beside the body.
+It holds one matte container per property. On a daily note, the day's outstanding work is its own raised
 band above the property band; a day with none has only the property band, so its heading
 keeps equal space above and below. Bands, not rules, divide the sheet: property, link and
 revision rows separate by space, and the trash action closes on space alone. The clean
@@ -620,7 +620,8 @@ General panel. The position pill ends the row at the
 thumb edge in both modes: it opens a menu of every slot the column can take, so moving it
 three places is one choice rather than three taps at a target that moves under the finger.
 One search field narrows the shown and the hidden list together, printing `{shown} of
-{total}`.
+{total}`, and it is the shared quiet row: on the tray's own ground, closed by a hairline,
+with `New property` under it.
 The General panel is the view's page: its name with `Rename` beside it (and the key only
 when the key differs from the name), the default with its state on the heading line, the
 kind's own control — board grouping, gallery cover, calendar date — the summary band with
@@ -887,16 +888,35 @@ half-steps; no section, band or card gap does.
 | Glass strong | `--color-glass-strong` | same | blur 18–20px, saturate 160%, `--shadow-float` | sheets, palette, menus, toasts |
 | Matte card | `--color-surface` | `--color-line` | none | ledger card, record sheet, table card, sections, each property container |
 | Field | `--color-raised` at 40% | `--color-line-interactive` at 70% | none | every input, select and textarea |
-| Raised band | `--color-raised` at 45% | none | none | record schedule, property band, Links, History |
-| Inset band | `--color-inset` | none | none | table header, recessed code |
+| Raised band | `--color-raised` | none | none | record schedule, the daily card |
+| Inset band | `--color-inset` | none | none | table header, recessed code, member, invite, column, property, manage, type, filter-rule, sort-rule, link, revision and trash lists |
 
 **The Edge or the Cards Rule.** A matte card declares one hairline and no shadow. A glass
 panel declares one lit edge and one ambient shadow. Never both a wide shadow and a drawn
 card border on the same matte surface.
 
+**The Tray Is a Well Rule.** A tray that holds item cards is always inset, on a matte card
+or in chrome, so the cards read the same in both schemes and at every width. A band that
+groups text or controls is raised. The direction never follows the base: the tray is always
+a step down, the band always a step up.
+
+**The One Search Row Rule.** A list filters through one quiet row on its own ground — a
+magnifier, the query, and the match count, closed by a hairline — whether it sits on a page,
+in a tray, in a sheet or under a picker. The action that grows the list (`New property`,
+`Add condition`) sits under that row, not beside it. A search that is the surface's primary
+input or a toolbar control keeps its own frame: the palette, the icon picker, the table and
+library toolbars, and a field's own editor.
+
+**The Card or the Grid Rule.** An item you manage one by one — a type, a property, a column,
+a member, an invite, a filter condition, a sort rule, a link, a revision, a trashed record —
+is a `--color-surface` card in an inset tray, with its name, its format or role, and its
+actions on one row. A set you compare by column keeps its ledger: the record table, the
+schedule list, the calendar, a pivot, the space index. Cards never appear inside a data
+grid, and a grid never sits inside a tray.
+
 **The Radius Family Rule.** Pills (`999px`) are only for actions, segments, chips, the
-dock and status seals. Inputs and small wells use 12px; cards and the record 18–22px;
-sheets 28px. A single control never mixes corners.
+dock and status seals. Inputs, small wells and a card that sits in a tray use 12px;
+section cards and the record 18–22px; sheets 28px. A single control never mixes corners.
 
 ## Controls and states
 

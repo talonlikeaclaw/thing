@@ -1,6 +1,6 @@
 import { Dialog } from "@base-ui/react/dialog";
 import { Popover } from "@base-ui/react/popover";
-import { Check, ChevronDown, Search } from "lucide-react";
+import { Check, ChevronDown } from "lucide-react";
 import {
   useEffect,
   useId,
@@ -14,6 +14,7 @@ import {
 import type { PropertyDef } from "@/api/types";
 import { useThumbHandedness } from "@/components/handedness";
 import { FormatChip } from "@/components/ui/page";
+import { SearchRow } from "@/components/ui/search-row";
 import {
   SheetCloseButton,
   SheetHeader,
@@ -353,30 +354,29 @@ function PropertyList({
   let offset = 0;
   return (
     <div className={cn("min-w-0", className)}>
-      <div className="flex items-center gap-2 border-b rule px-1 pb-2">
-        <Search aria-hidden size={14} className="shrink-0 text-faint" />
-        <input
-          ref={fieldRef}
-          role="combobox"
-          aria-expanded
-          aria-haspopup="listbox"
-          aria-controls={listId}
-          aria-autocomplete="list"
-          aria-activedescendant={
-            activeRow ? `${base}-option-${activeRow.key}` : undefined
-          }
-          aria-label={title}
-          autoFocus={autoFocus}
-          placeholder="Search properties."
-          value={query}
-          onChange={(event) => {
-            setQuery(event.target.value);
-            setActive(0);
-          }}
-          onKeyDown={onKeyDown}
-          className="h-8 min-w-0 flex-1 bg-transparent text-[13px] text-ink outline-none placeholder:text-faint pointer-coarse:h-11 pointer-coarse:text-base max-sm:h-11 max-sm:text-base"
-        />
-      </div>
+      <SearchRow
+        size="compact"
+        inputRef={fieldRef}
+        value={query}
+        onChange={(next) => {
+          setQuery(next);
+          setActive(0);
+        }}
+        label={title}
+        placeholder="Search properties."
+        inputProps={{
+          role: "combobox",
+          "aria-expanded": true,
+          "aria-haspopup": "listbox",
+          "aria-controls": listId,
+          "aria-autocomplete": "list",
+          "aria-activedescendant": activeRow
+            ? `${base}-option-${activeRow.key}`
+            : undefined,
+          autoFocus,
+          onKeyDown,
+        }}
+      />
 
       <div
         id={listId}

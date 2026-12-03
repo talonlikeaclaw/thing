@@ -65,14 +65,14 @@ export function SortBar({ columns, sorts, onChange, id }: SortBarProps) {
       {sorts.length === 0 ? (
         <p className="text-[13px] text-muted">Nothing is sorted; the records keep their saved order.</p>
       ) : (
-        <ol className="grid gap-3">
+        <ol className="mt-2 grid gap-1.5 rounded-[16px] bg-inset p-2">
           {sorts.map((sort, index) => {
             const column = columns.find((candidate) => candidate.key === sort.property);
             const name = column?.label ?? sort.property;
             return (
               <li
                 key={sort.property}
-                className="grid gap-2 border-b rule pb-3 last:border-b-0 last:pb-0"
+                className="grid gap-2 rounded-[12px] bg-surface px-2.5 py-2"
               >
                 {/* The ordinal is the rule's priority; the property trigger
                     keeps its name and format, and the row actions ride beside

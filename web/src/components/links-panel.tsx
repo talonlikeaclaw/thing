@@ -44,10 +44,10 @@ function RowShell({
   children: ReactNode;
 }) {
   return (
-    <li>
+    <li className="rounded-[12px] bg-surface">
       <Link
         to={`/s/${spaceId}/o/${row.id}`}
-        className="flex min-h-11 items-start gap-2.5 py-2.5 pr-1 transition-colors hover:text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent pointer-fine:min-h-0"
+        className="flex min-h-11 items-start gap-2.5 rounded-[12px] px-2.5 py-2 transition-colors hover:bg-raised hover:text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent pointer-fine:min-h-0"
       >
         <ThingIcon icon={row.icon ?? row.type_icon} name={row.title} size="sm" className="mt-0.5" />
         <span className="grid min-w-0 flex-1 gap-0.5">{children}</span>
@@ -132,7 +132,7 @@ export function LinksPanel({ spaceId, object }: LinksPanelProps) {
   const names = new Map((types.data ?? []).map((type) => [type.key, type.name]));
 
   return (
-    <section aria-labelledby="links-heading" className="mt-6 rounded-[16px] bg-raised/45 p-3.5 sm:p-4">
+    <section aria-labelledby="links-heading" className="mt-6 rounded-[16px] bg-inset p-3.5 sm:p-4">
       <div className="flex items-baseline justify-between gap-3">
         <h2 id="links-heading" className="label flex items-center gap-1.5">
           <Link2 aria-hidden size={13} strokeWidth={1.5} className="text-muted" />
@@ -152,7 +152,7 @@ export function LinksPanel({ spaceId, object }: LinksPanelProps) {
           {linksTo.length > 0 ? (
             <div>
               <h3 className="label">Links to</h3>
-              <ul className="mt-1.5">
+              <ul className="mt-1.5 grid gap-1.5">
                 {outgoingRelations.map((row) => (
                   <RelationRow
                     key={`to-relation:${row.id}:${row.property}`}
@@ -176,7 +176,7 @@ export function LinksPanel({ spaceId, object }: LinksPanelProps) {
           {incomingRelations.length > 0 ? (
             <div>
               <h3 className="label">Linked from</h3>
-              <ul className="mt-1.5">
+              <ul className="mt-1.5 grid gap-1.5">
                 {incomingRelations.map((row) => (
                   <RelationRow
                     key={`from-relation:${row.id}:${row.property}`}
@@ -191,7 +191,7 @@ export function LinksPanel({ spaceId, object }: LinksPanelProps) {
           {incomingMentions.length > 0 ? (
             <div>
               <h3 className="label">Mentioned in</h3>
-              <ul className="mt-1.5">
+              <ul className="mt-1.5 grid gap-1.5">
                 {incomingMentions.map((row) => (
                   <MentionRow
                     key={`from-mention:${row.id}`}

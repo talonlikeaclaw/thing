@@ -135,15 +135,15 @@ export function SpacePage() {
           {typeList.length === 0 ? (
             <Onboarding spaceId={detail.id} canEdit={canEdit} />
           ) : (
-            <ul className="border-t rule">
+            <ul className="mt-2 grid gap-1.5 rounded-[16px] bg-inset p-2">
               {typeList.map((type) => (
                 <TypeRow key={type.key} spaceId={detail.id} type={type} />
               ))}
               {canEdit ? (
-                <li className="border-b rule">
+                <li className="rounded-[12px] bg-surface">
                   <Link
                     to={`/s/${detail.id}/schema?new=type`}
-                    className="flex min-h-11 items-center gap-2 py-3 pl-1 text-[13px] text-muted transition-colors hover:text-accent"
+                    className="flex min-h-11 items-center gap-2 px-2.5 py-2.5 text-[13px] text-muted transition-colors hover:text-accent"
                   >
                     <Plus aria-hidden size={14} className="shrink-0" />
                     New type
@@ -178,16 +178,16 @@ export function SpacePage() {
                 <InlineError error={activity.error} onRetry={() => void activity.refetch()} />
               </div>
             ) : (
-              <ul className="border-t rule">
+              <ul className="mt-2 grid gap-1.5 rounded-[16px] bg-inset p-2">
                 {shown.map((entry) => (
-                  <li key={entry.id} className="border-b rule">
+                  <li key={entry.id} className="rounded-[12px] bg-surface">
                     <Link
                       to={
                         entry.type === detail.daily_type && isDayTitle(entry.title)
                           ? `/s/${detail.id}/daily/${entry.title}`
                           : `/s/${detail.id}/o/${entry.id}`
                       }
-                      className="group flex min-h-11 flex-col gap-0.5 py-2.5"
+                      className="group flex min-h-11 flex-col gap-0.5 rounded-[12px] px-2.5 py-2.5 transition-colors hover:bg-raised focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
                     >
                       <span className="flex min-w-0 items-center gap-2 text-[14px]">
                         {entry.icon ? <ThingIcon icon={entry.icon} size="sm" /> : null}
@@ -227,12 +227,14 @@ export function SpacePage() {
           {graph.isError ? (
             <InlineError error={graph.error} onRetry={() => void graph.refetch()} />
           ) : graph.data ? (
-            <SpaceGraph
-              spaceId={detail.id}
-              nodes={graph.data.nodes}
-              edges={graph.data.edges}
-              typeNames={typeNames}
-            />
+            <div className="rounded-[16px] bg-inset p-2 sm:p-3">
+              <SpaceGraph
+                spaceId={detail.id}
+                nodes={graph.data.nodes}
+                edges={graph.data.edges}
+                typeNames={typeNames}
+              />
+            </div>
           ) : (
             <p className="text-[13px] text-muted">Drawing the space…</p>
           )}
@@ -256,18 +258,19 @@ function OverviewNav({
   destinations: NavLink[];
 }) {
   return (
-    <div className="grid grid-cols-2 gap-[var(--space-2)] sm:grid-cols-4">
-      {destinations.map((key) => {
-        const item = NAV_DESTINATIONS[key];
-        const Icon = item.icon;
-        const to = item.path ? `/s/${spaceId}/${item.path}` : `/s/${spaceId}`;
-        return (
-          <Button
-            key={key}
-            variant="ghost"
-            className="justify-start px-3"
-            render={<Link to={to} />}
-          >
+    <div className="rounded-[16px] bg-inset p-2">
+      <div className="flex flex-wrap gap-1.5">
+        {destinations.map((key) => {
+          const item = NAV_DESTINATIONS[key];
+          const Icon = item.icon;
+          const to = item.path ? `/s/${spaceId}/${item.path}` : `/s/${spaceId}`;
+          return (
+            <Button
+              key={key}
+              variant="glass"
+              className="min-w-0 flex-1 basis-[calc(50%-0.375rem)] justify-start px-3 sm:basis-[calc(25%-0.375rem)]"
+              render={<Link to={to} />}
+            >
             <Icon aria-hidden size={14} className="shrink-0 text-faint" />
             <span className="truncate">
               {item.short ? (
@@ -280,8 +283,9 @@ function OverviewNav({
               )}
             </span>
           </Button>
-        );
-      })}
+          );
+        })}
+      </div>
     </div>
   );
 }
@@ -323,10 +327,10 @@ function TypeRow({ spaceId, type }: { spaceId: string; type: TypeSummary }) {
   const keyIsName = type.key === keyFromName(type.name);
   const records = `${type.object_count} ${type.object_count === 1 ? "record" : "records"}`;
   return (
-    <li className="border-b rule">
+    <li className="rounded-[12px] bg-surface">
       <Link
         to={`/s/${spaceId}/t/${type.key}`}
-        className="group grid min-h-11 grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 py-3 transition-colors hover:bg-raised/40 pointer-coarse:min-h-12"
+        className="group grid min-h-11 grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 rounded-[12px] px-2.5 py-2.5 transition-colors hover:bg-raised/40 pointer-coarse:min-h-12"
       >
         <ThingIcon icon={type.icon} name={type.name} size="md" />
         <span className="grid min-w-0 gap-0.5">
@@ -359,31 +363,33 @@ function TypeRow({ spaceId, type }: { spaceId: string; type: TypeSummary }) {
 
 function Onboarding({ spaceId, canEdit }: { spaceId: string; canEdit: boolean }) {
   return (
-    <div className="mt-4 max-w-[58ch] border-b rule pb-6">
-      <h3 className="text-[17px] font-medium">Start with a type</h3>
-      <p className="mt-2 text-[13px] text-muted">
-        A type is a table. Its properties are columns; its records are rows.
-      </p>
-      <ol className="mt-3 grid list-decimal gap-1 pl-5 text-[13px] text-muted marker:text-faint">
-        <li>Create a type for what you keep track of.</li>
-        <li>Add the properties you want to record.</li>
-        <li>Add records to fill the table.</li>
-      </ol>
-      {canEdit ? (
-        <div className="mt-4 grid gap-2">
-          <Button
-            className="w-fit"
-            render={<Link to={`/s/${spaceId}/schema?new=type`} />}
-          >
-            Create your first type
-          </Button>
-          <p className="text-data text-faint">
-            CSV import appears on a type page once a type exists.
-          </p>
-        </div>
-      ) : (
-        <p className="mt-4 text-[13px] text-muted">Ask an owner to create the first type.</p>
-      )}
+    <div className="mt-2 rounded-[16px] bg-inset p-2">
+      <div className="grid gap-2 rounded-[12px] bg-surface px-3 py-3">
+        <h3 className="text-[17px] font-medium">Start with a type</h3>
+        <p className="max-w-[58ch] text-[13px] text-muted">
+          A type is a table. Its properties are columns; its records are rows.
+        </p>
+        <ol className="grid max-w-[58ch] list-decimal gap-1 pl-5 text-[13px] text-muted marker:text-faint">
+          <li>Create a type for what you keep track of.</li>
+          <li>Add the properties you want to record.</li>
+          <li>Add records to fill the table.</li>
+        </ol>
+        {canEdit ? (
+          <div className="mt-2 grid gap-2">
+            <Button
+              className="w-fit"
+              render={<Link to={`/s/${spaceId}/schema?new=type`} />}
+            >
+              Create your first type
+            </Button>
+            <p className="text-data text-faint">
+              CSV import appears on a type page once a type exists.
+            </p>
+          </div>
+        ) : (
+          <p className="mt-2 text-[13px] text-muted">Ask an owner to create the first type.</p>
+        )}
+      </div>
     </div>
   );
 }

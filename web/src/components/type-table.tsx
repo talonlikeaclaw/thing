@@ -44,7 +44,7 @@ import type {
 } from "@/api/types";
 import { ApiError } from "@/api/client";
 import { AddPropertyDialog } from "@/components/add-property";
-import { AGENDA_SEGMENT, AGENDA_TOOLBAR } from "@/components/agenda/toolbar";
+import { AGENDA_SEGMENT } from "@/components/agenda/toolbar";
 import { ThumbRow } from "@/components/handedness";
 import { BulkBar } from "@/components/bulk-bar";
 import { FilterChips, FilterPanel } from "@/components/filter-panel";
@@ -762,14 +762,14 @@ export function TypeTable({
       type="button"
       data-action="create"
       title={createHint}
-      className="px-3 pointer-coarse:min-h-[var(--control-coarse)] max-sm:min-h-[var(--control-coarse)] max-sm:w-full"
+      className="col-span-2 w-full px-3 pointer-coarse:min-h-[var(--control-coarse)] max-sm:min-h-[var(--control-coarse)]"
       onClick={openCreate}
     >
       {createLabel}
     </Button>
   ) : null;
   const schemaAction = cn(
-    "inline-flex min-h-[var(--control-standard)] shrink-0 items-center justify-center gap-1.5 rounded-full border border-line-interactive/70 bg-raised/40 px-3 text-[13px] text-muted transition-colors hover:border-line-strong hover:bg-raised hover:text-ink pointer-coarse:min-h-11 max-sm:min-h-11",
+    "glass inline-flex min-h-[var(--control-standard)] shrink-0 items-center justify-center gap-1.5 rounded-full px-3 text-[13px] text-ink transition-colors hover:bg-raised/70 active:bg-raised/60 pointer-coarse:min-h-11 max-sm:min-h-11",
     focusRing,
   );
   const editTypeButton = canEdit ? (
@@ -806,19 +806,27 @@ export function TypeTable({
     <Link
       to={`/s/${spaceId}/calendar`}
       title={`Open ${type.name_plural} in the calendar`}
-      className={schemaAction}
+      className={cn(schemaAction, "col-span-2")}
     >
       <CalendarDays aria-hidden size={14} />
       <span>Calendar</span>
     </Link>
   ) : null;
   /*
-   * Both schema actions edit the type, so they climb into the header's chip
-   * cluster beside the primary create; a phone splits the pair evenly and
-   * gives the create the card's whole measure, the same as every page header.
+   * The schema actions and a journal's calendar share the header's recessed
+   * tray beside the New button, like the Types & properties tabs; a phone
+   * stacks them in two columns and gives a daily Calendar its own row.
    */
-  const titleActions = canEdit ? [editTypeButton, manageButton] : undefined;
-  const recordActions = [calendarButton, newRecordButton];
+  const secondaryActions = [editTypeButton, manageButton, calendarButton].filter(
+    Boolean,
+  );
+  const typeActions =
+    secondaryActions.length > 0 || Boolean(newRecordButton) ? (
+      <div className="grid w-full grid-cols-2 gap-[var(--space-2)] sm:w-auto">
+        {secondaryActions}
+        {newRecordButton}
+      </div>
+    ) : undefined;
 
   // The canonical order runs outward from the thumb: search is the most
   // important control, so it sits nearest the handed edge and view settings is
@@ -836,7 +844,7 @@ export function TypeTable({
     AGENDA_SEGMENT,
     "max-sm:flex-1 gap-2 aria-expanded:bg-accent-wash aria-expanded:text-accent-on-wash",
   );
-  const queryFrame = cn(AGENDA_TOOLBAR, "max-sm:w-full");
+  const queryFrame = "glass flex min-w-0 items-center gap-1 rounded-full p-1 max-sm:w-full";
   const queryTools: ReactNode[] = [
     <span key="view" className={queryFrame}>
       <button
@@ -941,10 +949,10 @@ export function TypeTable({
       {/*
         The same two floating panels the type page has always had — identity,
         then the view's controls — now in the shared header grammar: the name,
-        the key and the record count under it, the schema chips and the create
-        on the title row from `sm`, and every band the card's full measure on a
-        phone. Neither panel sticks: a floating bar would cover the ledger's own
-        column labels the moment the page moved.
+        the key and the record count under it, the create and the schema tray
+        on the title row from `sm`, and the same pair stacked on a phone.
+        Neither panel sticks: a floating bar would cover the ledger's own column
+        labels the moment the page moved.
       */}
       <PageHeader
         title={type.name_plural}
@@ -952,8 +960,7 @@ export function TypeTable({
         meta={keyIsName ? undefined : type.key}
         line={objects.isPending ? "— records" : countLabel}
         sentence={type.description || undefined}
-        titleActions={titleActions}
-        actions={recordActions}
+        titleActions={typeActions}
       />
 
       {/*
@@ -963,10 +970,12 @@ export function TypeTable({
         on the card's bottom edge.
       */}
       <div className="glass mt-2 rounded-card-lg px-3 py-3 sm:px-4">
-        <div className="flex flex-col gap-[var(--space-2)] sm:flex-row sm:items-center">
-          <div className="min-w-0 sm:flex-1">{searchNode}</div>
-          <div className="grid grid-cols-2 gap-[var(--space-2)] sm:flex sm:shrink-0 sm:items-center">
-            {queryTools}
+        <div className="rounded-[16px] bg-inset p-2">
+          <div className="flex flex-col gap-[var(--space-2)] sm:flex-row sm:items-center">
+            <div className="min-w-0 sm:flex-1">{searchNode}</div>
+            <div className="grid grid-cols-2 gap-[var(--space-2)] sm:flex sm:shrink-0 sm:items-center">
+              {queryTools}
+            </div>
           </div>
         </div>
         {compact || !changeStatus ? null : (
@@ -1440,7 +1449,7 @@ function SearchBox({
   }
 
   return (
-    <span className={cn(AGENDA_TOOLBAR, "w-full focus-within:border-accent")}>
+    <span className={cn("glass flex w-full min-w-0 items-center gap-1 rounded-full p-1 focus-within:border-accent")}>
       <form
         role="search"
         className="relative min-w-0 flex-1"

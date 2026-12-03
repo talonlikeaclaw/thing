@@ -1,13 +1,12 @@
 import { Menu } from "@base-ui/react/menu";
 import {
+  Check,
+  ChevronDown,
   Link2,
   Lock,
   MoreHorizontal,
   Pencil,
   Plus,
-  Search,
-  Sigma,
-  SquareFunction,
   X,
 } from "lucide-react";
 import { useMemo, useState, type ReactNode } from "react";
@@ -21,18 +20,18 @@ import type {
   ViewDef,
 } from "@/api/types";
 import { useThumbHandedness } from "@/components/handedness";
+import { PropertyFormatChip } from "@/components/schema/format-chip";
 import { PropertyEditorSheet } from "@/components/schema/property-editor";
 import { PromoteColumnDialog } from "@/components/schema/promote-column";
 import { SmallButton } from "@/components/schema/small-button";
 import { Button } from "@/components/ui/controls";
-import { FormatChip } from "@/components/ui/page";
 import { PositionMenu } from "@/components/ui/position-menu";
+import { SearchRow } from "@/components/ui/search-row";
 import { summaryChoices, summaryFixedLabel } from "@/lib/aggregate";
-import { useCoarsePointer, useCompactWidth } from "@/lib/media";
 import { searchProperties } from "@/lib/property-search";
 import { promotionBlocker } from "@/lib/promotion";
 import { isScheduleKey } from "@/lib/schedule";
-import { computeKindLabel, formatLabel } from "@/lib/schema";
+import { computeKindLabel } from "@/lib/schema";
 import {
   footerHiddenWith,
   footerSummaryWith,
@@ -58,10 +57,6 @@ interface ColumnPanelProps {
 const ICON_BUTTON =
   "inline-flex size-9 shrink-0 items-center justify-center rounded-full text-faint transition-colors hover:bg-raised hover:text-ink pointer-coarse:size-11";
 
-/** A shown column's band control: the track it sits in decides its width. */
-const SUMMARY_SELECT =
-  "h-8 min-w-0 flex-1 rounded-[10px] border border-line-interactive/70 bg-raised/40 px-2 text-data text-ink transition-colors hover:border-line-strong focus:border-accent disabled:opacity-50 pointer-coarse:h-11 pointer-coarse:text-[14px]";
-
 /** A shown column, resolved to the property that names it. */
 type ShownColumn = Pick<PropertyDef, "key" | "name" | "format" | "compute">;
 
@@ -69,44 +64,12 @@ type ShownColumn = Pick<PropertyDef, "key" | "name" | "format" | "compute">;
 const ROW_MENU_ITEM =
   "flex min-h-9 w-full items-center gap-2 rounded-[10px] px-3 text-left text-ink transition-colors hover:bg-raised pointer-coarse:min-h-11";
 
-/**
- * The format marker of a column row. A wide sheet spells the format out — with
- * the calculated kind ahead of it — and a phone keeps the kind as its glyph and
- * the format word, so a long name never has to shrink to an ellipsis to fit it.
- */
-function ColumnChip({
-  format,
-  computed,
-}: {
-  format: PropertyFormat;
-  computed?: string | null;
-}) {
-  const word = formatLabel(format);
-  const ComputeGlyph = computed === "Summary" ? Sigma : SquareFunction;
-  return (
-    <FormatChip
-      title={computed ? `${computed} · ${word}` : word}
-      className="border-accent/40 bg-accent-wash text-accent-on-wash"
-    >
-      {computed ? (
-        <>
-          <span className="hidden sm:inline">{computed} · </span>
-          <ComputeGlyph
-            aria-hidden
-            size={11}
-            strokeWidth={1.75}
-            className="mr-1 sm:hidden"
-          />
-        </>
-      ) : null}
-      {word}
-    </FormatChip>
-  );
-}
+/** A column row: one band in the tray, whatever the window is. */
+const ROW_CLASS = "rounded-[12px] bg-surface px-3 py-2.5";
 
 /**
- * A row's identity cell: the column's name and, on a phone, the format chip the
- * wide layout gives its own track. The name truncates; the chip keeps its width.
+ * A row's identity cell: the column's name, which takes the cell's width, and
+ * the format chip at its end. The name truncates; the chip keeps its width.
  */
 function ColumnName({
   name,
@@ -118,9 +81,9 @@ function ColumnName({
   chip?: ReactNode;
 }) {
   return (
-    <span className="flex min-w-0 items-center gap-2 [grid-area:name]">
+    <span className="flex min-w-0 items-center justify-between gap-2 [grid-area:name]">
       <span
-        className={`min-w-0 truncate text-[14px] leading-snug${accent ? " text-accent" : ""}`}
+        className={`min-w-0 flex-1 truncate text-[14px] leading-snug${accent ? " text-accent" : ""}`}
       >
         {name}
       </span>
@@ -129,70 +92,102 @@ function ColumnName({
   );
 }
 
-/**
- * One column's band control in the row itself: Off, then the measures the
- * column's format can print, with the format's default first.
- */
-function SummarySelect({
-  column,
-  title = false,
-  value,
-  disabled,
-  compact = false,
-  onChange,
-}: {
+/** The band measures a column offers, its off state, and the default it falls back to. */
+function summaryOptions(
+  column: Pick<ShownColumn, "key" | "name" | "format">,
+  title: boolean,
+) {
+  const choices = summaryChoices(column.format, title);
+  const fallback = {
+    value: "" as const,
+    label: (title ? "Row count" : summaryFixedLabel(column.format)) ?? "Summary",
+  };
+  return {
+    fallback,
+    options: [
+      { value: "off" as const, label: "Off" },
+      ...(choices.length > 0 ? choices : [fallback]),
+    ],
+  };
+}
+
+interface SummaryControlProps {
   column: Pick<ShownColumn, "key" | "name" | "format">;
   title?: boolean;
   value: string;
   disabled?: boolean;
-  /** A phone stacks the control on its own line, so it names itself there. */
-  compact?: boolean;
   onChange: (next: SummaryKind | "" | "off") => void;
-}) {
-  const choices = summaryChoices(column.format, title);
-  const fixed = title ? "Row count" : summaryFixedLabel(column.format);
-  const options = [
-    { value: "off", label: "Off" },
-    ...(choices.length > 0
-      ? choices
-      : [{ value: "", label: fixed ?? "Summary" }]),
-  ];
+  /** The column's format chip: a phone shows it here so the name keeps its row. */
+  lead?: ReactNode;
+}
+
+/**
+ * One column's band control: Off, then the measures the column's format can
+ * print, with the format's default first. The row's whole second line opens the
+ * menu; a phone also shows the column's format chip beside it.
+ */
+function SummaryControl({
+  column,
+  title = false,
+  value,
+  disabled,
+  onChange,
+  lead,
+}: SummaryControlProps) {
+  const handedness = useThumbHandedness();
+  const { options, fallback } = summaryOptions(column, title);
+  const current = options.find((option) => option.value === value) ?? fallback;
+
   return (
-    <span className="flex min-w-0 items-center gap-2 [grid-area:summ]">
-      {compact ? (
-        <span aria-hidden className="label shrink-0">
-          Summary
-        </span>
-      ) : null}
-      <select
-        aria-label={`Summary for ${column.name}`}
-        title={`Summary for ${column.name}`}
-        value={value}
-        disabled={disabled}
-        className={SUMMARY_SELECT}
-        onChange={(event) => onChange(event.target.value as SummaryKind | "" | "off")}
-      >
-        {options.map((option) => (
-          <option key={option.value} value={option.value}>
-            {option.label}
-          </option>
-        ))}
-      </select>
+    <span className="flex min-w-0 flex-col items-stretch gap-1.5 [grid-area:summ] sm:flex-row sm:items-center sm:gap-2">
+      {lead ? <span className="shrink-0 self-start sm:hidden">{lead}</span> : null}
+      <Menu.Root>
+        <Menu.Trigger
+          aria-label={`Summary for ${column.name}: ${current.label}`}
+          title={`Summary for ${column.name}`}
+          disabled={disabled}
+          className="flex min-h-9 min-w-0 w-full items-center justify-between gap-2 rounded-[10px] border border-line/70 bg-raised/40 px-3 text-left transition-colors hover:border-line-strong hover:bg-raised/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent sm:w-auto sm:flex-1 pointer-coarse:min-h-11"
+        >
+          <span aria-hidden className="label shrink-0">
+            Summary
+          </span>
+          <span className="flex min-w-0 items-center gap-1">
+            <span className="truncate text-[13px] text-ink">{current.label}</span>
+            <ChevronDown aria-hidden size={12} className="shrink-0 text-faint" />
+          </span>
+        </Menu.Trigger>
+        <Menu.Portal>
+          <Menu.Positioner
+            sideOffset={4}
+            align={handedness === "left" ? "start" : "end"}
+            className="z-50"
+          >
+            <Menu.Popup
+              aria-label={`Summary for ${column.name}`}
+              className="glass-strong min-w-[13rem] rounded-card p-1.5 text-[13px] text-ink outline-none"
+            >
+              {options.map((option) => (
+                <Menu.Item
+                  key={option.value}
+                  className={ROW_MENU_ITEM}
+                  onClick={() => onChange(option.value)}
+                >
+                  <span aria-hidden className="w-3.5 shrink-0">
+                    {option.value === value ? (
+                      <Check aria-hidden size={13} className="text-accent" />
+                    ) : null}
+                  </span>
+                  {option.label}
+                </Menu.Item>
+              ))}
+            </Menu.Popup>
+          </Menu.Positioner>
+        </Menu.Portal>
+      </Menu.Root>
     </span>
   );
 }
 
-/** The wide list's heading row: the labels each column of the grid answers to. */
-function ColumnsHead({ summarising }: { summarising: boolean }) {
-  return (
-    <div className="columns-table-head mt-2">
-      <span className="label [grid-area:name]">Column</span>
-      <span className="label [grid-area:type]">Type</span>
-      {summarising ? <span className="label [grid-area:summ]">Summary</span> : null}
-      <span className="label text-center [grid-area:acts]">Actions</span>
-    </div>
-  );
-}
 /**
  * Where a generated column's edit action goes: a schedule key has no property
  * to edit, so it opens the type's scheduling block, which is where its label
@@ -219,8 +214,6 @@ export function ColumnPanel({
   onPatch,
   onAddProperty,
 }: ColumnPanelProps) {
-  const coarse = useCoarsePointer();
-  const compact = useCompactWidth();
   const [query, setQuery] = useState("");
   const [promoteKey, setPromoteKey] = useState<string | null>(null);
   const [editingKey, setEditingKey] = useState<string | null>(null);
@@ -288,34 +281,26 @@ export function ColumnPanel({
     onPatch(change);
   }
 
+  const titleChip = <PropertyFormatChip format="text" />;
+
   return (
     <section
       aria-label="Columns"
-      className="columns-table"
-      data-layout={compact ? "compact" : "wide"}
+      className="columns-table rounded-[16px] bg-inset p-2"
       data-summary={summarising ? "on" : "off"}
     >
-      <div className="flex items-center gap-2 border-b rule px-1 pb-2">
-        <Search aria-hidden size={13} className="shrink-0 text-faint" />
-        <input
-          type="search"
-          value={query}
-          aria-label="Search properties"
-          placeholder="Search properties."
-          onChange={(event) => setQuery(event.target.value)}
-          className="h-9 min-w-0 flex-1 bg-transparent text-[13px] text-ink outline-none placeholder:text-faint pointer-coarse:h-11 pointer-coarse:text-base max-sm:h-11 max-sm:text-base"
-        />
-        {total > 0 ? (
-          <span className="tnum shrink-0 font-mono text-[11px] text-faint">
-            {matched} of {total}
-          </span>
-        ) : null}
-      </div>
+      <SearchRow
+        value={query}
+        onChange={setQuery}
+        label="Search properties"
+        placeholder="Search properties."
+        count={total > 0 ? `${matched} of ${total}` : undefined}
+      />
 
       <Button
         type="button"
-        variant="ghost"
-        className="mt-2 min-h-9 w-full justify-start px-2 text-data pointer-coarse:min-h-11"
+        variant="glass"
+        className="mt-2 mb-2 min-h-9 w-full justify-start px-2 text-data pointer-coarse:min-h-11"
         disabled={disabled}
         onClick={onAddProperty}
       >
@@ -324,26 +309,26 @@ export function ColumnPanel({
       </Button>
 
       <div className="columns-body">
-      {compact ? null : <ColumnsHead summarising={summarising} />}
       <ul className="mt-1">
-        <li className="border-b rule py-1.5">
+        <li className={ROW_CLASS}>
           <ColumnName
             name="Title"
-            chip={compact ? <ColumnChip format="text" /> : undefined}
+            chip={
+              summarising ? (
+                <span className="max-sm:hidden">{titleChip}</span>
+              ) : (
+                titleChip
+              )
+            }
           />
-          {compact ? null : (
-            <span className="[grid-area:type]">
-              <ColumnChip format="text" />
-            </span>
-          )}
           {summarising ? (
-            <SummarySelect
+            <SummaryControl
               column={{ key: "title", name: "Title", format: "text" }}
               title
-              compact={compact}
               value={summaryValue("title")}
               disabled={disabled}
               onChange={(next) => setSummary("title", next)}
+              lead={titleChip}
             />
           ) : null}
           <span
@@ -356,35 +341,32 @@ export function ColumnPanel({
         </li>
         {shownMatches.map((column) => {
           const index = view.columns.indexOf(column.key);
+          const chip = (
+            <PropertyFormatChip
+              format={column.format}
+              computed={computeKindLabel(column)}
+            />
+          );
           return (
-            <li key={column.key} className="border-b rule py-1.5">
+            <li key={column.key} className={ROW_CLASS}>
               <ColumnName
                 name={column.name}
                 accent
                 chip={
-                  compact ? (
-                    <ColumnChip
-                      format={column.format}
-                      computed={computeKindLabel(column)}
-                    />
-                  ) : undefined
+                  summarising ? (
+                    <span className="max-sm:hidden">{chip}</span>
+                  ) : (
+                    chip
+                  )
                 }
               />
-              {compact ? null : (
-                <span className="[grid-area:type]">
-                  <ColumnChip
-                    format={column.format}
-                    computed={computeKindLabel(column)}
-                  />
-                </span>
-              )}
               {summarising ? (
-                <SummarySelect
+                <SummaryControl
                   column={column}
-                  compact={compact}
                   value={summaryValue(column.key)}
                   disabled={disabled}
                   onChange={(next) => setSummary(column.key, next)}
+                  lead={chip}
                 />
               ) : null}
               <span className="[grid-area:more]">
@@ -430,26 +412,16 @@ export function ColumnPanel({
       ) : (
         <ul className="mt-1">
           {hiddenMatches.map((property) => (
-            <li key={property.key} className="border-b rule py-1.5">
+            <li key={property.key} className={ROW_CLASS}>
               <ColumnName
                 name={property.name}
                 chip={
-                  compact ? (
-                    <ColumnChip
-                      format={property.format}
-                      computed={computeKindLabel(property)}
-                    />
-                  ) : undefined
-                }
-              />
-              {compact ? null : (
-                <span className="[grid-area:type]">
-                  <ColumnChip
+                  <PropertyFormatChip
                     format={property.format}
                     computed={computeKindLabel(property)}
                   />
-                </span>
-              )}
+                }
+              />
               {isScheduleKey(property.key) ? (
                 <Link
                   to={scheduleHref(spaceId, typeKey)}
@@ -484,10 +456,6 @@ export function ColumnPanel({
         </ul>
       )}
       </div>
-
-      {coarse && view.kind === "table" ? (
-        <p className="mt-3 text-data text-faint">Column widths are set on a wide screen.</p>
-      ) : null}
 
       {promoteProperty ? (
         <PromoteColumnDialog

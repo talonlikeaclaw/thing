@@ -22,7 +22,7 @@
       "inset": {
         "role": "neutral",
         "displayName": "Night Inset",
-        "canonical": "#060b07",
+        "canonical": "#0e130f",
         "tonalRamp": [
           "oklch(15% 0.012 150)",
           "oklch(26% 0.012 150)",
@@ -644,7 +644,7 @@
       "A top-lit ground in the space's accent hue: Ground Lift at the top edge, Ground in the middle, Inset at the bottom; Lichen, the default, is #080f09 ground, Cyan is #060f10 and Pink #120a0d.",
       "Frosted glass for chrome only: 78% fill at rest and 84% for sheets in dark, 82% and 86% in light, 18–24px blur, 150–160% saturation, one lit 1px edge and one wide ambient shadow; chrome text has its own muted/faint step that holds 4.5:1 over a bright photo.",
       "Matte, opaque surfaces for data: cards at Surface (Lichen dark #131b14; #fafaf7 in light) with a single hairline border and no blur.",
-      "Pills for actions, segments and chips, circles for icon actions, 12px inside small wells, 18–22px for cards and the record, 28px for sheets.",
+      "Pills for actions, segments and chips, circles for icon actions, 12px for inputs, small wells and a card in a tray, 18–22px for section cards and the record, 28px for sheets.",
       "The 68px dock with 44px destinations and one 56px accent capture circle; 40px icon circles in the header and rail.",
       "Maple Mono for display, page and record titles, keys, counts and labels; IBM Plex Sans for sentences; one shared accent per space, Lichen by default.",
       "The tab and home-screen mark is a 2 × 2 ledger: three filled cells and one empty cell, the top-left cell in the accent.",
@@ -714,7 +714,7 @@
       {
         "name": "The Radius Family Rule",
         "section": "shapes",
-        "body": "Pills for actions, segments, chips, the dock and status seals; 12px for inputs and small wells; 18–22px for cards and the record; 28px for sheets. One control never mixes corners."
+        "body": "Pills for actions, segments, chips, the dock and status seals; 12px for inputs, small wells and a card in a tray; 18–22px for section cards and the record; 28px for sheets. One control never mixes corners."
       },
       {
         "name": "Every State Is Visible Rule",

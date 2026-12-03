@@ -41,7 +41,7 @@ export function UserSettingsPage() {
       <section aria-labelledby="account-identity" className="mt-8 rounded-card-lg border border-line bg-surface p-5 sm:p-6">
         <SectionRule id="account-identity" title="Account" />
         {user ? (
-          <div className="mt-4 grid gap-2">
+          <div className="mt-2 grid gap-1 rounded-[16px] bg-raised p-3.5 sm:p-4">
             <p className="text-[17px]">{user.name}</p>
             <p className="font-mono text-data text-muted">{user.email}</p>
             <p className="text-[13px] text-muted">
@@ -60,73 +60,78 @@ export function UserSettingsPage() {
           <legend id="profile-theme" className="label">
             Profile theme
           </legend>
-          <p className="mt-2 text-[13px] text-muted">
-            Your room and state colour outside spaces. In a space, the owner&apos;s accent wins
-            unless the switch below is on.
-          </p>
-          <AccentPicker
-            value={profileAccent}
-            onChange={(accent) => update.mutate({ accent })}
-            labelledBy="profile-theme"
-            disabled={!user || pending}
-          />
-          <label className="mt-3 flex min-h-9 items-center gap-2 text-[13px] text-ink pointer-coarse:min-h-11">
-            <input
-              type="checkbox"
-              checked={user?.accent_override ?? false}
+          <div className="mt-2 grid gap-3 rounded-[16px] bg-raised p-3.5 sm:p-4">
+            <p className="text-[13px] text-muted">
+              Your room and state colour outside spaces. In a space, the owner&apos;s accent
+              wins unless the switch below is on.
+            </p>
+            <AccentPicker
+              value={profileAccent}
+              onChange={(accent) => update.mutate({ accent })}
+              labelledBy="profile-theme"
               disabled={!user || pending}
-              className="h-4 w-4 accent-[var(--color-accent)] pointer-coarse:h-5 pointer-coarse:w-5"
-              onChange={(event) => {
-                const checked = event.target.checked;
-                update.mutate(
-                  checked
-                    ? { accent_override: true, accent: profileAccent }
-                    : { accent_override: false },
-                );
-              }}
             />
-            Use this theme in every space
-          </label>
-          <p className="mt-2 text-[13px] text-muted">
-            Off, a space keeps the accent its owner chose while the spaces list keeps your theme.
-            On, your theme replaces it everywhere. Either way, this affects your screens only.
-          </p>
-          <FormError message={update.error ? readError(update.error) : null} />
+            <label className="flex min-h-9 items-center gap-2 text-[13px] text-ink pointer-coarse:min-h-11">
+              <input
+                type="checkbox"
+                checked={user?.accent_override ?? false}
+                disabled={!user || pending}
+                className="h-4 w-4 accent-[var(--color-accent)] pointer-coarse:h-5 pointer-coarse:w-5"
+                onChange={(event) => {
+                  const checked = event.target.checked;
+                  update.mutate(
+                    checked
+                      ? { accent_override: true, accent: profileAccent }
+                      : { accent_override: false },
+                  );
+                }}
+              />
+              Use this theme in every space
+            </label>
+            <p className="text-[13px] text-muted">
+              Off, a space keeps the accent its owner chose while the spaces list keeps your
+              theme. On, your theme replaces it everywhere. Either way, this affects your
+              screens only.
+            </p>
+            <FormError message={update.error ? readError(update.error) : null} />
+          </div>
         </fieldset>
 
         <fieldset className="mt-6">
           <legend className="label">Handedness</legend>
-          <div className="mt-2 grid grid-cols-2 gap-2">
-            {HANDEDNESS_OPTIONS.map((option) => {
-              const checked = handedness === option.value;
-              return (
-                <label
-                  key={option.value}
-                  className={cn(
-                    "flex min-h-11 cursor-pointer items-center gap-2 rounded-field border px-2.5 text-[13px] transition-colors sm:px-3 sm:text-[14px]",
-                    option.align,
-                    checked
-                      ? "border-accent bg-raised"
-                      : "border-line hover:border-line-strong",
-                  )}
-                >
-                  <input
-                    type="radio"
-                    name="handedness"
-                    value={option.value}
-                    checked={checked}
-                    onChange={() => setHandedness(option.value)}
-                    className="h-4 w-4 shrink-0 accent-accent"
-                  />
-                  {option.label}
-                </label>
-              );
-            })}
+          <div className="mt-2 grid gap-3 rounded-[16px] bg-raised p-3.5 sm:p-4">
+            <div className="grid grid-cols-2 gap-2">
+              {HANDEDNESS_OPTIONS.map((option) => {
+                const checked = handedness === option.value;
+                return (
+                  <label
+                    key={option.value}
+                    className={cn(
+                      "flex min-h-11 cursor-pointer items-center gap-2 rounded-field border px-2.5 text-[13px] transition-colors sm:px-3 sm:text-[14px]",
+                      option.align,
+                      checked
+                        ? "border-accent bg-accent-wash text-accent-on-wash"
+                        : "border-line hover:border-line-strong",
+                    )}
+                  >
+                    <input
+                      type="radio"
+                      name="handedness"
+                      value={option.value}
+                      checked={checked}
+                      onChange={() => setHandedness(option.value)}
+                      className="h-4 w-4 shrink-0 accent-accent"
+                    />
+                    {option.label}
+                  </label>
+                );
+              })}
+            </div>
+            <p className="text-[13px] text-muted">
+              Moves the bottom bar, action rows, menus and toasts to your thumb on a phone.
+              Saved in this browser only.
+            </p>
           </div>
-          <p className="mt-2 text-[13px] text-muted">
-            Moves the bottom bar, action rows, menus and toasts to your thumb on a phone.
-            Saved in this browser only.
-          </p>
         </fieldset>
       </section>
     </div>
