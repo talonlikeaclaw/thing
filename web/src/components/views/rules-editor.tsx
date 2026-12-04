@@ -60,12 +60,14 @@ export function RulesEditor({
         </p>
       ) : null}
 
-      {rules.map((rule, index) => (
-        <section
-          key={index}
-          aria-label={`Rule ${index + 1}`}
-          className="rounded-[12px] border border-line bg-raised/30 p-2.5"
-        >
+      {rules.length > 0 ? (
+        <div className="grid gap-1.5 rounded-[16px] bg-inset p-2">
+          {rules.map((rule, index) => (
+            <section
+              key={index}
+              aria-label={`Rule ${index + 1}`}
+              className="rounded-[12px] bg-surface p-2.5"
+            >
           <div className="flex items-start justify-between gap-2">
             <span className="label pt-1">Rule {index + 1}</span>
             <button
@@ -109,9 +111,11 @@ export function RulesEditor({
               empty="No conditions: this rule tints every row."
               onChange={(when) => replace(index, { ...rule, when })}
             />
-          </div>
-        </section>
-      ))}
+            </div>
+          </section>
+        ))}
+        </div>
+      ) : null}
 
       <Button
         type="button"

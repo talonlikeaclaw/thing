@@ -3,7 +3,7 @@ import { Link, useNavigate } from "react-router";
 
 import { usePageShortcuts } from "@/components/page-shortcuts";
 import { cn } from "@/lib/cn";
-import { dayLabel, dayNumberLabel } from "@/lib/daily";
+import { dayLabel, dayNumberLabel, longDayLabel } from "@/lib/daily";
 import { useGlobalHotkeys, type ShortcutDescriptor } from "@/lib/hotkeys";
 import { shiftDay } from "@/lib/timezone";
 
@@ -87,7 +87,11 @@ export function DayRail({ spaceId, day, today }: DayRailProps) {
 export function DayStrip({ spaceId, day, today }: DayRailProps) {
   return (
     <header className="glass mb-4 rounded-card-lg px-4 py-3 sm:px-5 sm:py-4">
-      <div className="rounded-[16px] bg-inset p-2">
+      <div className="flex flex-wrap items-baseline justify-between gap-2">
+        <p className="display text-title">{longDayLabel(day)}</p>
+        <p className="label tnum">{day}</p>
+      </div>
+      <div className="mt-3 rounded-[16px] bg-inset p-2">
         <DayRail spaceId={spaceId} day={day} today={today} />
       </div>
     </header>

@@ -332,7 +332,7 @@ function EmojiPanel({
     <>
       {recentEntries.length > 0 ? (
         <section aria-label="Recent" data-recent>
-          <p className="label sticky top-0 bg-[color:var(--color-glass-strong)] px-1 py-1 backdrop-blur-md">Recent</p>
+          <p className="label sticky top-0 z-10 -mx-1 mb-1 rounded-[8px] bg-inset px-2 py-1 backdrop-blur-md">Recent</p>
           <Grid
             entries={recentEntries}
             current={value}
@@ -344,7 +344,7 @@ function EmojiPanel({
       ) : null}
       {EMOJI_GROUPS.map((group) => (
         <section key={group.name} aria-label={group.name}>
-          <p className="label sticky top-0 bg-[color:var(--color-glass-strong)] px-1 py-1 backdrop-blur-md">{group.name}</p>
+          <p className="label sticky top-0 z-10 -mx-1 mb-1 rounded-[8px] bg-inset px-2 py-1 backdrop-blur-md">{group.name}</p>
           <Grid entries={group.entries} current={value} onChoose={onChoose} layout={layout} />
         </section>
       ))}
@@ -394,11 +394,11 @@ function EmojiPanel({
   if (!sheet) {
     return (
       <>
-        {search}
+        <div className="rounded-[16px] bg-raised p-2">{search}</div>
         <div ref={scrollRef} className="mt-2 max-h-64 overflow-auto">
           {groups}
         </div>
-        <div className="mt-2 grid gap-2 border-t border-line pt-2">{footer}</div>
+        <div className="mt-2 grid gap-2 rounded-[16px] bg-raised p-2">{footer}</div>
       </>
     );
   }
@@ -410,11 +410,11 @@ function EmojiPanel({
         {handedness === "left" ? (
           <>
             {close}
-            {search}
+            <div className="min-w-0 flex-1 rounded-[16px] bg-raised p-2">{search}</div>
           </>
         ) : (
           <>
-            {search}
+            <div className="min-w-0 flex-1 rounded-[16px] bg-raised p-2">{search}</div>
             {close}
           </>
         )}
@@ -425,8 +425,8 @@ function EmojiPanel({
       >
         {groups}
       </div>
-      <div className="sheet-footer mt-2 grid shrink-0 gap-2 border-t border-line px-4 pt-2">
-        {footer}
+      <div className="sheet-footer mt-2 shrink-0 border-t border-line px-4 pt-2">
+        <div className="grid gap-2 rounded-[16px] bg-raised p-2">{footer}</div>
       </div>
     </div>
   );
@@ -476,7 +476,7 @@ function Grid({
           aria-pressed={entry.char === current}
           onClick={() => onChoose(entry.char)}
           className={cn(
-            "flex items-center justify-center rounded-[10px] text-[20px] leading-none transition-colors hover:bg-raised aria-pressed:bg-raised",
+            "flex items-center justify-center rounded-[10px] text-[20px] leading-none transition-colors hover:bg-raised aria-pressed:bg-accent-wash aria-pressed:text-accent-on-wash",
             cellClass,
           )}
         >

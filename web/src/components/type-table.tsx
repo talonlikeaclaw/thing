@@ -451,7 +451,7 @@ export function TypeTable({
   const saveAsForm = canEdit ? (
     <form
       aria-label="Save current filter and sort as a view"
-      className="grid gap-3"
+      className="grid gap-3 rounded-[16px] bg-raised p-3.5"
       onSubmit={(event) => {
         event.preventDefault();
         saveAsView();

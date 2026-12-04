@@ -141,8 +141,8 @@ export function DataPanel({ spaceId, type, canEdit, onImported }: DataPanelProps
         : `Import ${result.rows} ${result.rows === 1 ? "record" : "records"}`;
 
   return (
-    <section aria-label="CSV import and export" className="grid gap-5">
-      <div className="grid gap-3">
+    <section aria-label="CSV import and export" className="grid gap-3">
+      <div className="grid gap-3 rounded-[16px] bg-raised p-3.5">
         <div>
           <h4 className="text-[13px] font-medium text-ink">Export</h4>
           <p className="mt-0.5 text-data leading-[1.5] text-muted">
@@ -193,7 +193,7 @@ export function DataPanel({ spaceId, type, canEdit, onImported }: DataPanelProps
       </div>
 
       {canEdit ? (
-        <div className="grid gap-3 border-t rule pt-4">
+        <div className="grid gap-3 rounded-[16px] bg-raised p-3.5">
           <div>
             <h4 className="text-[13px] font-medium text-ink">Import</h4>
             <p className="mt-0.5 text-data leading-[1.5] text-muted">
@@ -271,7 +271,7 @@ export function DataPanel({ spaceId, type, canEdit, onImported }: DataPanelProps
           {result !== undefined && result.preview.length > 0 ? (
             <div>
               <span className="label">First valid rows</span>
-              <ul className="mt-1 grid gap-1">
+              <ul className="mt-1 grid gap-1 rounded-[12px] bg-inset p-2">
                 {result.preview.slice(0, SHOWN_PREVIEW_ROWS).map((row) => {
                   const values = Object.entries(row.values).filter(
                     ([, value]) => value !== null && value !== "" && value !== undefined,
@@ -280,7 +280,7 @@ export function DataPanel({ spaceId, type, canEdit, onImported }: DataPanelProps
                     <li
                       key={row.row}
                       id={`csv-preview-row-${row.row}`}
-                      className="border-b rule pb-1 text-data"
+                      className="rounded-[10px] bg-surface px-2 py-1 text-data"
                     >
                       <span className="font-medium">{row.title}</span>
                       {values.length > 0 ? (
@@ -300,11 +300,11 @@ export function DataPanel({ spaceId, type, canEdit, onImported }: DataPanelProps
           {problems.length > 0 ? (
             <div>
               <span className="label">Problems</span>
-              <ul className="mt-1 grid gap-1">
+              <ul className="mt-1 grid gap-1 rounded-[12px] bg-inset p-2">
                 {problems.slice(0, SHOWN_PROBLEMS).map((problem, index) => (
                   <li
                     key={`${problem.row ?? 0}-${problem.field ?? "csv"}-${index}`}
-                    className="font-mono text-[11px] text-danger"
+                    className="rounded-[10px] bg-surface px-2 py-1 font-mono text-[11px] text-danger"
                   >
                     {problemLine({
                       row: problem.row ?? 0,

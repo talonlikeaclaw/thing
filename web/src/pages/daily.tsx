@@ -13,7 +13,7 @@ import {
 import type { Filter } from "@/api/types";
 import { Breadcrumbs, type Crumb } from "@/components/breadcrumbs";
 import { DayDue, useDayDue } from "@/components/day-due";
-import { DayRail, useDayHotkeys } from "@/components/day-strip";
+import { DayStrip, useDayHotkeys } from "@/components/day-strip";
 import { ErrorState } from "@/components/error-state";
 import { Button } from "@/components/ui/controls";
 import { EmptyState, PageHeader } from "@/components/ui/page";
@@ -437,12 +437,7 @@ export function DailyDayPage() {
           { label: day },
         ]}
       />
-      <PageHeader
-        className="mb-4"
-        title={longDayLabel(day)}
-        controls={<DayRail spaceId={space.data.id} day={day} today={today} />}
-        line={<time dateTime={day}>{day}</time>}
-      />
+      <DayStrip spaceId={space.data.id} day={day} today={today} />
 
       {/*
         The day card is the note's own frame, one surface either side of the

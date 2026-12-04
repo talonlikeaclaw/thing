@@ -175,7 +175,7 @@ export function FilterPanel({
       </p>
 
       {shorts.length > 0 ? (
-        <div className="mt-2 flex flex-wrap gap-1.5" role="group" aria-label="Quick filters">
+        <div className="mt-3 flex flex-wrap gap-1.5 rounded-[16px] bg-raised p-2" role="group" aria-label="Quick filters">
           {shorts.map((short) => (
             <button
               key={short.key}
@@ -237,8 +237,8 @@ export function FilterPanel({
 
       <Button
         type="button"
-        variant="ghost"
-        className="mt-2 min-h-8 px-2 text-data pointer-coarse:min-h-11"
+        variant="glass"
+        className="mt-3 min-h-9 w-full justify-start px-3 text-[13px] pointer-coarse:min-h-11"
         onClick={add}
       >
         <Plus aria-hidden size={13} />

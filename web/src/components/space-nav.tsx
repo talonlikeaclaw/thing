@@ -124,7 +124,7 @@ export function useNavOrder(
  */
 function railItem(active: boolean, folded = false) {
   return cn(
-    "flex min-h-9 min-w-0 items-center gap-2 rounded-full py-2 pl-3 pr-2 text-[14px] text-muted transition-colors hover:bg-raised/60 hover:text-ink pointer-coarse:min-h-11",
+    "glass flex min-h-9 min-w-0 items-center gap-2 rounded-full py-2 pl-3 pr-3 text-[14px] text-muted transition-colors hover:bg-raised/70 hover:text-ink pointer-coarse:min-h-11",
     active && "bg-accent-wash text-accent-on-wash",
     folded && "size-11 min-h-11 justify-center gap-0 p-0",
   );
@@ -650,7 +650,7 @@ function SpaceSwitcher({
         <div className="relative mx-auto size-11 rounded-field focus-within:ring-2 focus-within:ring-accent">
           <span
             aria-hidden
-            className="pointer-events-none grid size-11 place-items-center rounded-field border border-line-interactive/70 bg-raised/40 text-ink"
+            className="glass pointer-events-none grid size-11 place-items-center rounded-full text-ink"
           >
             <ThingIcon
               icon={current?.icon ?? spaceIcon}
@@ -685,7 +685,7 @@ function SpaceSwitcher({
         <div className="mt-2 rounded-[16px] bg-inset p-2">
           <select
             id={id}
-            className="h-9 w-full rounded-[10px] border border-line-interactive/70 bg-raised/40 px-3 text-[14px] text-ink transition-colors hover:border-line-strong focus:border-accent pointer-coarse:h-11 pointer-coarse:text-[16px]"
+            className="glass h-9 w-full rounded-full px-3 text-[14px] text-ink transition-colors hover:bg-raised/70 focus:border-accent pointer-coarse:h-11 pointer-coarse:text-[16px]"
             value={spaceId}
             onChange={(event) => {
               if (event.target.value !== spaceId) {
@@ -753,7 +753,7 @@ export function TypesList({
           className={cn(
             folded
               ? "flex flex-col gap-1"
-              : "mt-2 grid gap-1.5 rounded-[16px] bg-inset p-2",
+              : "mt-2 grid grid-cols-[minmax(0,1fr)] gap-1.5 rounded-[16px] bg-inset p-2",
           )}
         >
           {types.map((type) => {
@@ -763,15 +763,16 @@ export function TypesList({
               <li
                 key={type.key}
                 className={cn(
-                  "group flex items-center transition-colors",
+                  "group flex min-w-0 items-center transition-colors",
                   folded
                     ? cn(
                         "rounded-full",
                         active ? "bg-accent-wash" : "hover:bg-raised/60",
                       )
                     : cn(
-                        "rounded-[12px] pr-1",
-                        active ? "bg-accent-wash" : "bg-surface hover:bg-raised",
+                        "rounded-full",
+                        "glass",
+                        active ? "bg-accent-wash" : "hover:bg-raised/70",
                       ),
                 )}
               >
@@ -784,7 +785,7 @@ export function TypesList({
                     folded
                       ? cn(railItem(active, true), "mx-auto")
                       : cn(
-                          "flex min-h-9 min-w-0 flex-1 items-center gap-2 rounded-[12px] py-2 pl-2.5 pr-1 text-[14px] transition-colors pointer-coarse:min-h-11",
+                          "flex min-h-9 min-w-0 flex-1 items-center gap-2 rounded-full py-2 pl-3 pr-3 text-[14px] transition-colors pointer-coarse:min-h-11",
                           active ? "text-accent-on-wash" : "text-muted hover:text-ink",
                         ),
                   )}
@@ -801,8 +802,8 @@ export function TypesList({
                     title={`Edit ${type.name}`}
                     onClick={onNavigate}
                     className={cn(
-                      "inline-flex size-9 shrink-0 items-center justify-center rounded-full opacity-0 transition-colors hover:bg-raised/40 focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent group-hover:opacity-100 pointer-coarse:size-11 pointer-coarse:opacity-100",
-                      active ? "text-accent-on-wash" : "text-faint hover:text-ink",
+                      "mr-1 inline-flex size-8 shrink-0 items-center justify-center rounded-full border border-line/70 bg-inset opacity-0 transition-colors hover:border-line-strong hover:text-ink focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent group-hover:opacity-100 pointer-coarse:size-11 pointer-coarse:opacity-100",
+                      active ? "text-accent-on-wash" : "text-faint",
                     )}
                   >
                     <Pencil aria-hidden size={13} />
@@ -858,15 +859,15 @@ function NavLinks({
         className={cn(
           folded
             ? "flex flex-col gap-1"
-            : "mt-2 grid gap-1.5 rounded-[16px] bg-inset p-2",
+            : "mt-2 grid grid-cols-[minmax(0,1fr)] gap-1.5 rounded-[16px] bg-inset p-2",
         )}
       >
         <li
           className={cn(
-            "flex items-center gap-1",
+            "flex min-w-0 items-center gap-1",
             folded
               ? "justify-center"
-              : "rounded-[12px] bg-surface transition-colors hover:bg-raised",
+              : "rounded-full transition-colors",
           )}
         >
           <Link
@@ -876,7 +877,7 @@ function NavLinks({
             className={cn(
               folded
                 ? cn(railItem(false, true), "mx-auto")
-                : "flex min-h-9 min-w-0 flex-1 items-center gap-2 rounded-[12px] py-2 pl-2.5 pr-1 text-[14px] text-muted transition-colors hover:text-ink pointer-coarse:min-h-11",
+                : "glass flex min-h-9 min-w-0 flex-1 items-center gap-2 rounded-full py-2 pl-3 pr-3 text-[14px] text-muted transition-colors hover:bg-raised/70 hover:text-ink pointer-coarse:min-h-11",
             )}
           >
             <LayoutGrid aria-hidden size={14} className="shrink-0 text-faint" />
@@ -894,12 +895,12 @@ function NavLinks({
             <li
               key={key}
               className={cn(
-                "flex items-center gap-1",
+                "flex min-w-0 items-center gap-1",
                 folded
                   ? "justify-center"
                   : cn(
-                      "rounded-[12px] pr-1 transition-colors",
-                      active ? "bg-accent-wash" : "bg-surface hover:bg-raised",
+                      "rounded-full pr-1 transition-colors",
+                      active ? "bg-accent-wash" : "",
                     ),
               )}
             >
@@ -912,8 +913,8 @@ function NavLinks({
                   folded
                     ? cn(railItem(active, true), "mx-auto")
                     : cn(
-                        "flex min-h-9 min-w-0 flex-1 items-center justify-between gap-2 rounded-[12px] py-2 pl-2.5 pr-1 text-[14px] transition-colors pointer-coarse:min-h-11",
-                        active ? "text-accent-on-wash" : "text-muted hover:text-ink",
+                        "glass flex min-h-9 min-w-0 flex-1 items-center justify-between gap-2 rounded-full py-2 pl-3 pr-2 text-[14px] transition-colors hover:bg-raised/70 pointer-coarse:min-h-11",
+                        active ? "bg-accent-wash text-accent-on-wash" : "text-muted hover:text-ink",
                       ),
                 )}
               >

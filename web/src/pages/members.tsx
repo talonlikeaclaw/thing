@@ -75,7 +75,7 @@ export function MembersPage() {
         line={`${detail.members.length} ${detail.members.length === 1 ? "member" : "members"}`}
         actions={
           owner ? (
-            <Button variant="ghost" render={<a href="#invites" />}>
+            <Button variant="glass" render={<a href="#invites" />}>
               Invite people
             </Button>
           ) : undefined
@@ -292,7 +292,7 @@ function InvitePanel({ spaceId, timeZone }: { spaceId: string; timeZone: string 
       />
 
       <form
-        className="mt-4 grid gap-3 sm:grid-cols-[12rem_auto_minmax(0,1fr)] sm:items-end"
+        className="mt-4 grid gap-3 rounded-[16px] bg-raised p-3.5 sm:grid-cols-[12rem_auto_minmax(0,1fr)] sm:items-end"
         onSubmit={(event) => {
           event.preventDefault();
           create.mutate(role, {

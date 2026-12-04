@@ -188,7 +188,7 @@ export function SortBar({ columns, sorts, onChange, id }: SortBarProps) {
       )}
 
       {unused.length > 0 ? (
-        <div className="mt-4 grid gap-2 border-t rule pt-3">
+        <div className="mt-3 grid gap-2 rounded-[16px] bg-raised p-3">
           <span className="label">Add a sort</span>
           <PropertyPicker
             properties={unused}

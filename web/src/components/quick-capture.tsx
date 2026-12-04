@@ -488,7 +488,7 @@ function QuickCaptureDialog({
 
             <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 py-2.5 sm:py-4">
               {confirmDiscard ? (
-                <div className="grid gap-3">
+                <div className="grid gap-3 rounded-[16px] bg-raised p-3.5">
                   <div>
                     <p className="text-[15px] font-medium">Discard this record?</p>
                     <p className="mt-1 text-[13px] text-muted">
@@ -516,7 +516,7 @@ function QuickCaptureDialog({
               ) : types.isPending ? (
                 <p className="text-[13px] text-muted">Reading types…</p>
               ) : types.isError ? (
-                <div className="grid gap-2">
+                <div className="grid gap-2 rounded-[16px] bg-raised p-3.5">
                   <p role="alert" className="text-[13px] text-danger">
                     {readError(types.error)}
                   </p>
@@ -529,7 +529,7 @@ function QuickCaptureDialog({
                   </Button>
                 </div>
               ) : noTypes ? (
-                <div className="grid gap-2">
+                <div className="grid gap-2 rounded-[16px] bg-raised p-3.5">
                   <p className="text-[15px]">This space has no types yet.</p>
                   {canTeachSchema ? (
                     <p className="text-[13px] text-muted">
@@ -550,7 +550,8 @@ function QuickCaptureDialog({
                   )}
                 </div>
               ) : (
-                <div className="grid gap-2.5 sm:gap-4">
+                <div className="grid gap-3">
+                  <div className="grid gap-3 rounded-[16px] bg-raised p-3">
                   {/* The title is what the keyboard is for, so it leads and
                       shares its row with the icon instead of giving the
                       picker a labelled row of its own. Both this row and the
@@ -607,13 +608,14 @@ function QuickCaptureDialog({
                       ))}
                     </select>
                   </div>
+                  </div>
 
                   {selected !== null && type.isPending ? (
                     <p className="text-[13px] text-muted">Reading the type…</p>
                   ) : null}
 
                   {selected !== null && type.isError ? (
-                    <div className="grid gap-2">
+                    <div className="grid gap-2 rounded-[16px] bg-raised p-3">
                       <p role="alert" className="text-[13px] text-danger">
                         {readError(type.error)}
                       </p>
@@ -628,7 +630,7 @@ function QuickCaptureDialog({
                   ) : null}
 
                   {selected !== null && properties.isError ? (
-                    <div className="grid gap-2">
+                    <div className="grid gap-2 rounded-[16px] bg-raised p-3">
                       <p role="alert" className="text-[13px] text-danger">
                         {readError(properties.error)}
                       </p>
@@ -650,12 +652,14 @@ function QuickCaptureDialog({
 
                   {ready ? (
                     <>
-                      {required.map((property) => (
-                        <div
-                          key={`${property.key}:${epoch}`}
-                          id={`capture-field-${property.key}`}
-                          className="grid gap-1.5"
-                        >
+                      {required.length > 0 ? (
+                        <div className="grid gap-3 rounded-[16px] bg-raised p-3">
+                          {required.map((property) => (
+                            <div
+                              key={`${property.key}:${epoch}`}
+                              id={`capture-field-${property.key}`}
+                              className="grid gap-1.5"
+                            >
                           <div className="flex items-baseline justify-between gap-3">
                             <span className="label">{property.name}</span>
                             <span className="font-mono text-[11px] text-faint">required</span>
@@ -685,12 +689,14 @@ function QuickCaptureDialog({
                               })
                             }
                           />
+                            </div>
+                          ))}
                         </div>
-                      ))}
+                      ) : null}
                       {optional.length > 0 ? (
                         <section
                           aria-labelledby="capture-other-fields"
-                          className="border-t rule pt-4"
+                          className="rounded-[16px] bg-raised p-3"
                         >
                           <button
                             type="button"
@@ -715,12 +721,12 @@ function QuickCaptureDialog({
                             </span>
                           </button>
                           {otherOpen ? (
-                            <div id="capture-other-fields-body" className="mt-1">
+                            <div id="capture-other-fields-body" className="mt-2 grid gap-1.5 rounded-[12px] bg-inset p-2">
                               {optional.map((property) => (
                                 <div
                                   key={`${property.key}:${epoch}`}
                                   id={`capture-field-${property.key}`}
-                                  className="grid gap-2 border-b rule py-3 first:pt-2 last:border-b-0 last:pb-0"
+                                  className="grid gap-2 rounded-[10px] bg-surface p-2.5"
                                 >
                                   <span className="flex min-w-0 items-baseline justify-between gap-3">
                                     <span

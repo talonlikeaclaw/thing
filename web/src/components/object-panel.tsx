@@ -98,6 +98,17 @@ const STATUS_LABELS = {
   upcoming: "Upcoming",
 } as const;
 
+/** The schedule strip's state seal: a raised pill, tinted only for pressure. */
+const STATUS_PILL: Record<keyof typeof STATUS_LABELS, string> = {
+  unscheduled: "border-line bg-raised/40 text-faint",
+  done: "border-line bg-raised/40 text-muted",
+  overdue:
+    "border-danger/40 bg-[color-mix(in_srgb,var(--color-danger)_14%,transparent)] text-danger",
+  today:
+    "border-warning/40 bg-[color-mix(in_srgb,var(--color-warning)_14%,transparent)] text-warning",
+  upcoming: "border-line bg-raised/40 text-muted",
+};
+
 interface Draft {
   title: string;
   /** The raw glyph; an empty string means no icon. */
@@ -265,7 +276,7 @@ function RecordOverflow({
     <Popover.Root>
       <Popover.Trigger
         aria-label="More record actions"
-        className="inline-flex size-9 shrink-0 items-center justify-center rounded-full border border-line-interactive/70 bg-raised/40 text-muted transition-colors hover:border-line-strong hover:bg-raised hover:text-ink pointer-coarse:h-11 pointer-coarse:w-11"
+        className="glass inline-flex size-9 shrink-0 items-center justify-center rounded-full text-ink transition-colors hover:bg-raised/70 pointer-coarse:h-11 pointer-coarse:w-11"
       >
         <MoreHorizontal aria-hidden size={16} />
       </Popover.Trigger>
@@ -275,7 +286,8 @@ function RecordOverflow({
           align={handedness === "left" ? "start" : "end"}
           className="z-50"
         >
-          <Popover.Popup className="min-w-[11rem] glass-strong rounded-card p-1.5">
+          <Popover.Popup className="min-w-[11rem] glass-strong rounded-card p-2">
+            <div className="grid gap-0.5 rounded-[12px] bg-inset p-1">
             {revertLabel ? (
               <Popover.Close className={RECORD_MENU_ITEM} onClick={onRevert}>
                 <Undo2 aria-hidden size={14} />
@@ -331,6 +343,7 @@ function RecordOverflow({
               <Copy aria-hidden size={14} />
               {duplicating ? "Duplicating…" : "Duplicate"}
             </Popover.Close>
+            </div>
           </Popover.Popup>
         </Popover.Positioner>
       </Popover.Portal>
@@ -1352,7 +1365,12 @@ export function ObjectPanel({
           <div className="grid gap-1.5">
             <ThumbRow className="items-start gap-3">
               <div className="flex min-w-0 flex-1 flex-wrap items-baseline gap-x-3 gap-y-1 text-[length:var(--text-small)] sm:gap-x-5">
-                <span className={cn("label", dueTone(object.schedule.status))}>
+                <span
+                  className={cn(
+                    "label inline-flex items-center rounded-full border px-2 py-0.5",
+                    STATUS_PILL[object.schedule.status],
+                  )}
+                >
                   {STATUS_LABELS[object.schedule.status]}
                 </span>
                 {object.schedule.due_date ? (

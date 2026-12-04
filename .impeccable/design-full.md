@@ -405,6 +405,13 @@ above the list; the order is per reader and space, and a link a later build adds
 link it ships next to rather than at the bottom. Reordering is a mode with one up and one down
 control per link, and after a move both controls rest for a beat so the rows can settle under the
 pointer: a second press cannot land on the neighbour and undo the move it followed.
+Every destination row, the fixed **All spaces** row and every type row is a frosted-glass
+pill on the rail's one recessed tray, so the rail reads as a stack of buttons rather than a
+second list of cards. An editor's type row carries its pencil inside that pill at the trailing
+edge, as an inset well on the row's own ground, so the row keeps the width of a destination.
+A long label truncates inside the tray; it never widens a row past the tray's padding. The
+space selector above the list is the same frosted glass, folded to an icon or unfolded to a
+full-width select.
 Folded, the space switcher is the current icon over the native select, every row is a
 44px icon target, names stay in the accessibility tree and in tooltips, and the type list
 carries its name and count in the tooltip. The choice is per reader and space; the phone
@@ -464,7 +471,10 @@ count and Save.
 the record sheet unchanged; the journal adds one rail and the day's own margin. The rail
 is the shared page header's controls row on a day page: the header carries the day's
 weekday title, the rail, and the mono `YYYY-MM-DD` line. On a record page, the same rail
-is a glass strip above the sheet, with no title or closing line. Inside it the rail keeps
+is a glass strip above the sheet, carrying the same weekday title and mono date line as
+the unwritten day card, so writing the note changes the sheet below the strip and nothing
+above it. The rail is the full inner width on both, in one recessed tray under the title.
+Inside it the rail keeps
 its three positions — `‹ Sun 22 Nov` at the leading edge, `Today` in the middle,
 `Mon 24 Nov ›` at the trailing one — each drawn as a glass pill chip: a lit
 `line-interactive` edge, a `raised` fill at 40%, sans with tabular numerals, a raised fill
@@ -660,7 +670,9 @@ than the card's edges, so the three remain one cluster at any width; `ThumbRow` 
 circles for left-handed mode while the selector stays in the middle. A
 tool's trigger carries the accent wash while its panel is open. A filter panel names what it
 matched, offers the schedule's own questions as one-tap conditions and says a chip for each
-of them; nothing about it is stored beyond the URL's ordinary filter.
+of them; nothing about it is stored beyond the URL's ordinary filter. The schedule's
+questions sit on one raised band, the conditions on a recessed tray, and **Add condition**
+closes beneath them as a full-width glass action.
 
 **The Grid's Selection and Summaries.** The ledger's cells are one keyboard surface: the active
 cell carries a 2 px inset accent ring, drawn as a shadow rather than an outline so the sticky
@@ -758,6 +770,15 @@ an ordinary markdown image, so the body stays plain text: the preview and the sa
 render it at the body's measure, lazily, and a tap opens the same lightbox over the body's
 images. While the bytes upload, one status line above the well says so, and a refusal is
 a danger toast naming its file with `Retry` rather than dropping the insert.
+
+**The Capture Sheet.** Every editor sheet groups its controls into raised bands on the
+glass rather than loose fields: quick capture puts the icon, title and type on one band, the
+required properties on a second, and **Other fields** on a third whose rows are cards in a
+recessed tray. A refusing or empty state is one of those bands too, never loose text on the
+sheet. The emoji picker bands its search field above the groups and its
+custom-emoji footer below; each group's heading is an inset strip, and the grid itself
+stays unframed. The command palette and the shortcut reference keep the same rhythm: search
+and footer on raised bands, results and shortcut rows in recessed trays.
 
 **The Library.** A quiet page: the shared header over one matte masonry. The header keeps the
 toolbar inside its card — the kind switch on the controls row, the type filter beside it, then the

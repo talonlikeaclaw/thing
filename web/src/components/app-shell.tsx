@@ -415,7 +415,7 @@ function AppFrame({ spaceId }: { spaceId: string | undefined }) {
                         id={ACCOUNT_TRIGGER_ID}
                         render={
                           <Button
-                            variant="ghost"
+                            variant="glass"
                             aria-label={`Account menu: ${me.data?.email ?? "Account"}`}
                             className="min-h-11 min-w-11 px-2 text-[13px] sm:min-h-8 sm:min-w-0 sm:px-3 pointer-coarse:min-h-11"
                           />
@@ -429,23 +429,25 @@ function AppFrame({ spaceId }: { spaceId: string | undefined }) {
                       </Menu.Trigger>
                       <Menu.Portal>
                         <Menu.Positioner sideOffset={6} align="end" className="z-50">
-                          <Menu.Popup className="glass-strong min-w-[15rem] rounded-card p-1.5 text-[13px] text-ink outline-none">
-                            <Menu.LinkItem
-                              render={<Link to="/settings" />}
-                              closeOnClick
-                              className={menuItem}
-                            >
-                              <Settings aria-hidden size={14} className="text-faint" />
-                              Account settings
-                            </Menu.LinkItem>
-                            <Menu.Separator className="my-1 h-px bg-line" />
-                            <Menu.Item
-                              className={menuItem}
-                              onClick={() => setSignOutOpen(true)}
-                            >
-                              <LogOut aria-hidden size={14} className="text-faint" />
-                              Sign out
-                            </Menu.Item>
+                          <Menu.Popup className="glass-strong min-w-[15rem] rounded-card p-2 text-[13px] text-ink outline-none">
+                            <div className="grid gap-0.5 rounded-[12px] bg-inset p-1">
+                              <Menu.LinkItem
+                                render={<Link to="/settings" />}
+                                closeOnClick
+                                className={menuItem}
+                              >
+                                <Settings aria-hidden size={14} className="text-faint" />
+                                Account settings
+                              </Menu.LinkItem>
+                              <Menu.Separator className="my-1 h-px bg-line" />
+                              <Menu.Item
+                                className={menuItem}
+                                onClick={() => setSignOutOpen(true)}
+                              >
+                                <LogOut aria-hidden size={14} className="text-faint" />
+                                Sign out
+                              </Menu.Item>
+                            </div>
                           </Menu.Popup>
                         </Menu.Positioner>
                       </Menu.Portal>

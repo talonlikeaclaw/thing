@@ -391,6 +391,94 @@ export const CHANGELOG: ChangelogEntry[] = [
             lead: "Space under view tabs",
             body: "The view sheet's scrolling panel starts below the tab strip instead of touching it.",
           },
+          {
+            lead: "Glass rail rows",
+            body: "The rail's All spaces link, page links and type rows are frosted glass pills on their recessed trays.",
+          },
+          {
+            lead: "View setting cards",
+            body: "Each block of the view's General settings is a card instead of a ruled section.",
+          },
+          {
+            lead: "Sort add band",
+            body: "Add a sort sits on a raised band under the sorted rules.",
+          },
+          {
+            lead: "Save view band",
+            body: "Save this view's name and its actions sit on a raised band.",
+          },
+          {
+            lead: "CSV bands",
+            body: "Export and Import sit on separate raised bands, with the preview rows and problems in recessed trays.",
+          },
+          {
+            lead: "Editor danger cards",
+            body: "Delete type and Delete property sit in cards with an Ember edge, and their confirmation controls sit on a raised band.",
+          },
+          {
+            lead: "Property tools card",
+            body: "More tools in the property editor is a card whose relation and rename actions sit on raised bands.",
+          },
+          {
+            lead: "Editor list trays",
+            body: "The type editor's generated schedule properties and the view's tint rules are cards in recessed trays.",
+          },
+          {
+            lead: "Record and account menu trays",
+            body: "The record's action menu and the account menu put their items in a recessed tray.",
+          },
+          {
+            lead: "Schedule state seal",
+            body: "The record's schedule state is a pill tinted for overdue and due-today pressure.",
+          },
+          {
+            lead: "Written day title",
+            body: "A written daily note shows the same long date at the top as the day's unwritten card.",
+          },
+          {
+            lead: "Invite form band",
+            body: "The create-invite form sits on a raised band under the Invite people heading.",
+          },
+          {
+            lead: "Full-width type rows",
+            body: "A rail type row fills the same width as a page link, and its pencil sits inside the row as an inset button.",
+          },
+          {
+            lead: "Quick capture bands",
+            body: "Quick capture puts the icon, title and type on one raised band, required fields on a second and Other fields on a third, and its empty and error states use the same band.",
+          },
+          {
+            lead: "Filter bands",
+            body: "The filter panel puts its quick questions on a raised band and closes with a full-width Add condition action.",
+          },
+          {
+            lead: "Emoji picker bands",
+            body: "The emoji picker bands its search and custom-emoji footer, and each emoji group's heading is an inset strip.",
+          },
+          {
+            lead: "Full-width day rail",
+            body: "The day rail runs the full width under the title on both an unwritten day and a written note.",
+          },
+          {
+            lead: "One day header",
+            body: "An unwritten day and a written note now share the same header: the long date, the mono day and the full-width rail.",
+          },
+          {
+            lead: "Glass space selector",
+            body: "The rail's space selector uses the same frosted glass as its destination rows.",
+          },
+          {
+            lead: "Rail row fit",
+            body: "A long rail label no longer pushes its row past the tray's padding, so both sides keep the same space.",
+          },
+          {
+            lead: "Palette bands",
+            body: "The command palette puts its search and footer on raised bands and its results in a recessed tray.",
+          },
+          {
+            lead: "Shortcut cards",
+            body: "Keyboard shortcuts are cards in a recessed tray instead of rows split by rules.",
+          },
         ],
       },
     ],

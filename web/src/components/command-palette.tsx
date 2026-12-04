@@ -435,7 +435,8 @@ export function CommandPalette({
               actions.
             </Dialog.Description>
 
-            <div className="flex items-center gap-3 border-b rule px-[var(--space-4)]">
+            <div className="px-[var(--space-3)] pt-[var(--space-3)]">
+            <div className="flex items-center gap-3 rounded-[16px] bg-raised p-2">
               {handedness === "left" ? close : null}
               <Search aria-hidden size={16} className="shrink-0 text-faint" />
               <input
@@ -456,12 +457,13 @@ export function CommandPalette({
                   setActive(0);
                 }}
                 onKeyDown={onInputKeyDown}
-                className="h-14 min-w-0 flex-1 bg-transparent text-[15px] text-ink outline-none placeholder:text-faint pointer-coarse:text-base"
+                className="h-10 min-w-0 flex-1 bg-transparent text-[15px] text-ink outline-none placeholder:text-faint pointer-coarse:text-base"
               />
               <kbd className="hidden shrink-0 rounded-full border border-line px-2 py-0.5 font-mono text-[length:var(--text-label)] text-faint sm:block">
                 Esc
               </kbd>
               {handedness === "right" ? close : null}
+            </div>
             </div>
 
             <div
@@ -469,7 +471,7 @@ export function CommandPalette({
               role="listbox"
               aria-label="Results"
               aria-busy={searching || undefined}
-              className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-2 py-2"
+              className="mx-[var(--space-3)] my-2 min-h-0 flex-1 overflow-y-auto overscroll-contain rounded-[16px] bg-inset p-2"
             >
               {search.isError ? (
                 <div className="px-3 py-2">
@@ -591,7 +593,7 @@ export function CommandPalette({
 
             {/* The footer is the sheet's last row, so the home indicator
                 inset belongs here rather than on the popup. */}
-            <div className="sheet-footer flex items-center justify-between gap-3 border-t border-line/60 px-[var(--space-4)] pt-2 text-[length:var(--text-label)] text-faint">
+            <div className="sheet-footer mx-[var(--space-3)] mb-2 flex items-center justify-between gap-3 rounded-[16px] bg-raised px-3 py-2 text-[length:var(--text-label)] text-faint">
               <span className="hidden font-mono sm:inline pointer-coarse:hidden">↑↓ move · Enter open · Esc close</span>
               <span aria-live="polite" className="font-mono tnum">
                 {plural(flat.length, "result")}

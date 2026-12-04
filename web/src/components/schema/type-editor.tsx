@@ -373,11 +373,11 @@ export function TypeEditorForm({
                   <h4 className="label">Generated</h4>
                   <span className="label tnum">{implicit.length}</span>
                 </div>
-                <ul className="mt-1">
+                <ul className="mt-1 grid gap-1 rounded-[12px] bg-inset p-2">
                   {implicit.map((property) => (
                     <li
                       key={property.key}
-                      className="flex flex-wrap items-baseline justify-between gap-2 border-b rule py-2"
+                      className="flex flex-wrap items-baseline justify-between gap-2 rounded-[10px] bg-surface px-2.5 py-2"
                     >
                       <span className="flex min-w-0 items-baseline gap-2">
                         <span className="truncate text-[15px]">{property.name}</span>
@@ -464,7 +464,24 @@ export function TypeEditorForm({
       ) : null}
 
       <div className="mt-8">
-        <SectionRule level={3} title="Properties" count={type.properties.length} />
+        <SectionRule
+          level={3}
+          title="Properties"
+          count={type.properties.length}
+          action={
+            <Button
+              type="button"
+              variant="glass"
+              className="min-h-9 shrink-0 px-3 text-[13px] pointer-coarse:min-h-11"
+              disabled={dirty}
+              title={dirty ? "Save the type before changing its properties." : undefined}
+              onClick={() => setManageOpen(true)}
+            >
+              <Plus aria-hidden size={15} />
+              Manage properties
+            </Button>
+          }
+        />
         {type.properties.length === 0 ? (
           <EmptyState inline sentence="This type has no properties yet. Add one to give its records a field." />
         ) : (
@@ -504,24 +521,7 @@ export function TypeEditorForm({
           </ul>
         )}
 
-        <ThumbRow className="mt-3 flex-wrap items-center gap-3">
-          {dirty ? (
-            <span className="text-data text-faint">Save the type first.</span>
-          ) : null}
-          <Button
-            type="button"
-            variant="ghost"
-            className="min-h-9 px-3 text-[13px]"
-            disabled={dirty}
-            title={dirty ? "Save the type before changing its properties." : undefined}
-            onClick={() => setManageOpen(true)}
-          >
-            <Plus aria-hidden size={15} />
-            Manage properties
-          </Button>
-        </ThumbRow>
-
-        <p className="mt-2 max-w-[62ch] text-[13px] text-muted">
+        <p className="mt-3 max-w-[62ch] text-[13px] text-muted">
           Required, the starting value and the order are edited in the same property sheet.
           The definition itself lives in the space library. Columns, grouping and calendar
           layout are per view on the{" "}
@@ -567,7 +567,7 @@ export function TypeEditorForm({
       {canEdit ? (
         <section
           aria-labelledby={`type-${type.key}-danger`}
-          className="mt-10 border-t border-danger/60 pt-4"
+          className="mt-8 rounded-[16px] border border-danger/40 bg-surface p-4"
         >
           <SectionRule
             id={`type-${type.key}-danger`}

@@ -40,7 +40,7 @@ function Block({
   children?: ReactNode;
 }) {
   return (
-    <section className="grid gap-2 border-t rule pt-4 first:border-t-0 first:pt-0">
+    <section className="grid gap-2 rounded-[16px] border border-line bg-surface p-3.5">
       {title ? (
         <ThumbRow className="items-start gap-3">
           <div className="min-w-0 flex-1">

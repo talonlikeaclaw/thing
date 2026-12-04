@@ -65,11 +65,11 @@ export function ShortcutSheet({ open, onOpenChange, shortcuts }: ShortcutSheetPr
             </SheetHeader>
 
             <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-[var(--space-4)] pt-[var(--space-3)] pb-[max(0.75rem,env(safe-area-inset-bottom))]">
-              <dl>
+              <dl className="grid gap-1.5 rounded-[16px] bg-inset p-2">
                 {shortcuts.map((shortcut) => (
                   <div
                     key={shortcut.id}
-                    className="grid grid-cols-1 items-baseline gap-1 border-b rule py-2.5 last:border-b-0 sm:grid-cols-[7rem_minmax(0,1fr)] sm:gap-[var(--space-4)]"
+                    className="grid grid-cols-1 items-baseline gap-1 rounded-[12px] bg-surface px-3 py-2.5 sm:grid-cols-[7rem_minmax(0,1fr)] sm:gap-[var(--space-4)]"
                   >
                     <dt>
                       <kbd className="rounded-[6px] border border-line bg-ground px-1.5 py-0.5 font-mono text-[length:var(--text-label)] text-ink">

@@ -586,13 +586,13 @@ export function PropertyEditorForm({
       )}
 
       {canEdit ? (
-        <details className="mt-10 rounded-[12px] border border-line/70 bg-raised/30 px-3 py-2">
+        <details className="mt-8 rounded-[16px] border border-line bg-surface px-4 py-2">
           <summary className="label cursor-pointer py-1 select-none pointer-coarse:min-h-11">
             More tools
           </summary>
-          <div className="grid gap-6 pt-3 pb-2">
+          <div className="grid gap-3 pt-2 pb-2">
             {!calculated ? (
-              <div className="grid justify-start gap-2">
+              <div className="grid justify-start gap-2 rounded-[12px] bg-raised p-3">
                 {convertible ? (
                   <p className="max-w-[62ch] text-[13px] text-muted">
                     Turn this column's values into records of a new type.
@@ -613,7 +613,7 @@ export function PropertyEditorForm({
                 ) : null}
               </div>
             ) : null}
-            <div className="grid max-w-[34rem] gap-3">
+            <div className="grid max-w-[34rem] gap-3 rounded-[12px] bg-raised p-3">
               <p className="max-w-[62ch] text-[13px] text-muted">
                 Renaming rewrites every file that names it. The key appears in file paths, CSV
                 headers and links.
@@ -662,7 +662,7 @@ export function PropertyEditorForm({
       {canEdit ? (
         <section
           aria-labelledby={`property-${property.key}-danger`}
-          className="mt-10 border-t border-danger/60 pt-4"
+          className="mt-8 rounded-[16px] border border-danger/40 bg-surface p-4"
         >
           <SectionRule
             id={`property-${property.key}-danger`}
