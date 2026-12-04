@@ -10,6 +10,12 @@ import {
   emptyComputedDraft,
   type ComputedDraft,
 } from "@/components/schema/computed-fields";
+import {
+  DisplayFields,
+  displayPayload,
+  emptyDisplayDraft,
+  type DisplayDraft,
+} from "@/components/schema/display-fields";
 import { OptionEditor } from "@/components/schema/option-editor";
 import {
   ValidationFields,
@@ -26,6 +32,7 @@ import { searchProperties } from "@/lib/property-search";
 import {
   computeKindLabel,
   formatLabel,
+  formatMatrix,
   hasOptions,
   optionInputs,
   type OptionDraft,
@@ -179,7 +186,9 @@ export function PropertyCreateForm({
   const [targetType, setTargetType] = useState("");
   const [multi, setMulti] = useState(false);
   const [options, setOptions] = useState<OptionDraft[]>([]);
+  const [display, setDisplay] = useState<DisplayDraft>(emptyDisplayDraft);
   const [validation, setValidation] = useState<ValidationDraft>(emptyValidationDraft);
+  const matrix = formatMatrix(draft.format);
 
   function onCreate(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -192,11 +201,13 @@ export function PropertyCreateForm({
             draft.format === "relation" ? multi : false,
           )
         : null;
+    const displayValue = displayPayload(display, computed.format);
     create.mutate(
       {
         name: name.trim(),
         ...computed,
         ...(hasOptions(computed.format) ? { options: optionInputs(options) } : {}),
+        ...(displayValue ? { display: displayValue } : {}),
         ...(computed.format === "relation" && draft.kind === "stored"
           ? { multi, ...(targetType ? { target_type: targetType } : {}) }
           : {}),
@@ -234,7 +245,28 @@ export function PropertyCreateForm({
           idPrefix="new-property"
           problem={readApiProblems(create.error)[0] ?? null}
         />
-        {draft.kind === "stored" ? (
+        {draft.kind === "stored" && matrix.options ? (
+          <div>
+            <p className="label mb-1">Options</p>
+            <OptionEditor
+              drafts={options}
+              onChange={setOptions}
+              canEdit={canEdit}
+              idPrefix="new-property"
+            />
+          </div>
+        ) : null}
+        {matrix.display ? (
+          <DisplayFields
+            draft={display}
+            onChange={setDisplay}
+            format={draft.format}
+            aggregate={draft.kind === "rollup" ? draft.aggregate : undefined}
+            disabled={!canEdit}
+            idPrefix="new-property"
+          />
+        ) : null}
+        {draft.kind === "stored" && matrix.validation ? (
           <ValidationFields
             draft={validation}
             onChange={setValidation}
@@ -244,7 +276,7 @@ export function PropertyCreateForm({
             idPrefix="new-property"
           />
         ) : null}
-        {draft.kind === "stored" && draft.format === "relation" ? (
+        {draft.kind === "stored" && matrix.relation ? (
           <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-end">
             <SelectField
               label="Links to"
@@ -263,17 +295,6 @@ export function PropertyCreateForm({
               />
               Several targets
             </label>
-          </div>
-        ) : null}
-        {draft.kind === "stored" && hasOptions(draft.format) ? (
-          <div>
-            <p className="label mb-1">Options</p>
-            <OptionEditor
-              drafts={options}
-              onChange={setOptions}
-              canEdit={canEdit}
-              idPrefix="new-property"
-            />
           </div>
         ) : null}
         <FormError

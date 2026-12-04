@@ -27,10 +27,8 @@ import {
   emptyDisplayDraft,
   type DisplayDraft,
 } from "@/components/schema/display-fields";
-import {
-  MembershipDefault,
-  defaultPickable,
-} from "@/components/schema/membership-default";
+import { MembershipDefault } from "@/components/schema/membership-default";
+import { OptionEditor } from "@/components/schema/option-editor";
 import {
   ValidationFields,
   emptyValidationDraft,
@@ -49,7 +47,16 @@ import { useToast } from "@/components/ui/toast";
 import { cn } from "@/lib/cn";
 import { readApiProblems, readError } from "@/lib/display";
 import { radioTargetIndex } from "@/lib/radio-keys";
-import { availableProperties, formatLabel, STORED_FORMATS } from "@/lib/schema";
+import {
+  availableProperties,
+  defaultPickable,
+  formatLabel,
+  formatMatrix,
+  hasOptions,
+  optionInputs,
+  STORED_FORMATS,
+  type OptionDraft,
+} from "@/lib/schema";
 import { withColumn } from "@/lib/views";
 
 type Stage = "type" | "property" | "member" | "view";
@@ -139,6 +146,8 @@ export function AddPropertyDialog({
   const [targetPlural, setTargetPlural] = useState("");
   const [targetIcon, setTargetIcon] = useState("");
   const [multi, setMulti] = useState(true);
+  const [options, setOptions] = useState<OptionDraft[]>([]);
+  const [showInView, setShowInView] = useState(view?.kind === "table");
   const [required, setRequired] = useState(false);
   const [defaultValue, setDefaultValue] = useState<unknown>(null);
   const [defaultInvalid, setDefaultInvalid] = useState(false);
@@ -160,6 +169,8 @@ export function AddPropertyDialog({
   const [running, setRunning] = useState<Stage | null>(null);
   const [pending, setPending] = useState(false);
   const errorRef = useRef<HTMLDivElement | null>(null);
+  const configRef = useRef<HTMLDivElement | null>(null);
+  const previousFormat = useRef(draft.format);
 
   const types = useTypes(spaceId);
   const createType = useCreateType(spaceId);
@@ -172,11 +183,19 @@ export function AddPropertyDialog({
   const existing = available.find((property) => property.key === existingKey);
   const label = mode === "existing" ? (existing?.name ?? "") : name.trim();
   const format = draft.format;
+  const spec = formatMatrix(format);
   const validationValue =
     draft.kind === "stored"
       ? validationPayload(validation, format, format === "relation" ? multi : false)
       : null;
-  const relation = mode === "new" && draft.kind === "stored" && format === "relation";
+  const relation = mode === "new" && draft.kind === "stored" && spec.relation;
+  /** Only table, list and tree carry columns; the others have nothing to join. */
+  const columnView =
+    view !== undefined &&
+    (view.kind === "table" || view.kind === "list" || view.kind === "tree");
+  const addsColumn = columnView && showInView;
+  const optionProblem =
+    hasOptions(format) && options.some((option) => option.name.trim() === "");
   const createsType = relation && targetType === NEW_TARGET;
   const targetTypes = useMemo(
     () => types.data ?? [],
@@ -214,8 +233,19 @@ export function AddPropertyDialog({
     setDefaultInvalid(false);
   }, [format, draft.kind]);
 
+  // Choosing a format is the gesture that asks the next question; bring the
+  // configuration under the grid into view without moving the first render.
+  useEffect(() => {
+    if (previousFormat.current === format) {
+      return;
+    }
+    previousFormat.current = format;
+    configRef.current?.scrollIntoView({ block: "nearest", behavior: "smooth" });
+  }, [format]);
+
   const ready =
     !defaultInvalid &&
+    !optionProblem &&
     (mode === "existing"
       ? existing !== undefined
       : label !== "" &&
@@ -239,15 +269,17 @@ export function AddPropertyDialog({
     ? "Adding…"
     : error
       ? "Retry"
-      : view
-        ? "Add to table"
+      : addsColumn
+        ? view?.kind === "table"
+          ? "Add to table"
+          : "Add to view"
         : "Add property";
 
   const stages: Stage[] = [
     ...(createsType ? (["type"] as Stage[]) : []),
     ...(mode === "new" ? (["property"] as Stage[]) : []),
     "member",
-    ...(view ? (["view"] as Stage[]) : []),
+    ...(addsColumn ? (["view"] as Stage[]) : []),
   ];
 
   function done(stage: Stage): boolean {
@@ -317,6 +349,7 @@ export function AddPropertyDialog({
           const property = await createProperty.mutateAsync({
             name: label,
             ...computedPayload(draft),
+            ...(hasOptions(format) ? { options: optionInputs(options) } : {}),
             ...(displayValue ? { display: displayValue } : {}),
             ...(validationValue ? { validation: validationValue } : {}),
             ...(relation && targetKey !== null
@@ -367,7 +400,7 @@ export function AddPropertyDialog({
         }
       }
 
-      if (view && !columnAdded) {
+      if (view && addsColumn && !columnAdded) {
         setRunning("view");
         const next = withColumn(view, key, true);
         try {
@@ -402,9 +435,11 @@ export function AddPropertyDialog({
     <div>
       <Dialog.Title className="text-[17px] font-medium">Add property</Dialog.Title>
       <Dialog.Description className="mt-1 text-[13px] text-muted">
-        {view
-          ? "It joins this type, this view and the record panel. Other views keep their columns."
-          : "It joins this type and the record panel. The table column is added when you open a table."}
+        {columnView
+          ? "It joins this type and the record panel. Choose whether this view gains a column."
+          : view
+            ? "It joins this type and the record panel. This view has no columns to join."
+            : "It joins this type and the record panel. Add it to a view's columns when you open one."}
       </Dialog.Description>
     </div>
   );
@@ -487,10 +522,11 @@ export function AddPropertyDialog({
                 </TabButton>
               </div>
 
+              <div className="mt-3 rounded-[16px] bg-inset p-2">
               {mode === "existing" ? (
                 available.length > 0 ? (
-                  <div className="mt-3">
-                    <p className="mb-2 text-[13px] text-muted">
+                  <div>
+                    <p className="px-1 pb-1 text-[13px] text-muted">
                       Only properties this type does not carry yet.
                     </p>
                     <PropertyPicker
@@ -507,12 +543,12 @@ export function AddPropertyDialog({
                     />
                   </div>
                 ) : (
-                  <p className="mt-4 text-[13px] text-muted">
+                  <p className="px-1 py-1 text-[13px] text-muted">
                     Every library property is already on this type. Create one instead.
                   </p>
                 )
               ) : (
-                <div className="mt-3 grid gap-4">
+                <div className="grid gap-4 px-1 py-1">
                   <TextField
                     label="Name"
                     name="add-property-name"
@@ -546,6 +582,11 @@ export function AddPropertyDialog({
                         >
                           {STORED_FORMAT_CARDS.map(({ format: value, description, Icon }, index) => {
                             const selected = format === value;
+                            // Fifteen cards leave one orphan in a two-column
+                            // grid; the last one takes the full phone row.
+                            const lastOdd =
+                              index === STORED_FORMAT_CARDS.length - 1 &&
+                              STORED_FORMAT_CARDS.length % 2 === 1;
                             return (
                               <button
                                 key={value}
@@ -580,6 +621,7 @@ export function AddPropertyDialog({
                                   selected
                                     ? "border-accent/60 bg-accent-wash text-accent-on-wash"
                                     : "border-line-interactive/70 bg-raised/30 text-ink hover:border-line-strong",
+                                  lastOdd && "col-span-2 sm:col-span-1",
                                 )}
                               >
                                 <Icon aria-hidden size={15} className="mt-0.5 text-muted" />
@@ -599,14 +641,29 @@ export function AddPropertyDialog({
                     )}
                   />
 
-                  <DisplayFields
-                    draft={display}
-                    onChange={setDisplay}
-                    format={format}
-                    aggregate={draft.kind === "rollup" ? draft.aggregate : undefined}
-                    disabled={propertyFrozen}
-                    idPrefix="add-property"
-                  />
+                  {hasOptions(format) ? (
+                    <div>
+                      <p className="label mb-2">Options</p>
+                      <OptionEditor
+                        drafts={options}
+                        onChange={setOptions}
+                        canEdit={!propertyFrozen}
+                        idPrefix="add-property"
+                      />
+                    </div>
+                  ) : null}
+
+                  <div ref={configRef} className="grid gap-4">
+                  {spec.display ? (
+                    <DisplayFields
+                      draft={display}
+                      onChange={setDisplay}
+                      format={format}
+                      aggregate={draft.kind === "rollup" ? draft.aggregate : undefined}
+                      disabled={propertyFrozen}
+                      idPrefix="add-property"
+                    />
+                  ) : null}
 
                   {draft.kind === "stored" ? (
                     <ValidationFields
@@ -685,33 +742,64 @@ export function AddPropertyDialog({
                       </label>
                     </div>
                   ) : null}
+                  </div>
                 </div>
               )}
+              </div>
+
+              {columnView && view ? (
+                <section className="mt-4">
+                  <h3 className="label">This view</h3>
+                  <div className="mt-2 rounded-[16px] bg-inset p-2">
+                    <div className="rounded-[12px] bg-surface px-3 py-3">
+                      <label className="flex min-h-10 items-center gap-2 text-[13px] text-ink pointer-coarse:min-h-11">
+                        <input
+                          type="checkbox"
+                          checked={showInView}
+                          disabled={pending || columnAdded}
+                          className="h-4 w-4 accent-[var(--color-accent)] pointer-coarse:h-5 pointer-coarse:w-5"
+                          onChange={(event) => setShowInView(event.target.checked)}
+                        />
+                        Show in {view.name}
+                      </label>
+                      <p className="mt-1 text-data text-muted">
+                        {showInView
+                          ? `Adds a column to ${view.name}; other views keep their columns.`
+                          : `Leaves ${view.name} as it is; the record panel still gets the field.`}
+                      </p>
+                    </div>
+                  </div>
+                </section>
+              ) : null}
 
               {membershipProperty ? (
-                <fieldset className="mt-4 border-t rule pt-4">
-                  <legend className="label mb-2">On this type</legend>
-                  <MembershipDefault
-                    key={`${mode}:${draft.kind}:${format}`}
-                    spaceId={spaceId}
-                    member={{
-                      key: membershipProperty.key,
-                      required,
-                      featured: true,
-                      ...(defaultValue === null || defaultValue === undefined
-                        ? {}
-                        : { default: defaultValue }),
-                    }}
-                    property={membershipProperty}
-                    canEdit={!propertyFrozen}
-                    pickable={mode === "existing" || defaultPickable(format)}
-                    onChange={(next) => {
-                      setRequired(next.required);
-                      setDefaultValue(next.default ?? null);
-                    }}
-                    onInvalid={setDefaultInvalid}
-                  />
-                </fieldset>
+                <section className="mt-4">
+                  <h3 className="label">On this type</h3>
+                  <div className="mt-2 rounded-[16px] bg-inset p-2">
+                    <div className="rounded-[12px] bg-surface px-3 py-3">
+                      <MembershipDefault
+                        key={`${mode}:${draft.kind}:${format}`}
+                        spaceId={spaceId}
+                        member={{
+                          key: membershipProperty.key,
+                          required,
+                          featured: true,
+                          ...(defaultValue === null || defaultValue === undefined
+                            ? {}
+                            : { default: defaultValue }),
+                        }}
+                        property={membershipProperty}
+                        canEdit={!propertyFrozen}
+                        pickable={mode === "existing" || defaultPickable(format)}
+                        onChange={(next) => {
+                          setRequired(next.required);
+                          setDefaultValue(next.default ?? null);
+                        }}
+                        onInvalid={setDefaultInvalid}
+                      />
+                    </div>
+                  </div>
+                </section>
               ) : null}
 
               {stages.length > 1 || error ? (

@@ -6,6 +6,8 @@ import {
   STORED_FORMATS,
   computeDescription,
   computeKindLabel,
+  defaultPickable,
+  formatMatrix,
   isComputed,
   rollupResultFormat,
   writableProperties,
@@ -58,6 +60,48 @@ describe("computed property helpers", () => {
     expect(rollupResultFormat("max", "datetime")).toBe("datetime");
     expect(rollupResultFormat("min", "text")).toBeUndefined();
     expect(rollupResultFormat("list", "text")).toBe("list");
+  });
+
+  it("names the formats that own options and a relation target", () => {
+    expect(
+      STORED_FORMATS.filter((entry) => formatMatrix(entry.value).options).map(
+        (entry) => entry.value,
+      ),
+    ).toEqual(["select", "multi_select"]);
+    expect(
+      STORED_FORMATS.filter((entry) => formatMatrix(entry.value).relation).map(
+        (entry) => entry.value,
+      ),
+    ).toEqual(["relation"]);
+  });
+
+  it("locks the format everywhere and the relation target after a value", () => {
+    for (const { value } of STORED_FORMATS) {
+      expect(formatMatrix(value).lockedAfterValues).toContain("format");
+    }
+    expect(formatMatrix("relation").lockedAfterValues).toEqual([
+      "format",
+      "target",
+      "cardinality",
+    ]);
+  });
+
+  it("offers a default only where one can be chosen", () => {
+    expect(
+      STORED_FORMATS.filter((entry) => defaultPickable(entry.value)).map(
+        (entry) => entry.value,
+      ),
+    ).toEqual([
+      "text",
+      "number",
+      "checkbox",
+      "date",
+      "datetime",
+      "url",
+      "email",
+      "recurrence",
+      "member",
+    ]);
   });
 
   it("names the definition behind a calculated value", () => {

@@ -23,7 +23,6 @@ import {
   useRestoreObject,
   useTrashObject,
   useUpdateObject,
-  useUpdateView,
   useUploadFile,
 } from "@/api/queries";
 import type {
@@ -58,7 +57,6 @@ import { foldProperty, scoreProperty } from "@/lib/property-search";
 import { computeDescription, effectiveMembers, formatLabel, sameJson } from "@/lib/schema";
 import { useDirtyGuard } from "@/lib/use-dirty-guard";
 import { useRecordRecent } from "@/lib/use-record-recent";
-import { withColumn } from "@/lib/views";
 import { rewriteMentions } from "@/lib/wiki-links";
 
 interface ObjectPanelProps {
@@ -424,9 +422,7 @@ export function ObjectPanel({
       return next.length === current.length ? current : next;
     });
   }, [type]);
-  const defaultView = type?.views.find((view) => view.key === type.default_view);
-  const addView = defaultView?.kind === "table" ? defaultView : undefined;
-  const addColumn = useUpdateView(spaceId, type?.key ?? "", addView?.key ?? "");
+
   const needle = foldProperty(propertyQuery);
   const searchableProperties = effective.length > 8;
   const visibleKeys =
@@ -1808,18 +1804,6 @@ export function ObjectPanel({
                 ? current
                 : [...current, property],
             );
-            // A record has no view stage, but a type's table still gains the
-            // column so the field is visible when the reader opens it.
-            if (addView) {
-              const next = withColumn(addView, property.key, true);
-              addColumn.mutate(
-                { columns: next.columns, widths: next.widths },
-                {
-                  onError: (failure) =>
-                    toast.showToast(readError(failure), "danger"),
-                },
-              );
-            }
           }}
           onClose={() => setAddingProperty(false)}
         />
@@ -1831,7 +1815,6 @@ export function ObjectPanel({
           type={type}
           library={library}
           canEdit={canEdit}
-          view={addView}
           onClose={() => setManageOpen(false)}
         />
       ) : null}

@@ -1,7 +1,7 @@
 import { useState } from "react";
 
 import { useSpace } from "@/api/queries";
-import type { PropertyDef, PropertyFormat, TypeProperty } from "@/api/types";
+import type { PropertyDef, TypeProperty } from "@/api/types";
 import { PropertyField } from "@/components/property-field";
 import { valueLabel } from "@/lib/format";
 import { isComputed } from "@/lib/schema";
@@ -12,26 +12,6 @@ import { isComputed } from "@/lib/schema";
  */
 export function defaultApplies(property: PropertyDef): boolean {
   return !isComputed(property) && property.validation?.unique !== true;
-}
-
-/**
- * Whether a default can be chosen before the property exists: a select has no
- * options, a relation no targets and a file no bytes yet, so those ask for the
- * default once the property is created. A member is pickable, because the
- * space's people exist before the column does.
- */
-export function defaultPickable(format: PropertyFormat): boolean {
-  return (
-    format === "text" ||
-    format === "number" ||
-    format === "checkbox" ||
-    format === "date" ||
-    format === "datetime" ||
-    format === "url" ||
-    format === "email" ||
-    format === "recurrence" ||
-    format === "member"
-  );
 }
 
 interface MembershipDefaultProps {

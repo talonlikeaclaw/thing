@@ -61,13 +61,173 @@ export const PROPERTY_FORMATS: { value: PropertyFormat; label: string }[] = [
   { value: "list", label: "List" },
 ];
 
-/**
- * Every format a stored property may carry. `list` is computed-only: its items
+/** Every format a stored property may carry. `list` is computed-only: its items
  * are display labels a rollup produced, so nothing may store one.
  */
 export const STORED_FORMATS = PROPERTY_FORMATS.filter(
   (entry) => entry.value !== "list",
 );
+
+/** A definition field the server fixes once a record has stored a value. */
+export type FormatLock = "format" | "target" | "cardinality";
+
+/** What one format asks of the surface authoring it. */
+export interface FormatMatrixEntry {
+  /** The format owns an ordered option list. */
+  options: boolean;
+  /** The format links records of a chosen type. */
+  relation: boolean;
+  /** The display block can change how the value reads. */
+  display: boolean;
+  /** The value-rules block can constrain a value. */
+  validation: boolean;
+  /** A membership default can be picked before the property exists. */
+  pickableDefault: boolean;
+  /** The fields the server fixes after the first stored value. */
+  lockedAfterValues: readonly FormatLock[];
+}
+
+const FORMAT_LOCKS: readonly FormatLock[] = ["format"];
+const RELATION_LOCKS: readonly FormatLock[] = ["format", "target", "cardinality"];
+
+/**
+ * One matrix for the fields every format asks for. The add sheet, the schema
+ * page and the property editor read this instead of each deciding alone.
+ */
+export const FORMAT_MATRIX: Record<PropertyFormat, FormatMatrixEntry> = {
+  text: {
+    options: false,
+    relation: false,
+    display: true,
+    validation: true,
+    pickableDefault: true,
+    lockedAfterValues: FORMAT_LOCKS,
+  },
+  number: {
+    options: false,
+    relation: false,
+    display: true,
+    validation: true,
+    pickableDefault: true,
+    lockedAfterValues: FORMAT_LOCKS,
+  },
+  checkbox: {
+    options: false,
+    relation: false,
+    display: true,
+    validation: true,
+    pickableDefault: true,
+    lockedAfterValues: FORMAT_LOCKS,
+  },
+  date: {
+    options: false,
+    relation: false,
+    display: true,
+    validation: true,
+    pickableDefault: true,
+    lockedAfterValues: FORMAT_LOCKS,
+  },
+  datetime: {
+    options: false,
+    relation: false,
+    display: true,
+    validation: true,
+    pickableDefault: true,
+    lockedAfterValues: FORMAT_LOCKS,
+  },
+  select: {
+    options: true,
+    relation: false,
+    display: true,
+    validation: true,
+    pickableDefault: false,
+    lockedAfterValues: FORMAT_LOCKS,
+  },
+  multi_select: {
+    options: true,
+    relation: false,
+    display: true,
+    validation: false,
+    pickableDefault: false,
+    lockedAfterValues: FORMAT_LOCKS,
+  },
+  url: {
+    options: false,
+    relation: false,
+    display: true,
+    validation: true,
+    pickableDefault: true,
+    lockedAfterValues: FORMAT_LOCKS,
+  },
+  email: {
+    options: false,
+    relation: false,
+    display: true,
+    validation: true,
+    pickableDefault: true,
+    lockedAfterValues: FORMAT_LOCKS,
+  },
+  relation: {
+    options: false,
+    relation: true,
+    display: true,
+    validation: true,
+    pickableDefault: false,
+    lockedAfterValues: RELATION_LOCKS,
+  },
+  recurrence: {
+    options: false,
+    relation: false,
+    display: true,
+    validation: false,
+    pickableDefault: true,
+    lockedAfterValues: FORMAT_LOCKS,
+  },
+  file: {
+    options: false,
+    relation: false,
+    display: true,
+    validation: true,
+    pickableDefault: false,
+    lockedAfterValues: FORMAT_LOCKS,
+  },
+  image: {
+    options: false,
+    relation: false,
+    display: true,
+    validation: true,
+    pickableDefault: false,
+    lockedAfterValues: FORMAT_LOCKS,
+  },
+  attachments: {
+    options: false,
+    relation: false,
+    display: true,
+    validation: false,
+    pickableDefault: false,
+    lockedAfterValues: FORMAT_LOCKS,
+  },
+  member: {
+    options: false,
+    relation: false,
+    display: true,
+    validation: true,
+    pickableDefault: true,
+    lockedAfterValues: FORMAT_LOCKS,
+  },
+  list: {
+    options: false,
+    relation: false,
+    display: true,
+    validation: false,
+    pickableDefault: false,
+    lockedAfterValues: FORMAT_LOCKS,
+  },
+};
+
+export function formatMatrix(format: PropertyFormat): FormatMatrixEntry {
+  return FORMAT_MATRIX[format];
+}
 
 /** Every format a calculated property's result may take. */
 export const RESULT_FORMATS: PropertyFormat[] = [
@@ -184,7 +344,17 @@ export function formatLabel(format: PropertyFormat): string {
 }
 
 export function hasOptions(format: PropertyFormat): boolean {
-  return format === "select" || format === "multi_select";
+  return formatMatrix(format).options;
+}
+
+/**
+ * Whether a default can be chosen before the property exists: a select has no
+ * options, a relation no targets and a file no bytes yet, so those ask for the
+ * default once the property is created. A member is pickable, because the
+ * space's people exist before the column does.
+ */
+export function defaultPickable(format: PropertyFormat): boolean {
+  return formatMatrix(format).pickableDefault;
 }
 
 /** A new option's colour until the user picks one; option colour is user data. */

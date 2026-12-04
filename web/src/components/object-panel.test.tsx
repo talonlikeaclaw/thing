@@ -712,17 +712,15 @@ describe("ObjectPanel property surface", () => {
     expect(
       await screen.findByRole("group", { name: /Artist — key artist/ }),
     ).toBeInTheDocument();
-    await waitFor(() => expect(writes).toHaveLength(2));
+    await waitFor(() => expect(writes).toHaveLength(1));
     expect(writes[0]?.body).toEqual({
       properties: [
         { key: "room", required: false, featured: true },
         { key: "artist", required: false, featured: true },
       ],
     });
-    expect(writes[1]).toEqual({
-      url: "/api/spaces/s1/types/plant/views/all",
-      body: { columns: ["title", "artist"], widths: {} },
-    });
+    // A record has no view stage, and the record page no longer adds one.
+    expect(writes.some((write) => write.url.includes("/views/"))).toBe(false);
   });
 
   it("keeps the day's work in its own band above the properties", () => {

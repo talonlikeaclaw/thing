@@ -1,4 +1,4 @@
-import { fireEvent, screen, waitFor } from "@testing-library/react";
+import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
 import type { PropertyDef, TypeDef, ViewDef } from "@/api/types";
@@ -13,6 +13,23 @@ const table: ViewDef = {
   filter: { op: "and", conditions: [] },
   columns: ["title"],
   widths: {},
+};
+
+const board: ViewDef = {
+  ...table,
+  key: "board",
+  name: "Board",
+  kind: "board",
+  columns: [],
+  group_by: "room",
+};
+
+const tree: ViewDef = {
+  ...table,
+  key: "tree",
+  name: "Tree",
+  kind: "tree",
+  parent_property: "parent",
 };
 
 function album(properties: TypeDef["properties"] = []): TypeDef {
@@ -143,6 +160,173 @@ describe("AddPropertyDialog", () => {
       url: "/api/spaces/s1/types/album/views/all",
       body: { columns: ["title", "artist"] },
     });
+  });
+
+  it("never asks a board for a column", async () => {
+    const calls = logCalls();
+    stubFetch((input, init) => {
+      const url = requestUrl(input);
+      const method = init?.method ?? "GET";
+      if (method === "PATCH") {
+        calls.push({
+          method,
+          url,
+          body: JSON.parse(String(init?.body)) as Record<string, unknown>,
+        });
+        return jsonResponse(album([{ key: "artist", required: false, featured: true }]));
+      }
+      if (url.endsWith("/api/spaces/s1/types")) {
+        return jsonResponse([]);
+      }
+      throw new Error(`unstubbed ${method} ${url}`);
+    });
+
+    renderWithProviders(
+      <AddPropertyDialog
+        spaceId="s1"
+        type={album([{ key: "room", required: false, featured: true }])}
+        library={[room, artist]}
+        view={board}
+        onClose={() => undefined}
+      />,
+    );
+
+    expect(screen.queryByLabelText("Show in Board")).not.toBeInTheDocument();
+    expect(screen.queryByText("Add the column to this view")).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Add property" }));
+
+    await waitFor(() => expect(calls).toHaveLength(1));
+    expect(calls.map((call) => `${call.method} ${call.url}`)).toEqual([
+      "PATCH /api/spaces/s1/types/album",
+    ]);
+  });
+
+  it("offers a tree's column off by default and writes it only when asked", async () => {
+    const calls = logCalls();
+    stubFetch((input, init) => {
+      const url = requestUrl(input);
+      const method = init?.method ?? "GET";
+      if (method === "PATCH") {
+        calls.push({
+          method,
+          url,
+          body: JSON.parse(String(init?.body)) as Record<string, unknown>,
+        });
+        return jsonResponse(album([{ key: "artist", required: false, featured: true }]));
+      }
+      if (url.endsWith("/api/spaces/s1/types")) {
+        return jsonResponse([]);
+      }
+      throw new Error(`unstubbed ${method} ${url}`);
+    });
+
+    renderWithProviders(
+      <AddPropertyDialog
+        spaceId="s1"
+        type={album([{ key: "room", required: false, featured: true }])}
+        library={[room, artist]}
+        view={tree}
+        onClose={() => undefined}
+      />,
+    );
+
+    const choice = screen.getByRole("checkbox", { name: "Show in Tree" });
+    expect(choice).not.toBeChecked();
+    expect(screen.queryByText("Add the column to this view")).not.toBeInTheDocument();
+
+    fireEvent.click(choice);
+    expect(screen.getByText("Add the column to this view")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Add to view" }));
+
+    await waitFor(() => expect(calls).toHaveLength(2));
+    expect(calls[1]).toMatchObject({
+      method: "PATCH",
+      url: "/api/spaces/s1/types/album/views/tree",
+      body: { columns: ["title", "artist"] },
+    });
+  });
+
+  it("creates a select with its options in one pass", async () => {
+    const calls = logCalls();
+    stubFetch((input, init) => {
+      const url = requestUrl(input);
+      const method = init?.method ?? "GET";
+      if (method === "GET" && url.endsWith("/api/spaces/s1/types")) {
+        return jsonResponse([]);
+      }
+      if (method === "POST" && url.endsWith("/api/spaces/s1/properties")) {
+        const body = JSON.parse(String(init?.body)) as Record<string, unknown>;
+        calls.push({ method, url, body });
+        return jsonResponse(
+          {
+            key: "status",
+            name: "Status",
+            format: "select",
+            options: [{ key: "planted", name: "Planted", color: "#c8d96b" }],
+          },
+          201,
+        );
+      }
+      if (method === "PATCH" && url.endsWith("/api/spaces/s1/types/album")) {
+        const body = JSON.parse(String(init?.body)) as Record<string, unknown>;
+        calls.push({ method, url, body });
+        return jsonResponse(album([{ key: "status", required: false, featured: true }]));
+      }
+      throw new Error(`unstubbed ${method} ${url}`);
+    });
+
+    const onClose = vi.fn();
+    renderWithProviders(
+      <AddPropertyDialog spaceId="s1" type={album()} library={[]} onClose={onClose} />,
+    );
+
+    fireEvent.change(screen.getByLabelText("Name"), { target: { value: "Status" } });
+    fireEvent.click(screen.getByRole("radio", { name: "Select" }));
+    fireEvent.change(screen.getByLabelText("New option name"), {
+      target: { value: "Planted" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Add option" }));
+    fireEvent.click(screen.getByRole("button", { name: "Add property" }));
+
+    await waitFor(() => expect(onClose).toHaveBeenCalled());
+    expect(calls[0]?.body).toMatchObject({
+      name: "Status",
+      format: "select",
+      options: [{ name: "Planted", color: "#c8d96b" }],
+    });
+  });
+
+  it("fills the last format row and reveals the chosen format's settings", async () => {
+    const scroll = vi.fn();
+    const original = HTMLElement.prototype.scrollIntoView;
+    HTMLElement.prototype.scrollIntoView = scroll;
+    stubFetch((input) => {
+      const url = requestUrl(input);
+      if (url.endsWith("/api/spaces/s1/types")) {
+        return jsonResponse([]);
+      }
+      throw new Error(`unstubbed ${url}`);
+    });
+
+    try {
+      renderWithProviders(
+        <AddPropertyDialog spaceId="s1" type={album()} library={[]} onClose={vi.fn()} />,
+      );
+
+      const grid = screen.getByRole("radiogroup", { name: "Format" });
+      const cards = within(grid).getAllByRole("radio");
+      expect(cards).toHaveLength(15);
+      expect(cards[cards.length - 1]).toHaveClass("col-span-2", "sm:col-span-1");
+
+      fireEvent.click(screen.getByRole("radio", { name: "Number" }));
+      expect(screen.getByRole("radio", { name: "Number" })).toHaveAttribute(
+        "aria-checked",
+        "true",
+      );
+      await waitFor(() => expect(scroll).toHaveBeenCalled());
+    } finally {
+      HTMLElement.prototype.scrollIntoView = original;
+    }
   });
 
   it("creates a relation to a new type in one flow", async () => {

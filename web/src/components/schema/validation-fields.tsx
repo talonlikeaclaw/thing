@@ -3,6 +3,7 @@ import { useState } from "react";
 import type { PropertyFormat, PropertyValidation } from "@/api/types";
 import { TextField } from "@/components/ui/controls";
 import { cn } from "@/lib/cn";
+import { formatMatrix } from "@/lib/schema";
 
 /**
  * The unauthorised form of a validation block: every rule as the control holds
@@ -45,7 +46,12 @@ function uniqueApplies(format: PropertyFormat, multi: boolean): boolean {
  * A multi-value format has none, so its editor offers no validation at all.
  */
 export function validationApplies(format: PropertyFormat, multi = false): boolean {
-  return bounded(format) || patterned(format) || uniqueApplies(format, multi);
+  if (!formatMatrix(format).validation) {
+    return false;
+  }
+  // A relation that links several records has nothing left to constrain: the
+  // bounds and patterns belong to other formats, and uniqueness needs one value.
+  return !(format === "relation" && multi);
 }
 
 /** The draft a property with no validation starts from. */

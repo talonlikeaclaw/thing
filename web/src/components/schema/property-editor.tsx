@@ -58,7 +58,7 @@ import {
   computeKindLabel,
   effectiveProperties,
   formatLabel,
-  hasOptions,
+  formatMatrix,
   keyFromName,
   isComputed,
   optionDrafts,
@@ -179,7 +179,8 @@ export function PropertyEditorForm({
   }, [typeUpdate.data, member?.key]);
 
   const calculated = isComputed(property);
-  const showsOptions = !calculated && hasOptions(property.format);
+  const matrix = formatMatrix(property.format);
+  const showsOptions = !calculated && matrix.options;
   const displayValue = displayPayload(display, property.format);
   const initialDisplay = displayPayload(displayDraft(property.display), property.format);
   // A display the reader did not touch stays out of the write, so an unrelated
@@ -394,21 +395,25 @@ export function PropertyEditorForm({
           </Group>
         ) : null}
 
-        <Group title="Display">
-          <GroupControl>
-            <DisplayFields
-              draft={display}
-              onChange={setDisplay}
-              format={property.format}
-              aggregate={
-                property.compute?.kind === "rollup" ? property.compute.aggregate : undefined
-              }
-              disabled={!canEdit}
-              idPrefix={`property-${property.key}`}
-              disclosure={false}
-            />
-          </GroupControl>
-        </Group>
+        {matrix.display ? (
+          <Group title="Display">
+            <GroupControl>
+              <DisplayFields
+                draft={display}
+                onChange={setDisplay}
+                format={property.format}
+                aggregate={
+                  property.compute?.kind === "rollup"
+                    ? property.compute.aggregate
+                    : undefined
+                }
+                disabled={!canEdit}
+                idPrefix={`property-${property.key}`}
+                disclosure={false}
+              />
+            </GroupControl>
+          </Group>
+        ) : null}
 
         {!calculated && validationApplies(property.format, property.multi) ? (
           <Group title="Value rules">
@@ -426,9 +431,16 @@ export function PropertyEditorForm({
           </Group>
         ) : null}
 
-        {property.format === "relation" ? (
+        {matrix.relation ? (
           <Group title="Relation">
-            <FieldRow label="Links to">
+            <FieldRow
+              label="Links to"
+              hint={
+                matrix.lockedAfterValues.includes("target")
+                  ? "Fixed once a record holds a value."
+                  : undefined
+              }
+            >
               <p className="flex min-h-10 flex-wrap items-center gap-[var(--space-2)] font-mono text-data text-muted">
                 <span>{property.target_type ?? "any type"}</span>
                 <span aria-hidden className="text-faint">·</span>

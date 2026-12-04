@@ -250,6 +250,48 @@ export const CHANGELOG: ChangelogEntry[] = [
         ],
       },
       {
+        title: "Properties",
+        intro: "One property form across the table, the record and the library.",
+        items: [
+          {
+            lead: "A column is a choice",
+            body: "Adding a property from a table, list or tree asks whether that view shows a column for it.",
+          },
+          {
+            lead: "Boards keep their cards",
+            body: "Adding a property from a board, gallery, calendar, pivot or timeline leaves the view's columns alone.",
+          },
+          {
+            lead: "Record adds stay on the record",
+            body: "Adding a property from a record no longer writes a column into the type's saved table.",
+          },
+          {
+            lead: "Options at creation",
+            body: "A select or multi-select property takes its options in the Add property sheet, before the definition is saved.",
+          },
+          {
+            lead: "The same form in the library",
+            body: "The Types & properties create form offers the same options and display settings as the Add property sheet.",
+          },
+          {
+            lead: "A full format grid",
+            body: "The add sheet's format cards fill the last row on a phone instead of leaving one card alone.",
+          },
+          {
+            lead: "Settings follow the format",
+            body: "Choosing a format brings its options, display, value rules or relation settings into view.",
+          },
+          {
+            lead: "Schedule fields read as locked",
+            body: "The manage sheet marks generated schedule fields with a sentence and a lock instead of leaving a gap where Edit and Remove sit.",
+          },
+          {
+            lead: "One tray in the add sheet",
+            body: "The Add property sheet puts its library list, new-definition fields, view choice and membership in the same recessed trays and cards as the manage sheet.",
+          },
+        ],
+      },
+      {
         title: "Surfaces",
         intro: "Shared card, band and focus treatments across lists and settings.",
         items: [

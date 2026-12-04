@@ -3,11 +3,8 @@ import { useState } from "react";
 import { describe, expect, it, vi } from "vitest";
 
 import type { PropertyDef, TypeProperty } from "@/api/types";
-import {
-  MembershipDefault,
-  defaultApplies,
-  defaultPickable,
-} from "@/components/schema/membership-default";
+import { MembershipDefault, defaultApplies } from "@/components/schema/membership-default";
+import { defaultPickable } from "@/lib/schema";
 import { jsonResponse, renderWithProviders, stubFetch } from "@/test/harness";
 
 const room: PropertyDef = { key: "room", name: "Room", format: "text" };
