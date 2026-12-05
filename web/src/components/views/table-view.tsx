@@ -31,6 +31,7 @@ import type {
   ObjectSummary,
   PropertyDef,
   PropertyFormat,
+  RowHeight,
   Sort,
   TypeDef,
   ValueJson,
@@ -41,6 +42,12 @@ import { useThumbHandedness } from "@/components/handedness";
 import { FORMAT_ICONS } from "@/components/format-icon";
 import { PropertyCell, TitleCell } from "@/components/property-cell";
 import { useToast } from "@/components/ui/toast";
+import {
+  TONE_GROUND,
+  TONE_GROUND_HOVER,
+  TONE_SEAM,
+  TONE_SURFACE,
+} from "@/components/views/tone";
 import { summarizeColumn } from "@/lib/aggregate";
 import { cn } from "@/lib/cn";
 import {
@@ -74,7 +81,14 @@ import {
   savedWidths,
   widthPlan,
 } from "@/lib/table-widths";
-import { clampWidth, groupRows } from "@/lib/views";
+import { clampWidth, groupRows, pinnedColumns, rowTone } from "@/lib/views";
+
+/** Vertical padding per density; `regular` is the table's pre-existing line. */
+const TABLE_ROW_HEIGHT: Record<RowHeight, string> = {
+  compact: "py-0.5",
+  regular: "py-1",
+  relaxed: "py-2.5",
+};
 
 const OPEN_WIDTH_FINE = 134;
 const OPEN_WIDTH_COARSE = 182;
@@ -324,12 +338,28 @@ export function TableView({
     ? "after:bg-[color-mix(in_srgb,var(--color-accent)_12%,var(--color-surface))]"
     : null;
   const railHeaderClass = cn("sticky z-30 rule p-0", railEdge);
-  const railBodyClass = cn("sticky z-20 rule py-1", railEdge);
+  // A coarse pointer never trades a finger-sized target for a shorter line.
+  const density = view.row_height ?? "regular";
+  const rowPad = TABLE_ROW_HEIGHT[coarse && density === "compact" ? "regular" : density];
+  const railBodyClass = cn("sticky z-20 rule", rowPad, railEdge);
 
   // Column 0 is the checkbox for editors, then the title, then properties.
   const selectOffset = showSelect ? 1 : 0;
   // The pinned data columns start after the rail when it leads the row.
   const pinnedOffset = (railBefore ? openWidth : 0) + selectOffset * SELECT_WIDTH;
+  // Each pinned column takes the next sticky offset after the title, so the
+  // group stays one unbroken band while the unpinned columns scroll beneath.
+  // A phone drops the frozen data columns: a group wider than the scrollport
+  // would cover every column that tries to slide under it.
+  const pinnedKeys = compact ? [] : pinnedColumns(view, propertyKeys);
+  const pinnedLeft = new Map<string, number>();
+  let pinnedCursor = pinnedOffset + columnWidth(TITLE_COLUMN_KEY);
+  for (const key of pinnedKeys) {
+    pinnedLeft.set(key, pinnedCursor);
+    pinnedCursor += columnWidth(key);
+  }
+  const pinnedEdgeKey = pinnedKeys.at(-1) ?? null;
+  const pinnedBand = pinnedCursor - (pinnedOffset + columnWidth(TITLE_COLUMN_KEY));
   const titleCol = selectOffset;
   const actionCol = selectOffset + propertyKeys.length + 1;
   const colCount = actionCol + 1;
@@ -478,9 +508,9 @@ export function TableView({
   }
 
   /**
-   * Scrolls the card until the cell clears the pinned title column, the action
-   * rail and the sticky header. Only data columns move: a sticky cell is
-   * already at its own edge.
+   * Scrolls the card until the cell clears the pinned title and data columns,
+   * the action rail and the sticky header. Only data columns move: a sticky
+   * cell is already at its own edge.
    */
   function revealCell(row: number, col: number) {
     const port = portRef.current;
@@ -491,12 +521,15 @@ export function TableView({
     const portRect = port.getBoundingClientRect();
     const cellRect = cell.getBoundingClientRect();
     const header = gridRef.current?.querySelector("thead")?.getBoundingClientRect();
-    const sticky = col <= titleCol || col === actionCol;
+    const pinned = col > titleCol && col <= titleCol + pinnedKeys.length;
+    const sticky = col <= titleCol || col === actionCol || pinned;
     const delta = revealDelta(
       cellRect,
       portRect,
       {
-        left: sticky ? 0 : pinnedOffset + columnWidth(TITLE_COLUMN_KEY) + CELL_CLEARANCE,
+        left: sticky
+          ? 0
+          : pinnedOffset + columnWidth(TITLE_COLUMN_KEY) + pinnedBand + CELL_CLEARANCE,
         right: railBefore ? 0 : openWidth + CELL_CLEARANCE,
         top: (header?.height ?? 0) + CELL_CLEARANCE,
         bottom: CELL_CLEARANCE,
@@ -1049,7 +1082,7 @@ export function TableView({
               className={cn(
                 "label relative sticky z-30 border-r rule p-0 pl-3 pr-2 font-medium",
                 "bg-raised",
-                scrolled && "border-line-strong",
+                pinnedEdgeKey === null && scrolled && "border-line-strong",
               )}
               style={{ left: pinnedOffset }}
               {...sortHeader("title")}
@@ -1086,11 +1119,18 @@ export function TableView({
             {propertyKeys.map((key) => {
               const property = propertyByKey.get(key);
               const label = property?.name ?? key;
+              const pinLeft = pinnedLeft.get(key);
               return (
                 <th
                   key={key}
                   scope="col"
-                  className="label relative p-0 pr-2 font-medium"
+                  className={cn(
+                    "label relative p-0 pr-2 font-medium",
+                    pinLeft !== undefined && "sticky z-30 bg-raised",
+                    key === pinnedEdgeKey && "border-r rule",
+                    key === pinnedEdgeKey && scrolled && "border-line-strong",
+                  )}
+                  style={pinLeft !== undefined ? { left: pinLeft } : undefined}
                   {...sortHeader(key)}
                 >
                   <HeaderSort
@@ -1148,10 +1188,21 @@ export function TableView({
                   <th
                     scope="colgroup"
                     colSpan={colCount}
-                    className="label px-3 py-1.5 text-left font-medium"
+                    className="label bg-raised p-0 text-left font-medium"
+                    // Align the label with the title text it heads, and use the
+                    // same offset for its sticky edge so the first swipe pixel
+                    // moves the columns without shifting the label.
+                    style={{ paddingLeft: pinnedOffset + 12 }}
                   >
-                    <span className="inline-flex w-full items-baseline justify-between gap-2">
-                      <span className="truncate">{section.label}</span>
+                    <span className="flex w-full items-baseline justify-between gap-2 py-1.5 pr-3">
+                      {/* The label stays at the title's leading edge: a sideways
+                          swipe must never leave a blank band of rows. */}
+                      <span
+                        className="sticky inline-block max-w-full truncate"
+                        style={{ left: pinnedOffset + 12 }}
+                      >
+                        {section.label}
+                      </span>
                       <span className="tnum">{section.rows.length}</span>
                     </span>
                   </th>
@@ -1161,6 +1212,9 @@ export function TableView({
             const isSelected = selected.has(row.id);
             const rowActive = active?.row === rowIndex;
             const rowPending = pendingRows.has(row.id);
+            const tone = rowTone(view, row, properties);
+            const toneGround = tone ? TONE_GROUND[tone] : null;
+            const toneHover = tone ? TONE_GROUND_HOVER[tone] : null;
             const actionCell = (
                 <td
                   {...cellProps(rowIndex, actionCol)}
@@ -1169,9 +1223,13 @@ export function TableView({
                     railBodyClass,
                     "outline-none",
                     railSeam,
-                    isSelected ? selectedSurface : "bg-surface",
-                    !isSelected && hoverSurface,
-                    isSelected ? railSeamToneSelected : railSeamTone,
+                    isSelected ? selectedSurface : toneGround ?? "bg-surface",
+                    !isSelected && (toneHover ?? hoverSurface),
+                    isSelected
+                      ? railSeamToneSelected
+                      : tone
+                        ? TONE_SEAM[tone]
+                        : railSeamTone,
                     railBefore ? "text-left" : "text-right",
                   )}
                 >
@@ -1248,11 +1306,14 @@ export function TableView({
                 aria-rowindex={rowIndex + 2 + section.headersBefore}
                 aria-selected={canEdit ? isSelected : undefined}
                 data-active={rowActive ? "true" : undefined}
+                data-tone={tone ?? undefined}
                 className={cn(
                   "group border-b rule align-top transition-colors",
                   isSelected
                     ? selectedSurface
-                    : "hover:bg-[color-mix(in_srgb,var(--color-accent)_6%,var(--color-surface))]!",
+                    : tone
+                      ? TONE_SURFACE[tone]
+                      : "hover:bg-[color-mix(in_srgb,var(--color-accent)_6%,var(--color-surface))]!",
                   rowActive && "[&>td]:border-t [&>td]:border-line-strong [&>th]:border-t [&>th]:border-line-strong",
                 )}
               >
@@ -1262,9 +1323,10 @@ export function TableView({
                     {...cellProps(rowIndex, 0)}
                     aria-label={`Select “${row.title}”`}
                     className={cn(
-                      "sticky z-10 py-1 text-center outline-none",
-                      isSelected ? selectedSurface : "bg-surface",
-                      !isSelected && hoverSurface,
+                      "sticky z-10 text-center outline-none",
+                      rowPad,
+                      isSelected ? selectedSurface : toneGround ?? "bg-surface",
+                      !isSelected && (toneHover ?? hoverSurface),
                     )}
                     style={{ left: railBefore ? openWidth : 0 }}
                   >
@@ -1290,15 +1352,17 @@ export function TableView({
                       : `Title “${row.title}”`
                   }
                   className={cn(
-                    "sticky z-20 border-r rule py-1 pr-2 text-left font-normal outline-none",
+                    "sticky z-20 border-r rule pr-2 text-left font-normal outline-none",
+                    rowPad,
                     isSelected ||
                       (range !== null &&
                         rangeContains(range, { row: rowIndex, col: titleCol }))
                       ? selectedSurface
-                      : "bg-surface",
+                      : toneGround ?? "bg-surface",
                     !isSelected &&
                       !(range !== null && rangeContains(range, { row: rowIndex, col: titleCol })) &&
-                      (compact ? hoverSurface : hoverSurface),
+                      (toneHover ?? hoverSurface),
+                    pinnedEdgeKey === null && scrolled && "border-line-strong",
                     ringOf(rowIndex, titleCol),
                   )}
                   style={{ left: pinnedOffset }}
@@ -1316,16 +1380,28 @@ export function TableView({
                   const cellCol = titleCol + 1 + offset;
                   const inRange =
                     range !== null && rangeContains(range, { row: rowIndex, col: cellCol });
+                  const pinLeft = pinnedLeft.get(key);
+                  const pinEdge = key === pinnedEdgeKey;
                   if (!property) {
                     return (
                       <td
                         key={key}
                         {...dataCellProps(rowIndex, cellCol)}
                         className={cn(
-                          "py-1 pr-2 font-mono text-[11px] text-faint outline-none",
+                          "pr-2 font-mono text-[11px] text-faint outline-none",
+                          rowPad,
+                          pinLeft !== undefined && "sticky z-20",
+                          pinEdge && "border-r rule",
+                          pinLeft !== undefined &&
+                            (inRange ? selectedSurface : toneGround ?? "bg-surface"),
+                          pinLeft !== undefined &&
+                            !inRange &&
+                            (toneHover ?? hoverSurface),
+                          pinEdge && scrolled && "border-line-strong",
                           inRange && selectedSurface,
                           ringOf(rowIndex, cellCol),
                         )}
+                        style={pinLeft !== undefined ? { left: pinLeft } : undefined}
                       >
                         {key}
                       </td>
@@ -1341,11 +1417,21 @@ export function TableView({
                       key={key}
                       {...dataCellProps(rowIndex, cellCol)}
                       className={cn(
-                        "py-1 pr-2 outline-none",
+                        "pr-2 outline-none",
+                        rowPad,
                         align === "right" ? "text-right" : "text-left",
+                        pinLeft !== undefined && "sticky z-20",
+                        pinEdge && "border-r rule",
+                        pinLeft !== undefined &&
+                          (inRange ? selectedSurface : toneGround ?? "bg-surface"),
+                        pinLeft !== undefined &&
+                          !inRange &&
+                          (toneHover ?? hoverSurface),
+                        pinEdge && scrolled && "border-line-strong",
                         inRange && selectedSurface,
                         ringOf(rowIndex, cellCol),
                       )}
+                      style={pinLeft !== undefined ? { left: pinLeft } : undefined}
                       aria-label={
                         isComputed(property) || !canEdit
                           ? `${property.name} for “${row.title}”: ${label || "empty"}${isComputed(property) ? ", calculated" : ""}`
@@ -1396,6 +1482,8 @@ export function TableView({
                 // A hidden column keeps its place in the row and reads blank;
                 // the scope sentence still covers the rows it does not count.
                 const hidden = footerHidden.has(column.key);
+                // The body's pinned group keeps its summaries at the same offsets.
+                const pinLeft = index > 0 ? pinnedLeft.get(column.key) : undefined;
                 return (
                   <td
                     key={column.key}
@@ -1409,8 +1497,21 @@ export function TableView({
                       // The title column stays pinned on every width, as its body
                       // does, and sits above the scrolling summaries.
                       index === 0 && "sticky left-0 z-30 border-r rule",
+                      pinLeft !== undefined && "sticky z-20",
+                      column.key === pinnedEdgeKey && "border-r rule",
+                      column.key === pinnedEdgeKey && scrolled && "border-line-strong",
+                      index === 0 &&
+                        pinnedEdgeKey === null &&
+                        scrolled &&
+                        "border-line-strong",
                     )}
-                    style={index === 0 ? { left: pinnedOffset } : undefined}
+                    style={
+                      index === 0
+                        ? { left: pinnedOffset }
+                        : pinLeft !== undefined
+                          ? { left: pinLeft }
+                          : undefined
+                    }
                   >
                     {hidden ? null : (
                       <span aria-hidden className="block truncate">

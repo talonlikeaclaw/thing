@@ -3,7 +3,7 @@ import { CardActions } from "@/components/views/card-actions";
 import { RecordSummary } from "@/components/views/record-summary";
 import { ROW_HEIGHT } from "@/components/views/tone";
 import { cn } from "@/lib/cn";
-import { useNarrowWidth } from "@/lib/media";
+import { useCoarsePointer, useNarrowWidth } from "@/lib/media";
 import { groupRows, rowTone } from "@/lib/views";
 
 const NO_PENDING_ROWS: ReadonlySet<string> = new Set();
@@ -44,12 +44,17 @@ export function ListView({
   onTrash = () => undefined,
 }: ListViewProps) {
   const narrow = useNarrowWidth();
+  const coarse = useCoarsePointer();
   const propertyByKey = new Map(properties.map((property) => [property.key, property]));
   const group = view.group_by ? propertyByKey.get(view.group_by) : undefined;
   const columns = view.columns.filter((key) => key !== "title");
   const lanes = group ? groupRows(rows, group) : null;
+  // A coarse pointer never trades a finger-sized target for a shorter line.
+  const density = view.row_height ?? "regular";
   const rowHeight =
-    ROW_HEIGHT[view.row_height ?? "regular"] ?? ROW_HEIGHT.regular ?? "py-1.5";
+    ROW_HEIGHT[coarse && density === "compact" ? "regular" : density] ??
+    ROW_HEIGHT.regular ??
+    "py-1.5";
 
   if (rows.length === 0) {
     return (

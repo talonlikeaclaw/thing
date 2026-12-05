@@ -334,7 +334,11 @@ export function ViewSettings({
         </Block>
       ) : null}
 
-      {view.kind === "table" || view.kind === "list" ? (
+      {view.kind === "table" ||
+      view.kind === "board" ||
+      view.kind === "gallery" ||
+      view.kind === "list" ||
+      view.kind === "tree" ? (
         <Block
           title="Rules"
           blurb="Tint records that match a condition. The first matching rule wins."

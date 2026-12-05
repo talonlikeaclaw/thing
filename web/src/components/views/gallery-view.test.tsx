@@ -61,6 +61,32 @@ function galleryOf(
   );
 }
 
+describe("gallery rule tones", () => {
+  it("tints a tile by the first matching rule", () => {
+    const status: PropertyDef = { key: "status", name: "Status", format: "text" };
+    const ruled: ViewDef = {
+      ...gallery,
+      rules: [
+        {
+          when: {
+            op: "and",
+            conditions: [{ property: "status", condition: "equal", value: "thirsty" }],
+          },
+          tone: "warning",
+        },
+        { when: { op: "and", conditions: [] }, tone: "danger" },
+      ],
+    };
+    const { container } = renderWithProviders(
+      galleryOf(ruled, [status], { status: { value: "thirsty", label: "Thirsty" } }),
+    );
+
+    const tile = container.querySelector('[data-tone="warning"]');
+    expect(tile).not.toBeNull();
+    expect(tile?.className).toContain("color-mix");
+  });
+});
+
 describe("GalleryView image covers", () => {
   it("falls back to the record cover and its focal point", () => {
     const { container } = renderWithProviders(galleryOf(gallery, []));

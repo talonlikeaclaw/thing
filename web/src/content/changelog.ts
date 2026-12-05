@@ -72,8 +72,24 @@ export const CHANGELOG: ChangelogEntry[] = [
             body: "A table groups rows under a select property's options, with a No value section for unset records.",
           },
           {
+            lead: "Group headings stay put",
+            body: "A grouped table keeps each section's title in view while the columns scroll sideways.",
+          },
+          {
             lead: "List grouping",
             body: "A List groups the same way and saves its row height and tint rules.",
+          },
+          {
+            lead: "Tint rules on every view",
+            body: "A rule's tone marks matching records in a table, board, gallery, list or tree, and the first matching rule decides the colour.",
+          },
+          {
+            lead: "Row height",
+            body: "A table or list saves compact, regular or relaxed rows, and a phone keeps every target finger-sized.",
+          },
+          {
+            lead: "Pinned columns",
+            body: "A table can freeze up to three property columns beside the title while the rest scroll sideways.",
           },
           {
             lead: "Pivot view",

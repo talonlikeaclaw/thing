@@ -562,6 +562,21 @@ function filterMatches(
 }
 
 /**
+ * The property columns a table freezes beside its title: the view's first
+ * `pinned` members, capped at `MAX_PINNED`. Other kinds never pin.
+ */
+export function pinnedColumns(
+  view: ViewDef,
+  columns: readonly string[],
+): string[] {
+  if (view.kind !== "table" || !view.pinned) {
+    return [];
+  }
+  const data = columns.filter((key) => key !== "title");
+  return data.slice(0, Math.min(view.pinned, MAX_PINNED));
+}
+
+/**
  * The first saved rule whose conditions hold, or `null`. An empty rule matches
  * every row, exactly as an empty view filter does on the server.
  */

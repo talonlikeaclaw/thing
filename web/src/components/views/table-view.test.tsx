@@ -1098,7 +1098,12 @@ describe("a grouped table", () => {
       properties: [room],
     });
 
-    expect(screen.getByRole("columnheader", { name: /Study/ })).toHaveTextContent("Study");
+    const study = screen.getByRole("columnheader", { name: /Study/ });
+    expect(study).toHaveTextContent("Study");
+    // A sideways swipe keeps the section label at the leading edge.
+    const label = study.querySelector(".sticky");
+    expect(label).not.toBeNull();
+    expect((label as HTMLElement).style.left).not.toBe("");
     expect(screen.getByRole("columnheader", { name: /Kitchen/ })).toHaveTextContent(
       "Kitchen",
     );
@@ -1115,6 +1120,66 @@ describe("a grouped table", () => {
     });
 
     expect(screen.getByText("Sections cover all 3 rows.")).toBeInTheDocument();
+  });
+});
+
+describe("a ruled table", () => {
+  const ruled: ViewDef = {
+    ...view,
+    columns: ["title", "size"],
+    rules: [
+      {
+        when: {
+          op: "and",
+          conditions: [{ property: "size", condition: "greater", value: 2 }],
+        },
+        tone: "danger",
+      },
+      { when: { op: "and", conditions: [] }, tone: "accent" },
+    ],
+  };
+
+  it("paints the first matching rule on the row and its pinned cells", () => {
+    const { container } = renderTable({ view: ruled });
+
+    const record = screen.getByText("Monstera").closest("tr");
+    expect(record).toHaveAttribute("data-tone", "danger");
+    expect(container.querySelector('th[data-cell="0:1"]')?.className).toContain(
+      "color-mix",
+    );
+  });
+});
+
+describe("a pinned column group", () => {
+  const pinned: ViewDef = { ...view, pinned: 1 };
+
+  it("freezes the first saved column after the title and leaves the next in flow", () => {
+    const { container } = renderTable({ view: pinned });
+
+    const sizeHeader = screen
+      .getByRole("button", { name: /Sort by Size/ })
+      .closest("th");
+    const daysHeader = screen
+      .getByRole("button", { name: /Sort by Days since watered/ })
+      .closest("th");
+    expect(sizeHeader).toHaveClass("sticky");
+    expect(sizeHeader?.style.left).not.toBe("");
+    expect(daysHeader).not.toHaveClass("sticky");
+    expect(daysHeader?.style.left).toBe("");
+
+    // The body agrees with the header, so the column never shifts on scroll.
+    const sizeCell = gridCell(container, 0, 2);
+    expect(sizeCell).toHaveClass("sticky");
+    expect(sizeCell.style.left).toBe(sizeHeader?.style.left);
+    expect(gridCell(container, 0, 3).style.left).toBe("");
+  });
+
+  it("keeps the pinned summary at the same offset in the footer", () => {
+    const { container } = renderTable({ view: pinned });
+
+    const sizeSummary = screen.getByLabelText(/^Size:/).closest("td");
+    expect(sizeSummary).toHaveClass("sticky");
+    expect(sizeSummary?.style.left).toBe(gridCell(container, 0, 2).style.left);
   });
 });
 

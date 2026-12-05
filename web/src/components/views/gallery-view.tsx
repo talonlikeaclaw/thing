@@ -7,8 +7,10 @@ import { ImageLightbox } from "@/components/image-lightbox";
 import { PropertyValue } from "@/components/property-cell";
 import { ThingIcon } from "@/components/thing-icon";
 import { CardActions } from "@/components/views/card-actions";
+import { TONE_SURFACE } from "@/components/views/tone";
 import { cn } from "@/lib/cn";
 import { coverPoint, imagePaths, thumbnailUrl } from "@/lib/files";
+import { rowTone } from "@/lib/views";
 
 interface GalleryViewProps {
   spaceId: string;
@@ -57,6 +59,7 @@ export function GalleryView({
     <>
       <ul className="mt-6 grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-4">
         {rows.map((row) => {
+          const tone = rowTone(view, row, properties);
           const coverLabel = cover ? row.values[cover.key]?.label.trim() : "";
           const coverValue = cover ? row.values[cover.key]?.value : undefined;
           const coverOption =
@@ -109,7 +112,13 @@ export function GalleryView({
                   onTrash={() => onTrash(row)}
                 />
               </div>
-              <div className="flex h-full flex-col overflow-hidden rounded-card border border-line bg-surface transition-colors hover:border-line-strong">
+              <div
+                data-tone={tone ?? undefined}
+                className={cn(
+                  "flex h-full flex-col overflow-hidden rounded-card border border-line transition-colors hover:border-line-strong",
+                  tone ? TONE_SURFACE[tone] : "bg-surface",
+                )}
+              >
                 {imagePath ? (
                   <button
                     type="button"

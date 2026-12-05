@@ -16,8 +16,10 @@ import {
   monthOf,
   movedViewSlot,
   moveViewColumnTo,
+  pinnedColumns,
   queryIsDirty,
   recordsByDate,
+  rowTone,
   selectedView,
   timelineSpan,
   treeRows,
@@ -258,6 +260,74 @@ describe("board grouping", () => {
       ["kitchen", 1, false],
       ["balcony", 0, false],
     ]);
+  });
+});
+
+describe("pinned columns", () => {
+  it("freezes the first saved property columns after the title", () => {
+    const pinned: ViewDef = {
+      ...table,
+      pinned: 2,
+      columns: ["title", "room", "status", "notes"],
+    };
+    expect(pinnedColumns(pinned, ["room", "status", "notes"])).toEqual([
+      "room",
+      "status",
+    ]);
+  });
+
+  it("caps at three columns and never pins another view kind", () => {
+    const pinned: ViewDef = {
+      ...table,
+      pinned: 9,
+      columns: ["title", "a", "b", "c", "d"],
+    };
+    expect(pinnedColumns(pinned, ["a", "b", "c", "d"])).toEqual(["a", "b", "c"]);
+    expect(pinnedColumns({ ...board, pinned: 2 }, ["room"])).toEqual([]);
+  });
+
+  it("pins nothing when the view's count is absent", () => {
+    expect(pinnedColumns(table, ["room", "due_date"])).toEqual([]);
+  });
+});
+
+describe("row tone", () => {
+  const ruled: ViewDef = {
+    ...table,
+    rules: [
+      {
+        when: {
+          op: "and",
+          conditions: [{ property: "room", condition: "equal", value: "kitchen" }],
+        },
+        tone: "warning",
+      },
+      { when: { op: "and", conditions: [] }, tone: "danger" },
+    ],
+  };
+
+  it("takes the first matching rule, even when a later one also matches", () => {
+    expect(rowTone(ruled, row("a", "kitchen"), [room])).toBe("warning");
+  });
+
+  it("falls through to a later rule only when the earlier ones miss", () => {
+    expect(rowTone(ruled, row("b", "balcony"), [room])).toBe("danger");
+  });
+
+  it("leaves a row untinted when no rule matches", () => {
+    const strict: ViewDef = {
+      ...table,
+      rules: [
+        {
+          when: {
+            op: "and",
+            conditions: [{ property: "room", condition: "equal", value: "kitchen" }],
+          },
+          tone: "accent",
+        },
+      ],
+    };
+    expect(rowTone(strict, row("b", "balcony"), [room])).toBeNull();
   });
 });
 

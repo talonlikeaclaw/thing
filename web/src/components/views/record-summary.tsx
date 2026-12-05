@@ -145,7 +145,7 @@ export function RecordSummary({
   return (
     <div
       className={cn(
-        "group relative flex min-w-0 flex-1 items-start gap-3 transition-colors motion-reduce:transition-none",
+        "group relative flex min-w-0 flex-1 items-start gap-3 transition-colors motion-reduce:transition-none pointer-coarse:min-h-11",
         rowClassName,
         tone ? TONE_SURFACE[tone] : "hover:bg-raised/60",
       )}

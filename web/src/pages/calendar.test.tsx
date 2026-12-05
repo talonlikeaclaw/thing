@@ -58,6 +58,8 @@ const choreType = {
 
 const today = todayIn("UTC");
 const month = monthOf(today);
+/** A day this month that is never the real today, even across the UTC date line. */
+const notToday = today.endsWith("-05") ? `${month}-06` : `${month}-05`;
 const monday = weekStart(today);
 const week = weekDays(monday);
 const daysThisMonth = new Date(
@@ -254,20 +256,20 @@ describe("CalendarPage — month", () => {
 
   it("lists the day's note, its outstanding rows and the write action", async () => {
     stubCalendar({
-      notes: [note(`${month}-05`, "n1")],
+      notes: [note(notToday, "n1")],
       due: [
         {
-          ...dueRow(`${month}-05`),
+          ...dueRow(notToday),
           status: "overdue",
           days_until_due: -2,
         },
       ],
     });
     renderCalendar();
-    await screen.findByRole("link", { name: `Note: ${month}-05` });
-    fireEvent.click(screen.getByRole("button", { name: `Records on ${formatDay(`${month}-05`)}` }));
+    await screen.findByRole("link", { name: `Note: ${notToday}` });
+    fireEvent.click(screen.getByRole("button", { name: `Records on ${formatDay(notToday)}` }));
     const panel = await screen.findByRole("dialog", { name: /Records on/ });
-    expect(within(panel).getByRole("link", { name: `Note: ${month}-05` })).toHaveAttribute(
+    expect(within(panel).getByRole("link", { name: `Note: ${notToday}` })).toHaveAttribute(
       "href",
       "/s/s1/o/n1",
     );
