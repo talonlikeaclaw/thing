@@ -970,7 +970,9 @@ export function TypeTable({
         on the card's bottom edge.
       */}
       <div className="glass mt-2 rounded-card-lg px-3 py-3 sm:px-4">
-        <div className="rounded-[16px] bg-inset p-2">
+        {/* The tray's radius is the pill control's half-height plus its p-2
+            gutter, so the inset band stays one width around the corners. */}
+        <div className="rounded-[calc(var(--control-standard)/2+var(--space-2))] pointer-coarse:rounded-[30px] max-sm:rounded-[30px] bg-inset p-2">
           <div className="flex flex-col gap-[var(--space-2)] sm:flex-row sm:items-center">
             <div className="min-w-0 sm:flex-1">{searchNode}</div>
             <div className="grid grid-cols-2 gap-[var(--space-2)] sm:flex sm:shrink-0 sm:items-center">

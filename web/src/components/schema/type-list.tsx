@@ -67,7 +67,7 @@ export function TypeList({
       {types.length === 0 ? (
         <EmptyState inline sentence="No types yet. A type is a table; its properties are columns and its records are rows." />
       ) : (
-        <div className="mt-2 rounded-[16px] bg-inset p-2">
+        <div className="mt-2 rounded-[20px] bg-inset p-2">
           <SearchRow
             value={query}
             onChange={setQuery}

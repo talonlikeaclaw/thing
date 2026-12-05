@@ -158,7 +158,7 @@ function MemberList({
   return (
     <section aria-labelledby="members" className="mt-8 rounded-card-lg border border-line bg-surface p-5 sm:p-6">
       <SectionRule id="members" title="Members" count={detail.members.length} />
-      <ul className="mt-3 grid grid-cols-1 gap-1.5 rounded-[16px] bg-inset p-2">
+      <ul className="mt-3 grid grid-cols-1 gap-1.5 rounded-[20px] bg-inset p-2">
         {detail.members.map((member) => {
           const self = member.user === currentUser;
           const saving = setMember.isPending && setMember.variables?.user === member.user;
@@ -384,7 +384,7 @@ function InviteList({
       {invites.length === 0 ? (
         empty ? <EmptyState inline sentence={empty} /> : null
       ) : (
-        <ul className="mt-3 grid grid-cols-1 gap-1.5 rounded-[16px] bg-inset p-2">
+        <ul className="mt-3 grid grid-cols-1 gap-1.5 rounded-[20px] bg-inset p-2">
           {invites.map((invite) => (
             <InviteRow
               key={invite.code}

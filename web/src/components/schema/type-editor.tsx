@@ -373,7 +373,7 @@ export function TypeEditorForm({
                   <h4 className="label">Generated</h4>
                   <span className="label tnum">{implicit.length}</span>
                 </div>
-                <ul className="mt-1 grid gap-1 rounded-[12px] bg-inset p-2">
+                <ul className="mt-1 grid gap-1 rounded-[18px] bg-inset p-2">
                   {implicit.map((property) => (
                     <li
                       key={property.key}
@@ -485,7 +485,7 @@ export function TypeEditorForm({
         {type.properties.length === 0 ? (
           <EmptyState inline sentence="This type has no properties yet. Add one to give its records a field." />
         ) : (
-          <ul className="mt-2 grid gap-1.5 rounded-[16px] bg-inset p-2">
+          <ul className="mt-2 grid gap-1.5 rounded-[20px] bg-inset p-2">
             {type.properties.map((member) => {
               const property = propertyOf(member.key);
               const rules = [

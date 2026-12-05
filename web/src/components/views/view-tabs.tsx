@@ -505,7 +505,7 @@ export function ViewTabs({
         >
           <form
             id={createFormId}
-            className="grid gap-2 rounded-[16px] bg-inset p-2"
+            className="grid gap-2 rounded-[20px] bg-inset p-2"
             onSubmit={submit}
             aria-label="New view"
           >

@@ -180,7 +180,7 @@ export function SpaceListPage() {
             exists.
           </p>
         ) : (
-          <ul className="mt-2 grid gap-1.5 rounded-[16px] bg-inset p-2">
+          <ul className="mt-2 grid gap-1.5 rounded-[20px] bg-inset p-2">
             {sorted.map((space) => (
               <SpaceRow key={space.id} space={space} />
             ))}

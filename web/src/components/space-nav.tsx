@@ -682,7 +682,7 @@ function SpaceSwitcher({
           </select>
         </div>
       ) : (
-        <div className="mt-2 rounded-[16px] bg-inset p-2">
+        <div className="mt-2 rounded-[26px] pointer-coarse:rounded-[30px] bg-inset p-2">
           <select
             id={id}
             className="glass h-9 w-full rounded-full px-3 text-[14px] text-ink transition-colors hover:bg-raised/70 focus:border-accent pointer-coarse:h-11 pointer-coarse:text-[16px]"
@@ -753,7 +753,7 @@ export function TypesList({
           className={cn(
             folded
               ? "flex flex-col gap-1"
-              : "mt-2 grid grid-cols-[minmax(0,1fr)] gap-1.5 rounded-[16px] bg-inset p-2",
+              : "mt-2 grid grid-cols-[minmax(0,1fr)] gap-1.5 rounded-[26px] pointer-coarse:rounded-[30px] bg-inset p-2",
           )}
         >
           {types.map((type) => {
@@ -859,7 +859,7 @@ function NavLinks({
         className={cn(
           folded
             ? "flex flex-col gap-1"
-            : "mt-2 grid grid-cols-[minmax(0,1fr)] gap-1.5 rounded-[16px] bg-inset p-2",
+            : "mt-2 grid grid-cols-[minmax(0,1fr)] gap-1.5 rounded-[26px] pointer-coarse:rounded-[30px] bg-inset p-2",
         )}
       >
         <li

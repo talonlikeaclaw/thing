@@ -204,7 +204,7 @@ function Bucket({
         <h2 className="text-[17px] font-medium">{title}</h2>
         <span className="label tnum">{rows.length}</span>
       </div>
-      <ul className="mt-2 grid gap-1.5 rounded-[16px] bg-inset p-2">
+      <ul className="mt-2 grid gap-1.5 rounded-[20px] bg-inset p-2">
         {rows.map((row) => (
           <AgendaEntry
             key={row.id}

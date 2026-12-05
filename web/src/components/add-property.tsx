@@ -522,7 +522,7 @@ export function AddPropertyDialog({
                 </TabButton>
               </div>
 
-              <div className="mt-3 rounded-[16px] bg-inset p-2">
+              <div className="mt-3 rounded-[20px] bg-inset p-2">
               {mode === "existing" ? (
                 available.length > 0 ? (
                   <div>
@@ -750,7 +750,7 @@ export function AddPropertyDialog({
               {columnView && view ? (
                 <section className="mt-4">
                   <h3 className="label">This view</h3>
-                  <div className="mt-2 rounded-[16px] bg-inset p-2">
+                  <div className="mt-2 rounded-[20px] bg-inset p-2">
                     <div className="rounded-[12px] bg-surface px-3 py-3">
                       <label className="flex min-h-10 items-center gap-2 text-[13px] text-ink pointer-coarse:min-h-11">
                         <input
@@ -775,7 +775,7 @@ export function AddPropertyDialog({
               {membershipProperty ? (
                 <section className="mt-4">
                   <h3 className="label">On this type</h3>
-                  <div className="mt-2 rounded-[16px] bg-inset p-2">
+                  <div className="mt-2 rounded-[20px] bg-inset p-2">
                     <div className="rounded-[12px] bg-surface px-3 py-3">
                       <MembershipDefault
                         key={`${mode}:${draft.kind}:${format}`}

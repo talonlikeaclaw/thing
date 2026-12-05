@@ -122,7 +122,10 @@ export function PageHeader({
             {hasChips ? (
               <div
                 className={cn(
-                  "flex min-w-0 flex-wrap items-center gap-[var(--space-2)] rounded-[16px] bg-inset p-2 max-sm:order-2 max-sm:w-full sm:order-1",
+                  // A pill child's radius is half its height; adding the p-2
+                  // gutter keeps the inset band the same width at the corners
+                  // as along the edges.
+                  "flex min-w-0 flex-wrap items-center gap-[var(--space-2)] rounded-[calc(var(--control-standard)/2+var(--space-2))] pointer-coarse:rounded-[30px] max-sm:rounded-[30px] bg-inset p-2 max-sm:order-2 max-sm:w-full sm:order-1",
                   controlsClassName,
                 )}
               >
@@ -298,7 +301,7 @@ export function Group({ title, hint, id, children, className }: GroupProps) {
       {hint ? (
         <p className="mt-1 max-w-[52ch] text-data leading-[1.5] text-muted">{hint}</p>
       ) : null}
-      <div className="mt-2 grid gap-1.5 rounded-[16px] bg-inset p-2">{children}</div>
+      <div className="mt-2 grid gap-1.5 rounded-[20px] bg-inset p-2">{children}</div>
     </section>
   );
 }

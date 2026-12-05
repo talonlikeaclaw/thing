@@ -471,7 +471,7 @@ export function CommandPalette({
               role="listbox"
               aria-label="Results"
               aria-busy={searching || undefined}
-              className="mx-[var(--space-3)] my-2 min-h-0 flex-1 overflow-y-auto overscroll-contain rounded-[16px] bg-inset p-2"
+              className="mx-[var(--space-3)] my-2 min-h-0 flex-1 overflow-y-auto overscroll-contain rounded-[22px] bg-inset p-2"
             >
               {search.isError ? (
                 <div className="px-3 py-2">

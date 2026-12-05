@@ -286,7 +286,7 @@ export function ColumnPanel({
   return (
     <section
       aria-label="Columns"
-      className="columns-table rounded-[16px] bg-inset p-2"
+      className="columns-table rounded-[20px] bg-inset p-2"
       data-summary={summarising ? "on" : "off"}
     >
       <SearchRow

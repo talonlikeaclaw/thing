@@ -65,7 +65,7 @@ export function ShortcutSheet({ open, onOpenChange, shortcuts }: ShortcutSheetPr
             </SheetHeader>
 
             <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-[var(--space-4)] pt-[var(--space-3)] pb-[max(0.75rem,env(safe-area-inset-bottom))]">
-              <dl className="grid gap-1.5 rounded-[16px] bg-inset p-2">
+              <dl className="grid gap-1.5 rounded-[20px] bg-inset p-2">
                 {shortcuts.map((shortcut) => (
                   <div
                     key={shortcut.id}

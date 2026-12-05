@@ -430,7 +430,7 @@ function AppFrame({ spaceId }: { spaceId: string | undefined }) {
                       <Menu.Portal>
                         <Menu.Positioner sideOffset={6} align="end" className="z-50">
                           <Menu.Popup className="glass-strong min-w-[15rem] rounded-card p-2 text-[13px] text-ink outline-none">
-                            <div className="grid gap-0.5 rounded-[12px] bg-inset p-1">
+                            <div className="grid gap-0.5 rounded-[14px] bg-inset p-1">
                               <Menu.LinkItem
                                 render={<Link to="/settings" />}
                                 closeOnClick

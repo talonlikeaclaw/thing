@@ -384,7 +384,7 @@ function TrashList({
             </div>
           ) : null}
 
-          <ul className="mt-4 grid gap-1.5 rounded-[16px] bg-inset p-2">
+          <ul className="mt-4 grid gap-1.5 rounded-[20px] bg-inset p-2">
             {items.map((item) => {
               const isConfirming = confirming === item.id;
               const isPending = pending.has(item.id);

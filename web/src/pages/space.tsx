@@ -135,7 +135,7 @@ export function SpacePage() {
           {typeList.length === 0 ? (
             <Onboarding spaceId={detail.id} canEdit={canEdit} />
           ) : (
-            <ul className="mt-2 grid gap-1.5 rounded-[16px] bg-inset p-2">
+            <ul className="mt-2 grid gap-1.5 rounded-[20px] bg-inset p-2">
               {typeList.map((type) => (
                 <TypeRow key={type.key} spaceId={detail.id} type={type} />
               ))}
@@ -178,7 +178,7 @@ export function SpacePage() {
                 <InlineError error={activity.error} onRetry={() => void activity.refetch()} />
               </div>
             ) : (
-              <ul className="mt-2 grid gap-1.5 rounded-[16px] bg-inset p-2">
+              <ul className="mt-2 grid gap-1.5 rounded-[20px] bg-inset p-2">
                 {shown.map((entry) => (
                   <li key={entry.id} className="rounded-[12px] bg-surface">
                     <Link
@@ -258,7 +258,7 @@ function OverviewNav({
   destinations: NavLink[];
 }) {
   return (
-    <div className="rounded-[16px] bg-inset p-2">
+    <div className="rounded-[28px] pointer-coarse:rounded-[30px] bg-inset p-2">
       <div className="flex flex-wrap gap-1.5">
         {destinations.map((key) => {
           const item = NAV_DESTINATIONS[key];
@@ -363,7 +363,7 @@ function TypeRow({ spaceId, type }: { spaceId: string; type: TypeSummary }) {
 
 function Onboarding({ spaceId, canEdit }: { spaceId: string; canEdit: boolean }) {
   return (
-    <div className="mt-2 rounded-[16px] bg-inset p-2">
+    <div className="mt-2 rounded-[20px] bg-inset p-2">
       <div className="grid gap-2 rounded-[12px] bg-surface px-3 py-3">
         <h3 className="text-[17px] font-medium">Start with a type</h3>
         <p className="max-w-[58ch] text-[13px] text-muted">

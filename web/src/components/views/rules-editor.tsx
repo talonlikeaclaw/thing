@@ -61,7 +61,7 @@ export function RulesEditor({
       ) : null}
 
       {rules.length > 0 ? (
-        <div className="grid gap-1.5 rounded-[16px] bg-inset p-2">
+        <div className="grid gap-1.5 rounded-[20px] bg-inset p-2">
           {rules.map((rule, index) => (
             <section
               key={index}

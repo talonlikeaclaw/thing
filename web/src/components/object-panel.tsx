@@ -287,7 +287,7 @@ function RecordOverflow({
           className="z-50"
         >
           <Popover.Popup className="min-w-[11rem] glass-strong rounded-card p-2">
-            <div className="grid gap-0.5 rounded-[12px] bg-inset p-1">
+            <div className="grid gap-0.5 rounded-[14px] bg-inset p-1">
             {revertLabel ? (
               <Popover.Close className={RECORD_MENU_ITEM} onClick={onRevert}>
                 <Undo2 aria-hidden size={14} />

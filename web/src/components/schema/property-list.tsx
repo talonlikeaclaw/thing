@@ -99,7 +99,7 @@ export function PropertyList({
       {properties.length === 0 ? (
         <EmptyState inline sentence="No properties yet. A property is a column definition the whole space can use." />
       ) : (
-        <div className="mt-2 rounded-[16px] bg-inset p-2">
+        <div className="mt-2 rounded-[20px] bg-inset p-2">
           <SearchRow
             value={query}
             onChange={setQuery}

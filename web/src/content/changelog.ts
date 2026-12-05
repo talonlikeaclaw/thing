@@ -444,6 +444,10 @@ export const CHANGELOG: ChangelogEntry[] = [
             body: "The record's action menu and the account menu put their items in a recessed tray.",
           },
           {
+            lead: "Even inset trays",
+            body: "Every recessed tray now follows the corner radius of the rows or buttons it holds, so its inset border stays the same width at the corners as along the edges.",
+          },
+          {
             lead: "Schedule state seal",
             body: "The record's schedule state is a pill tinted for overdue and due-today pressure.",
           },

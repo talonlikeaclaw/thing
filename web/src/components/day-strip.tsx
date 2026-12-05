@@ -91,7 +91,7 @@ export function DayStrip({ spaceId, day, today }: DayRailProps) {
         <p className="display text-title">{longDayLabel(day)}</p>
         <p className="label tnum">{day}</p>
       </div>
-      <div className="mt-3 rounded-[16px] bg-inset p-2">
+      <div className="mt-3 rounded-[26px] pointer-coarse:rounded-[30px] bg-inset p-2">
         <DayRail spaceId={spaceId} day={day} today={today} />
       </div>
     </header>

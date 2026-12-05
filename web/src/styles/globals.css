@@ -478,6 +478,13 @@
   }
 
   /*
+   * The inset tray rule. A recessed tray's radius is the corner radius of the
+   * row or pill it holds plus the tray's padding (p-2 = 8px), so the band stays
+   * one width through the corners: 20px for a 12px row, 26px for a 36px pill,
+   * 28px for a 40px pill, and 30px when a coarse pointer grows that pill.
+   */
+
+  /*
    * The two glass materials. `glass` is the resting chrome — nav, header,
    * toolbar, floating action bar; `glass-strong` is a surface that must stay
    * readable over any content — sheets, the palette, menus, toasts. Both carry

@@ -514,7 +514,7 @@ export function PropertyEditorForm({
         ) : usage.types.length === 0 ? (
           <p className="mt-2 text-[13px] text-muted">No type carries this property.</p>
         ) : (
-          <ul className="mt-2 grid gap-1.5 rounded-[16px] bg-inset p-2">
+          <ul className="mt-2 grid gap-1.5 rounded-[20px] bg-inset p-2">
             {usage.types.map((owner) => (
               <li
                 key={owner.key}

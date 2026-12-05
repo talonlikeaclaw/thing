@@ -175,7 +175,7 @@ export function SettingsPage() {
           count={update.isPending ? "saving" : undefined}
         />
         {owner ? (
-          <form className="mt-2 grid gap-1.5 rounded-[16px] bg-inset p-2" onSubmit={onSave}>
+          <form className="mt-2 grid gap-1.5 rounded-[20px] bg-inset p-2" onSubmit={onSave}>
             <FieldRow label="Icon" htmlFor="space-icon">
               <div>
                 <IconPicker
@@ -272,7 +272,7 @@ export function SettingsPage() {
           </div>
         )}
 
-        <div className="mt-2 rounded-[16px] bg-inset p-2">
+        <div className="mt-2 rounded-[20px] bg-inset p-2">
           <FieldRow label="Types & properties">
             <Link
               to={`/s/${detail.id}/schema`}

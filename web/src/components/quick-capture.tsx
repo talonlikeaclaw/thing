@@ -721,7 +721,7 @@ function QuickCaptureDialog({
                             </span>
                           </button>
                           {otherOpen ? (
-                            <div id="capture-other-fields-body" className="mt-2 grid gap-1.5 rounded-[12px] bg-inset p-2">
+                            <div id="capture-other-fields-body" className="mt-2 grid gap-1.5 rounded-[18px] bg-inset p-2">
                               {optional.map((property) => (
                                 <div
                                   key={`${property.key}:${epoch}`}

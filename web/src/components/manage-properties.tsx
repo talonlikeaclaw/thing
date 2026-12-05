@@ -166,7 +166,7 @@ export function ManageProperties({
                   here; the definition itself stays in the space library.
                 </p>
 
-                <div className="mt-3 rounded-[16px] bg-inset p-2">
+                <div className="mt-3 rounded-[20px] bg-inset p-2">
                   <SearchRow
                     value={query}
                     onChange={setQuery}

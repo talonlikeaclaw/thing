@@ -50,7 +50,7 @@ export function DayWork({
       aria-label={label}
       className={cn(
         "min-w-0",
-        framed && "rounded-[12px] border border-line bg-inset/40 p-1",
+        framed && "rounded-[14px] border border-line bg-inset/40 p-1",
         className,
       )}
     >

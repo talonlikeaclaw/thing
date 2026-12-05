@@ -65,7 +65,7 @@ export function SortBar({ columns, sorts, onChange, id }: SortBarProps) {
       {sorts.length === 0 ? (
         <p className="text-[13px] text-muted">Nothing is sorted; the records keep their saved order.</p>
       ) : (
-        <ol className="mt-2 grid gap-1.5 rounded-[16px] bg-inset p-2">
+        <ol className="mt-2 grid gap-1.5 rounded-[20px] bg-inset p-2">
           {sorts.map((sort, index) => {
             const column = columns.find((candidate) => candidate.key === sort.property);
             const name = column?.label ?? sort.property;

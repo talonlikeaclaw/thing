@@ -271,7 +271,7 @@ export function DataPanel({ spaceId, type, canEdit, onImported }: DataPanelProps
           {result !== undefined && result.preview.length > 0 ? (
             <div>
               <span className="label">First valid rows</span>
-              <ul className="mt-1 grid gap-1 rounded-[12px] bg-inset p-2">
+              <ul className="mt-1 grid gap-1 rounded-[18px] bg-inset p-2">
                 {result.preview.slice(0, SHOWN_PREVIEW_ROWS).map((row) => {
                   const values = Object.entries(row.values).filter(
                     ([, value]) => value !== null && value !== "" && value !== undefined,
@@ -300,7 +300,7 @@ export function DataPanel({ spaceId, type, canEdit, onImported }: DataPanelProps
           {problems.length > 0 ? (
             <div>
               <span className="label">Problems</span>
-              <ul className="mt-1 grid gap-1 rounded-[12px] bg-inset p-2">
+              <ul className="mt-1 grid gap-1 rounded-[18px] bg-inset p-2">
                 {problems.slice(0, SHOWN_PROBLEMS).map((problem, index) => (
                   <li
                     key={`${problem.row ?? 0}-${problem.field ?? "csv"}-${index}`}
