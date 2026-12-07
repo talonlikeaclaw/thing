@@ -899,7 +899,7 @@ function NavLinks({
                 folded
                   ? "justify-center"
                   : cn(
-                      "rounded-full pr-1 transition-colors",
+                      "rounded-full transition-colors",
                       active ? "bg-accent-wash" : "",
                     ),
               )}

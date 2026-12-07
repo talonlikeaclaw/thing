@@ -1100,10 +1100,11 @@ describe("a grouped table", () => {
 
     const study = screen.getByRole("columnheader", { name: /Study/ });
     expect(study).toHaveTextContent("Study");
-    // A sideways swipe keeps the section label at the leading edge.
-    const label = study.querySelector(".sticky");
-    expect(label).not.toBeNull();
-    expect((label as HTMLElement).style.left).not.toBe("");
+    // A sideways swipe keeps the section plate at the leading edge.
+    const plate = study.querySelector(".sticky");
+    expect(plate).not.toBeNull();
+    expect(plate).toHaveClass("left-0");
+    expect(plate).toHaveTextContent("Study");
     expect(screen.getByRole("columnheader", { name: /Kitchen/ })).toHaveTextContent(
       "Kitchen",
     );

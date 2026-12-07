@@ -92,6 +92,38 @@ export const CHANGELOG: ChangelogEntry[] = [
             body: "A table can freeze up to three property columns beside the title while the rest scroll sideways.",
           },
           {
+            lead: "Row pills",
+            body: "Every table row, the header, the section headings and the summary sit as rounded, bordered pills separated by 6px gaps inside a padded tray in one matte card; a section heading spans the visible width, so no scroll position leaves a square-cut band.",
+          },
+          {
+            lead: "Alternating columns",
+            body: "Inside a row, every other column takes a subtle darker step, and the header labels and summary cells take the same step over their band, so the eye keeps its place across a wide screen on desktop and phone.",
+          },
+          {
+            lead: "Header and summary inset",
+            body: "The header and summary text now sits a hair in from the column rule.",
+          },
+          {
+            lead: "One corner through the frame",
+            body: "The table card and its tray follow the header pill's corner plus their insets, so the border keeps one width through the top corners on desktop and phone.",
+          },
+          {
+            lead: "Centered header titles",
+            body: "Every header title centers in its cell, so a long label that wraps no longer leaves the other column titles off-center.",
+          },
+          {
+            lead: "Phone table edges",
+            body: "On a phone, the pinned title, action and summary rails cover the columns sliding under them, so no other column shows through their rounded corners.",
+          },
+          {
+            lead: "Wider view on a phone",
+            body: "A phone's title column gives a little width back, so the first property column shows more before the table scrolls.",
+          },
+          {
+            lead: "Summary strip alignment",
+            body: "The summary strip's title count sits under the column label and centers vertically with the other summaries.",
+          },
+          {
             lead: "Pivot view",
             body: "A Pivot view crosses two select properties, one down the rows and one across the columns, in each property's saved option order.",
           },

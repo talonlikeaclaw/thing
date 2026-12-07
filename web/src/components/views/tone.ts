@@ -10,16 +10,6 @@ export const TONE_GROUND: Record<Tone, string> = {
   danger: "bg-[color-mix(in_srgb,var(--color-danger)_10%,var(--color-surface))]",
 };
 
-/** The rail's 3 px seam, painted from a tinted row's opaque ground. */
-export const TONE_SEAM: Record<Tone, string> = {
-  accent:
-    "after:bg-[color-mix(in_srgb,var(--color-accent)_9%,var(--color-surface))]",
-  warning:
-    "after:bg-[color-mix(in_srgb,var(--color-warning)_11%,var(--color-surface))]",
-  danger:
-    "after:bg-[color-mix(in_srgb,var(--color-danger)_10%,var(--color-surface))]",
-};
-
 /** The same ground a step brighter, for a tinted row under the pointer. */
 export const TONE_GROUND_HOVER: Record<Tone, string> = {
   accent: "hover:bg-[color-mix(in_srgb,var(--color-accent)_13%,var(--color-surface))]!",

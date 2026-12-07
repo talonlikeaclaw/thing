@@ -59,8 +59,8 @@ describe("saved widths", () => {
   });
 
   it("widens a phone column to keep its longest header word whole", () => {
-    expect(headerMinimum("Related plants", { format: true, calculated: true })).toBe(108);
-    expect(headerMinimum("Replacement", { format: true })).toBe(123);
+    expect(headerMinimum("Related plants", { format: true, calculated: true })).toBe(112);
+    expect(headerMinimum("Replacement", { format: true })).toBe(127);
     expect(headerMinimum("Price", { format: true })).toBeLessThan(COMPACT_COLUMN_WIDTH);
     expect(
       savedWidths(table, ["title", "room", "due_date"], true, {

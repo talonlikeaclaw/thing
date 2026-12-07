@@ -581,12 +581,22 @@ The doors share every other page's frame and word, and `Filter` keeps a hidden s
 count so opening its own panel never changes the anchor under the pointer. Both cards scroll
 with the page and never park over the ledger's own column labels. Every one of those actions
 prints its word at every width: no type-page control shrinks to a bare icon, because an
-icon a first-time reader has to guess is a control they do not use. The table itself lives in a 20px matte card with one border. It has two fills and
-no third: a raised band for the whole header row — Title and the checkbox cell included —
-and the card's surface for every body cell, the checkbox column and both action rails
-included. A pinned column keeps its rule and never changes fill to prove it is pinned.
-The band is a lid over the card, not a second surface; the selection and hover washes
-overlay both band and body. A header names its property in the ledger's mono label voice,
+icon a first-time reader has to guess is a control they do not use. The table lives in a 20px
+matte surface card with one border and an 8px frame; the frame holds an 11px inset tray, concentric with the card's inner edge, whose
+6px gutter carries the pills, so their rounded ends clear the card's radius on every side. The
+tray's body is a stack of row pills, each a surface fill with a hairline border, fully rounded
+ends and a 6px gap from its neighbours, so every record reads as its own line the way a nav link
+does. The header row, the section
+headings and the summary footer are pills on the same tray — raised for the header and headings,
+surface for the summary — with the same 6px gap and rounded ends as the records. The header's data columns take the same alternation one step above the surface — raised, then a step toward the inset — while its checkbox, add-property door, tail and action rail stay raised whole; the summary's data columns alternate the same way. Header and summary text sits a hair in from the column rule. A section heading spans the viewport rather than the table, sticking to the leading edge so both of its ends sit on the visible edges at every sideways scroll. The pinned rail
+paints its cap on an opaque inset layer, so the columns sliding beneath it never show at the
+rounded end. Inside a pill
+the data columns alternate between the card's surface and one step toward the inset, keyed to the
+data columns in view order (Title is the first), so the checkbox, the add-property door, the tail
+and both action rails never shift a band. A pinned column keeps its band and its rule and never
+changes fill to prove it is pinned. The hover wash is one ground across the row, and selection,
+the marked rectangle and a rule's tone replace the pill's ground rather than tint over it. A header names
+its property in the ledger's mono label voice,
 starts at the band's top edge on every column, and may wrap onto up to three lines when the
 column is narrow, so shrinking a numeric column never costs the name; a name wraps only
 between words, and on a phone its column widens to the longest word rather than splitting

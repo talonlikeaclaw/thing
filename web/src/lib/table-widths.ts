@@ -6,18 +6,20 @@ export const DRAG_THRESHOLD = 3;
 
 /**
  * Phone widths. A phone paints these regardless of the view's saved desktop
- * widths: 168 shows a whole short record name beside the editor rail without
- * spending the next column's width, and 104 is the floor where a 12 px mono
- * value shows six characters. A header whose longest word needs more widens
- * its column through `headerMinimum`, so no name splits inside a word.
+ * widths: 152 fits a short record name beside the title, leaves more of the
+ * first property visible, and 104 is the floor where a 12 px mono value shows
+ * six characters. A header whose longest word needs more widens its column
+ * through `headerMinimum`, so no name splits inside a word.
  */
-export const COMPACT_TITLE_WIDTH = 168;
+export const COMPACT_TITLE_WIDTH = 152;
 export const COMPACT_COLUMN_WIDTH = 104;
 
 /** One character's advance in the header's mono label size and tracking. */
 export const HEADER_LABEL_ADVANCE = 7.6;
 /** The header cell's right padding; the format words must clear it. */
 export const HEADER_RIGHT_PADDING = 8;
+/** The header cell's leading inset; the sort glyph never touches the rule. */
+export const HEADER_LEFT_PADDING = 4;
 /** The sort arrow, a format glyph and the gaps that separate them from a name. */
 const HEADER_SORT_ADVANCE = 11;
 const HEADER_GLYPH_ADVANCE = 11;
@@ -45,6 +47,7 @@ export function headerMinimum(
   const gaps = format ? HEADER_GAP * 2 : HEADER_GAP;
   return (
     Math.ceil(longest * HEADER_LABEL_ADVANCE) +
+    HEADER_LEFT_PADDING +
     HEADER_RIGHT_PADDING +
     gaps +
     glyphs +

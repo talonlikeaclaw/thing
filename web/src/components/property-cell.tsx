@@ -387,7 +387,7 @@ export function TitleCell({
       disabled={!canEdit}
       aria-label={`Edit title for “${title}”, currently “${title}”`}
       className={cn(
-        "flex min-h-8 w-full items-center rounded-[8px] px-1.5 py-1 text-left text-[14px] font-medium transition-colors",
+        "relative flex min-h-8 w-full items-center rounded-[8px] px-1.5 py-1 text-left text-[14px] font-medium transition-colors",
         canEdit ? "hover:bg-raised" : "cursor-default",
         "pointer-coarse:min-h-11",
       )}

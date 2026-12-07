@@ -45,8 +45,6 @@ import { useToast } from "@/components/ui/toast";
 import {
   TONE_GROUND,
   TONE_GROUND_HOVER,
-  TONE_SEAM,
-  TONE_SURFACE,
 } from "@/components/views/tone";
 import { summarizeColumn } from "@/lib/aggregate";
 import { cn } from "@/lib/cn";
@@ -76,6 +74,7 @@ import {
   dragMoved,
   dragWidth,
   HEADER_LABEL_ADVANCE,
+  HEADER_LEFT_PADDING,
   HEADER_RIGHT_PADDING,
   headerMinimum,
   savedWidths,
@@ -83,12 +82,37 @@ import {
 } from "@/lib/table-widths";
 import { clampWidth, groupRows, pinnedColumns, rowTone } from "@/lib/views";
 
+/** The title column's content inset, matching the header's `pl-3`. */
+const TITLE_LEFT_INSET = 12;
+
 /** Vertical padding per density; `regular` is the table's pre-existing line. */
 const TABLE_ROW_HEIGHT: Record<RowHeight, string> = {
   compact: "py-0.5",
   regular: "py-1",
   relaxed: "py-2.5",
 };
+
+/**
+ * The second body-column ground: the pill's surface stepped toward the inset
+ * tray. Alternating data columns use it; the header and footer bands stay whole
+ * so they still read as the table's two lids.
+ */
+const COLUMN_BAND =
+  "bg-[color-mix(in_oklch,var(--color-surface)_55%,var(--color-inset))]";
+/** Data columns alternate between the pill's surface and that recessed step. */
+const columnGround = (index: number) =>
+  index % 2 === 0 ? "bg-surface" : COLUMN_BAND;
+
+/**
+ * The header's zebra step: the same alternation on the raised band, so a
+ * header column sits directly over its records without leaving the raised
+ * lid's tone family.
+ */
+const HEADER_BAND =
+  "bg-[color-mix(in_oklch,var(--color-raised)_55%,var(--color-inset))]";
+/** Header data columns alternate between raised and that recessed step. */
+const headerGround = (index: number) =>
+  index % 2 === 0 ? "bg-raised" : HEADER_BAND;
 
 const OPEN_WIDTH_FINE = 134;
 const OPEN_WIDTH_COARSE = 182;
@@ -236,7 +260,10 @@ export function TableView({
     if (!port) {
       return;
     }
-    const measure = () => setAvailable(port.clientWidth);
+    const measure = () => {
+      port.style.setProperty("--table-port", `${port.clientWidth}px`);
+      setAvailable(port.clientWidth);
+    };
     measure();
     const observer = new ResizeObserver(measure);
     observer.observe(port);
@@ -309,19 +336,11 @@ export function TableView({
   const verb = completeLabel(type.schedule_labels);
 
   // The rail and the pinned title share the viewport edge on the rail's side.
-  const railEdge = railBefore ? "left-0 border-r" : "right-0 border-l";
-  // A collapsed border lives in the table's paint layer, not the sticky cell's,
-  // so the sub-pixel strip where a leading rail meets the next column can be
-  // left unpainted — page background, or the columns sliding underneath, show
-  // through it while the table scrolls. Paint that strip from the rail, the
-  // higher of the two sticky cells: a 3 px band of the rail's background that
-  // covers its last 2 px and 1 px past its edge, tinted raised on a selected
-  // row. The header keeps its collapsed divider, which is painted.
-  const railSeam = railBefore
-    ? "after:pointer-events-none after:absolute after:inset-y-0 after:-right-[2px] after:w-[3px] after:content-['']"
-    : null;
-  // Every body cell is the card's surface, so the rail's seam paints it too.
-  const railSeamTone = railBefore ? "after:bg-surface" : null;
+  // No seam rule: a record reads as one pill, and the rail's own ground marks
+  // the control zone while its sticky offset parks it at the thumb edge.
+  const railEdge = railBefore ? "left-0" : "right-0";
+  /** The pill end the rail paints: its cap and the one outer border. */
+  const railEnd = railBefore ? "rounded-l-full border-l" : "rounded-r-full border-r";
   // A pinned cell must stay opaque: a translucent wash would let the columns
   // sliding underneath show through. Hover and selected paint the wash over the
   // cell's own ground instead of replacing it with alpha.
@@ -334,9 +353,6 @@ export function TableView({
   const activeRing = coarse ? null : "shadow-[inset_0_0_0_2px_var(--color-accent)]";
   /** The moving corner of a range is thinner than the anchor it grew from. */
   const rangeRing = coarse ? null : "shadow-[inset_0_0_0_1px_var(--color-accent)]";
-  const railSeamToneSelected = railBefore
-    ? "after:bg-[color-mix(in_srgb,var(--color-accent)_12%,var(--color-surface))]"
-    : null;
   const railHeaderClass = cn("sticky z-30 rule p-0", railEdge);
   // A coarse pointer never trades a finger-sized target for a shorter line.
   const density = view.row_height ?? "regular";
@@ -362,7 +378,14 @@ export function TableView({
   const pinnedBand = pinnedCursor - (pinnedOffset + columnWidth(TITLE_COLUMN_KEY));
   const titleCol = selectOffset;
   const actionCol = selectOffset + propertyKeys.length + 1;
+  // The compact table has no selection rail, so the title is the first pill.
+  // It needs the same opaque cover and rounded fill the select and action
+  // rails use, or sideways scrolling shows through its rounded corners.
+  const firstIsTitle = !railBefore && !showSelect;
   const colCount = actionCol + 1;
+  // The heading spans every visual column: the grid count plus the trailing
+  // tail and the optional add-property door.
+  const columnSpan = colCount + 1 + (showAddColumn ? 1 : 0);
   const lastDataCol = titleCol + gridColumns.length - 1;
   // One section per lane, or one unnamed section when the view is ungrouped.
   // `headersBefore` keeps the data rows' aria positions true past the headers.
@@ -418,7 +441,7 @@ export function TableView({
       return;
     }
     const update = () =>
-      setMoreRight(port.scrollLeft + port.clientWidth < port.scrollWidth - 2);
+      setMoreRight(port.scrollLeft + port.clientWidth < tableWidth - 2);
     update();
     const observer = new ResizeObserver(update);
     observer.observe(port);
@@ -430,7 +453,7 @@ export function TableView({
       observer.disconnect();
       window.removeEventListener("resize", update);
     };
-  }, []);
+  }, [tableWidth]);
 
   useEffect(() => {
     // A new page, filter, sort, search or view is a new grid: neither corner of
@@ -477,9 +500,10 @@ export function TableView({
     const keep = keepScroll.current;
     keepScroll.current = null;
     if (keep !== null && portRef.current) {
-      portRef.current.scrollLeft = Math.max(0, keep);
+      const port = portRef.current;
+      port.scrollLeft = Math.max(0, Math.min(keep, Math.max(0, tableWidth - port.clientWidth)));
     }
-  }, [showSelect]);
+  }, [showSelect, tableWidth]);
 
   function toggleSelecting() {
     keepScroll.current = portRef.current?.scrollLeft ?? null;
@@ -871,14 +895,27 @@ export function TableView({
   // The rail header travels to whichever edge the rail occupies; the add
   // control on a phone lives there too.
   const railHeaderCell = (
-    <th scope="col" className={cn(railHeaderClass, "bg-raised")}>
+    <th
+      scope="col"
+      className={cn(railHeaderClass, "bg-inset")}
+      style={{ borderWidth: 0, borderRadius: 0 }}
+    >
+      {/* The cap is a plain layer: an opaque inset cell covers whatever slides
+          under the pinned rail, and the rounded fill sits on top of it. */}
+      <span
+        aria-hidden
+        className={cn(
+          "pointer-events-none absolute inset-0 border-y border-line bg-raised",
+          railEnd,
+        )}
+      />
       <span className="sr-only">Actions</span>
       {compact && canEdit ? (
         <button
           type="button"
           aria-label="New property"
           title="New property"
-          className="mx-auto inline-flex h-8 w-8 items-center justify-center rounded-full text-faint transition-colors hover:bg-raised hover:text-accent pointer-coarse:h-11 pointer-coarse:w-11 max-sm:h-11 max-sm:w-11"
+          className="relative mx-auto inline-flex h-8 w-8 items-center justify-center rounded-full text-faint transition-colors hover:bg-raised hover:text-accent pointer-coarse:h-11 pointer-coarse:w-11 max-sm:h-11 max-sm:w-11"
           onClick={onAddProperty}
         >
           <Plus aria-hidden size={14} />
@@ -906,7 +943,7 @@ export function TableView({
   // The footer band is opaque and pinned to the scrollport's bottom edge; the
   // bulk editor owns that edge while it is open, so the band drops the offset.
   const footerCell =
-    "py-1.5 pr-2 align-top font-mono text-[11px] tabular-nums text-muted outline-none";
+    "border-y rule py-1.5 pr-2 pl-1 align-middle font-mono text-[11px] tabular-nums text-muted outline-none";
   const footerStick = !compact && !bulkOpen ? "sticky bottom-0" : null;
   const rangeBar = rangeStats ? (
     <div
@@ -994,547 +1031,724 @@ export function TableView({
         )}
       </div>
     )}
+    {/* Both radii are the header pill's radius plus the inset each layer adds
+        (15px to the card, 6px to the tray), so the frame's border stays one
+        width through the corner. A phone header is taller, hence max-sm. */}
     <div
-      ref={portRef}
       className={cn(
-        "rounded-[20px] border border-line bg-surface",
-        compact
-          ? "mt-2 overflow-x-auto overscroll-x-contain"
-          : "mt-1 max-h-[70dvh] overflow-auto overscroll-contain",
-        bulkOpen ? "pb-[26rem] sm:pb-[14rem]" : bandOpen ? "pb-[4.5rem]" : "pb-2",
+        "rounded-[39px] border border-line bg-surface p-2",
+        compact ? "mt-2" : "mt-1",
       )}
-      onKeyDown={onGridKeyDown}
-      onFocus={() => setGridFocused(true)}
-      onBlur={(event) => {
-        if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {
-          setGridFocused(false);
-        }
-      }}
-      onScroll={(event) => {
-        setScrolled(event.currentTarget.scrollLeft > 0);
-        const el = event.currentTarget;
-        setMoreRight(el.scrollLeft + el.clientWidth < el.scrollWidth - 2);
-      }}
     >
-      <table
-        ref={gridRef}
-        role="grid"
-        aria-label={`${type.name_plural} records`}
-        aria-rowcount={
-          rows.length +
-          (lanes?.length ?? 0) +
-          (summaries.length > 0 ? 2 : 1)
-        }
-        aria-colcount={colCount}
-        aria-busy={busy}
-        aria-multiselectable={canEdit ? true : undefined}
-        className="table-fixed border-collapse text-left"
-        style={{ width: tableWidth }}
-      >
-        <colgroup>
-          {railBefore ? <col style={{ width: openWidth }} /> : null}
-          {showSelect ? <col style={{ width: SELECT_WIDTH }} /> : null}
-          <col style={{ width: columnWidth("title") }} />
-          {propertyKeys.map((key) => (
-            <col key={key} style={{ width: columnWidth(key) }} />
-          ))}
-          {showAddColumn ? <col style={{ width: ADD_PROPERTY_WIDTH }} /> : null}
-          <col style={{ width: tailWidth }} />
-          {railBefore ? null : <col style={{ width: openWidth }} />}
-        </colgroup>
-        <thead
+      <div className="overflow-hidden rounded-[30px] bg-inset px-1.5">
+        <div
+          ref={portRef}
           className={cn(
-            // The row owns a stacking context above the body's pinned cells
-            // (title and rail carry z-20): at equal z the body, later in the
-            // DOM, painted over the header while the page scrolled.
-            // The card is its own scrollport, so the header parks at its top on
-            // every width; the shell header floats above the card, not inside it.
-            "sticky top-0 z-30 bg-raised",
+            compact
+              ? "overflow-x-auto overscroll-x-contain"
+              : "max-h-[70dvh] overflow-auto overscroll-contain",
+            bulkOpen ? "pb-[26rem] sm:pb-[14rem]" : bandOpen ? "pb-[4.5rem]" : "pb-2",
           )}
+          onKeyDown={onGridKeyDown}
+          onFocus={() => setGridFocused(true)}
+          onBlur={(event) => {
+            if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {
+              setGridFocused(false);
+            }
+          }}
+          onScroll={(event) => {
+            const el = event.currentTarget;
+            // A pinned trailing rail can extend the scrollable overflow past
+            // the table itself. Stop at the table's own right edge so the
+            // pinned caps and the section bands stay on the visible edges.
+            const max = Math.max(0, tableWidth - el.clientWidth);
+            if (el.scrollLeft > max) {
+              el.scrollLeft = max;
+            }
+            setScrolled(el.scrollLeft > 0);
+            setMoreRight(el.scrollLeft + el.clientWidth < tableWidth - 2);
+          }}
         >
-          <tr className="border-b rule [&>th]:align-top">
-            {railBefore ? railHeaderCell : null}
-            {showSelect ? (
-              <th
-                scope="col"
-                className="sticky z-30 bg-raised p-0 text-center align-middle!"
-                style={{ left: railBefore ? openWidth : 0 }}
-              >
-                <label className="inline-flex min-h-8 min-w-8 items-center justify-center pointer-coarse:min-h-11 pointer-coarse:min-w-11">
-                  <input
-                    ref={(element) => {
-                      if (element) {
-                        element.indeterminate = selectedOnPage > 0 && !allSelected;
-                      }
-                    }}
-                    type="checkbox"
-                    aria-label="Select every row on this page"
-                    checked={allSelected}
-                    disabled={busy || rows.length === 0}
-                    className="h-4 w-4 accent-[var(--color-accent)] pointer-coarse:h-5 pointer-coarse:w-5"
-                    onChange={onToggleAll}
-                  />
-                </label>
-              </th>
-            ) : null}
-            <th
-              scope="col"
+          <table
+            ref={gridRef}
+            role="grid"
+            aria-label={`${type.name_plural} records`}
+            aria-rowcount={
+              rows.length +
+              (lanes?.length ?? 0) +
+              (summaries.length > 0 ? 2 : 1)
+            }
+            aria-colcount={colCount}
+            aria-busy={busy}
+            aria-multiselectable={canEdit ? true : undefined}
+            className="table-fixed border-separate [border-spacing:0_6px] text-left"
+            style={{ width: tableWidth }}
+          >
+            <colgroup>
+              {railBefore ? <col style={{ width: openWidth }} /> : null}
+              {showSelect ? <col style={{ width: SELECT_WIDTH }} /> : null}
+              <col style={{ width: columnWidth("title") }} />
+              {propertyKeys.map((key) => (
+                <col key={key} style={{ width: columnWidth(key) }} />
+              ))}
+              {showAddColumn ? <col style={{ width: ADD_PROPERTY_WIDTH }} /> : null}
+              <col style={{ width: tailWidth }} />
+              {railBefore ? null : <col style={{ width: openWidth }} />}
+            </colgroup>
+            <thead
               className={cn(
-                "label relative sticky z-30 border-r rule p-0 pl-3 pr-2 font-medium",
-                "bg-raised",
-                pinnedEdgeKey === null && scrolled && "border-line-strong",
+                // The row owns a stacking context above the body's pinned cells
+                // (title and rail carry z-20): at equal z the body, later in the
+                // DOM, painted over the header while the page scrolled.
+                // The card is its own scrollport, so the header parks at its top on
+                // every width; the shell header floats above the card, not inside it.
+                "sticky top-0 z-30 bg-inset",
               )}
-              style={{ left: pinnedOffset }}
-              {...sortHeader("title")}
             >
-              <HeaderSort
-                columnKey="title"
-                label="Title"
-                /* The title is the table's one built-in text column; it names
-                   its format like every property so the band reads as one row. */
-                format="text"
-                sort={sortOf("title")}
-                onSort={onSort}
-                showKey={!compact}
-              />
-              {canEdit && !compact ? (
-                <ColumnResizer
-                  label="Title"
-                  width={columnWidth("title")}
-                  disabled={layoutPending}
-                  onPreview={(width) =>
-                    setPreview((current) => ({ ...current, title: width }))
-                  }
-                  onCancel={() => cancelResize("title")}
-                  onCommit={(width) => resize("title", width)}
-                />
-              ) : null}
-              <HeaderFormat
-                format="text"
-                showKey={!compact}
-                width={columnWidth("title")}
-                inset="left-3"
-              />
-            </th>
-            {propertyKeys.map((key) => {
-              const property = propertyByKey.get(key);
-              const label = property?.name ?? key;
-              const pinLeft = pinnedLeft.get(key);
-              return (
+              <tr className="[&>*]:align-middle [&>*]:border-y [&>*]:border-line [&>*:first-child]:rounded-l-full [&>*:first-child]:border-l [&>*:last-child]:rounded-r-full [&>*:last-child]:border-r">
+                {railBefore ? railHeaderCell : null}
+                {showSelect ? (
+                  <th
+                    scope="col"
+                    className={cn(
+                      "sticky z-30 p-0 text-center align-middle!",
+                      railBefore ? "bg-raised" : "bg-inset",
+                    )}
+                    style={{
+                      left: railBefore ? openWidth : 0,
+                      ...(railBefore ? {} : { borderWidth: 0, borderRadius: 0 }),
+                    }}
+                  >
+                    {railBefore ? null : (
+                      <span
+                        aria-hidden
+                        className="pointer-events-none absolute inset-0 rounded-l-full border-y border-l border-line bg-raised"
+                      />
+                    )}
+                    <label className="relative inline-flex min-h-8 min-w-8 items-center justify-center pointer-coarse:min-h-11 pointer-coarse:min-w-11">
+                      <input
+                        ref={(element) => {
+                          if (element) {
+                            element.indeterminate = selectedOnPage > 0 && !allSelected;
+                          }
+                        }}
+                        type="checkbox"
+                        aria-label="Select every row on this page"
+                        checked={allSelected}
+                        disabled={busy || rows.length === 0}
+                        className="h-4 w-4 accent-[var(--color-accent)] pointer-coarse:h-5 pointer-coarse:w-5"
+                        onChange={onToggleAll}
+                      />
+                    </label>
+                  </th>
+                ) : null}
                 <th
-                  key={key}
                   scope="col"
                   className={cn(
-                    "label relative p-0 pr-2 font-medium",
-                    pinLeft !== undefined && "sticky z-30 bg-raised",
-                    key === pinnedEdgeKey && "border-r rule",
-                    key === pinnedEdgeKey && scrolled && "border-line-strong",
+                    "label relative sticky z-30 p-0 pl-3 pr-2 font-medium",
+                    firstIsTitle ? "bg-inset" : headerGround(0),
+                    scrolled && "border-r rule",
+                    pinnedEdgeKey === null && scrolled && "border-line-strong",
                   )}
-                  style={pinLeft !== undefined ? { left: pinLeft } : undefined}
-                  {...sortHeader(key)}
+                  style={{
+                    left: pinnedOffset,
+                    ...(firstIsTitle
+                      ? {
+                          borderRadius: 0,
+                          borderTopWidth: 0,
+                          borderBottomWidth: 0,
+                          borderLeftWidth: 0,
+                        }
+                      : {}),
+                  }}
+                  {...sortHeader("title")}
                 >
+                  {firstIsTitle ? (
+                    <span
+                      aria-hidden
+                      className={cn(
+                        "pointer-events-none absolute inset-0 rounded-l-full border-y border-l border-line",
+                        headerGround(0),
+                      )}
+                    />
+                  ) : null}
                   <HeaderSort
-                    columnKey={key}
-                    label={label}
-                    format={property?.format}
-                    calculated={property?.compute?.kind}
-                    sort={sortOf(key)}
+                    columnKey="title"
+                    label="Title"
+                    /* The title is the table's one built-in text column; it names
+                       its format like every property so the band reads as one row. */
+                    format="text"
+                    sort={sortOf("title")}
                     onSort={onSort}
                     showKey={!compact}
                   />
                   {canEdit && !compact ? (
                     <ColumnResizer
-                      label={label}
-                      width={columnWidth(key)}
+                      label="Title"
+                      width={columnWidth("title")}
                       disabled={layoutPending}
                       onPreview={(width) =>
-                        setPreview((current) => ({ ...current, [key]: width }))
+                        setPreview((current) => ({ ...current, title: width }))
                       }
-                      onCancel={() => cancelResize(key)}
-                      onCommit={(width) => resize(key, width)}
+                      onCancel={() => cancelResize("title")}
+                      onCommit={(width) => resize("title", width)}
                     />
                   ) : null}
                   <HeaderFormat
-                    format={property?.format}
-                    calculated={property?.compute?.kind}
+                    format="text"
                     showKey={!compact}
-                    width={columnWidth(key)}
-                  />
-                </th>
-              );
-            })}
-            {showAddColumn ? (
-              <th scope="col" className="p-0 pr-2 text-left">
-                <button
-                  type="button"
-                  aria-label="New property"
-                  className="inline-flex min-h-8 w-full items-center gap-1 rounded-[8px] px-1 text-data whitespace-nowrap text-faint transition-colors hover:bg-raised hover:text-accent pointer-coarse:min-h-11"
-                  onClick={onAddProperty}
-                >
-                  <Plus aria-hidden size={13} />
-                  New property
-                </button>
-              </th>
-            ) : null}
-            <th scope="col" aria-hidden className="p-0" />
-            {railBefore ? null : railHeaderCell}
-          </tr>
-        </thead>
-        <tbody className={busy ? "pointer-events-none opacity-60" : undefined}>
-          {sections.map((section) => (
-            <Fragment key={section.key}>
-              {section.grouped ? (
-                <tr className="border-b rule bg-raised">
-                  <th
-                    scope="colgroup"
-                    colSpan={colCount}
-                    className="label bg-raised p-0 text-left font-medium"
-                    // Align the label with the title text it heads, and use the
-                    // same offset for its sticky edge so the first swipe pixel
-                    // moves the columns without shifting the label.
-                    style={{ paddingLeft: pinnedOffset + 12 }}
-                  >
-                    <span className="flex w-full items-baseline justify-between gap-2 py-1.5 pr-3">
-                      {/* The label stays at the title's leading edge: a sideways
-                          swipe must never leave a blank band of rows. */}
-                      <span
-                        className="sticky inline-block max-w-full truncate"
-                        style={{ left: pinnedOffset + 12 }}
-                      >
-                        {section.label}
-                      </span>
-                      <span className="tnum">{section.rows.length}</span>
-                    </span>
-                  </th>
-                </tr>
-              ) : null}
-              {section.rows.map(({ row, index: rowIndex }) => {
-            const isSelected = selected.has(row.id);
-            const rowActive = active?.row === rowIndex;
-            const rowPending = pendingRows.has(row.id);
-            const tone = rowTone(view, row, properties);
-            const toneGround = tone ? TONE_GROUND[tone] : null;
-            const toneHover = tone ? TONE_GROUND_HOVER[tone] : null;
-            const actionCell = (
-                <td
-                  {...cellProps(rowIndex, actionCol)}
-                  aria-label={`Actions for “${row.title}”`}
-                  className={cn(
-                    railBodyClass,
-                    "outline-none",
-                    railSeam,
-                    isSelected ? selectedSurface : toneGround ?? "bg-surface",
-                    !isSelected && (toneHover ?? hoverSurface),
-                    isSelected
-                      ? railSeamToneSelected
-                      : tone
-                        ? TONE_SEAM[tone]
-                        : railSeamTone,
-                    railBefore ? "text-left" : "text-right",
-                  )}
-                >
-                  <div
-                    className={cn(
-                      "row-actions flex items-center",
-                      railBefore ? "justify-start" : compact ? "justify-center" : "justify-end",
-                      compact ? "gap-0" : "gap-0.5",
-                    )}
-                  >
-                    {compact && canEdit ? (
-                      <RowActionsMenu
-                        spaceId={spaceId}
-                        row={row}
-                        verb={verb}
-                        completing={completing}
-                        busy={busy || rowPending}
-                        onComplete={() => onComplete(row)}
-                        onDuplicate={() => onDuplicate(row)}
-                        onTrash={() => onTrash(row)}
-                      />
-                    ) : null}
-                    {!compact && canEdit && type.schedule && row.schedule?.status !== "done" ? (
-                      <RowAction
-                        label={`${verb} ${row.title}`}
-                        title={verb}
-                        disabled={completing || busy}
-                        tabIndex={rowActive ? 0 : -1}
-                        onClick={() => onComplete(row)}
-                      >
-                        <Check aria-hidden size={14} />
-                      </RowAction>
-                    ) : null}
-                    {!compact && canEdit ? (
-                      <>
-                        <RowAction
-                          label={`Duplicate ${row.title}`}
-                          title="Duplicate"
-                          disabled={busy || rowPending}
-                          tabIndex={rowActive ? 0 : -1}
-                          onClick={() => onDuplicate(row)}
-                        >
-                          <Copy aria-hidden size={14} />
-                        </RowAction>
-                        <RowAction
-                          label={`Move ${row.title} to trash`}
-                          title="Move to trash"
-                          disabled={busy || rowPending}
-                          tabIndex={rowActive ? 0 : -1}
-                          danger
-                          onClick={() => onTrash(row)}
-                        >
-                          <Trash2 aria-hidden size={14} />
-                        </RowAction>
-                      </>
-                    ) : null}
-                    {compact && canEdit ? null : (
-                      <Link
-                        to={`/s/${spaceId}/o/${row.id}`}
-                        aria-label={`Open ${row.title}`}
-                        title="Open record"
-                        tabIndex={rowActive ? 0 : -1}
-                        className="inline-flex h-8 w-8 items-center justify-center rounded-full text-faint transition-colors hover:bg-raised hover:text-accent pointer-coarse:h-11 pointer-coarse:w-11 max-sm:h-11 max-sm:w-11"
-                      >
-                        <ArrowUpRight aria-hidden size={14} />
-                      </Link>
-                    )}
-                  </div>
-                </td>
-            );
-            return (
-              <tr
-                key={row.id}
-                aria-rowindex={rowIndex + 2 + section.headersBefore}
-                aria-selected={canEdit ? isSelected : undefined}
-                data-active={rowActive ? "true" : undefined}
-                data-tone={tone ?? undefined}
-                className={cn(
-                  "group border-b rule align-top transition-colors",
-                  isSelected
-                    ? selectedSurface
-                    : tone
-                      ? TONE_SURFACE[tone]
-                      : "hover:bg-[color-mix(in_srgb,var(--color-accent)_6%,var(--color-surface))]!",
-                  rowActive && "[&>td]:border-t [&>td]:border-line-strong [&>th]:border-t [&>th]:border-line-strong",
-                )}
-              >
-                {railBefore ? actionCell : null}
-                {showSelect ? (
-                  <td
-                    {...cellProps(rowIndex, 0)}
-                    aria-label={`Select “${row.title}”`}
-                    className={cn(
-                      "sticky z-10 text-center outline-none",
-                      rowPad,
-                      isSelected ? selectedSurface : toneGround ?? "bg-surface",
-                      !isSelected && (toneHover ?? hoverSurface),
-                    )}
-                    style={{ left: railBefore ? openWidth : 0 }}
-                  >
-                    <label className="inline-flex min-h-8 min-w-8 items-center justify-center pointer-coarse:min-h-11 pointer-coarse:min-w-11">
-                      <input
-                        type="checkbox"
-                        checked={isSelected}
-                        disabled={busy}
-                        tabIndex={rowActive ? 0 : -1}
-                        aria-label={`Select “${row.title}”`}
-                        className="h-4 w-4 accent-[var(--color-accent)] pointer-coarse:h-5 pointer-coarse:w-5"
-                        onChange={() => onToggleRow(row.id)}
-                      />
-                    </label>
-                  </td>
-                ) : null}
-                <th
-                  {...dataCellProps(rowIndex, titleCol)}
-                  scope="row"
-                  aria-label={
-                    canEdit
-                      ? `Edit title for “${row.title}”, currently “${row.title}”`
-                      : `Title “${row.title}”`
-                  }
-                  className={cn(
-                    "sticky z-20 border-r rule pr-2 text-left font-normal outline-none",
-                    rowPad,
-                    isSelected ||
-                      (range !== null &&
-                        rangeContains(range, { row: rowIndex, col: titleCol }))
-                      ? selectedSurface
-                      : toneGround ?? "bg-surface",
-                    !isSelected &&
-                      !(range !== null && rangeContains(range, { row: rowIndex, col: titleCol })) &&
-                      (toneHover ?? hoverSurface),
-                    pinnedEdgeKey === null && scrolled && "border-line-strong",
-                    ringOf(rowIndex, titleCol),
-                  )}
-                  style={{ left: pinnedOffset }}
-                >
-                  <TitleCell
-                    title={row.title}
-                    icon={row.icon}
-                    canEdit={canEdit}
-                    tabIndex={-1}
-                    onCommit={(title) => onTitleCommit(row, title)}
+                    width={columnWidth("title")}
+                    inset="left-3"
                   />
                 </th>
                 {propertyKeys.map((key, offset) => {
                   const property = propertyByKey.get(key);
-                  const cellCol = titleCol + 1 + offset;
-                  const inRange =
-                    range !== null && rangeContains(range, { row: rowIndex, col: cellCol });
+                  const label = property?.name ?? key;
                   const pinLeft = pinnedLeft.get(key);
-                  const pinEdge = key === pinnedEdgeKey;
-                  if (!property) {
-                    return (
-                      <td
-                        key={key}
-                        {...dataCellProps(rowIndex, cellCol)}
-                        className={cn(
-                          "pr-2 font-mono text-[11px] text-faint outline-none",
-                          rowPad,
-                          pinLeft !== undefined && "sticky z-20",
-                          pinEdge && "border-r rule",
-                          pinLeft !== undefined &&
-                            (inRange ? selectedSurface : toneGround ?? "bg-surface"),
-                          pinLeft !== undefined &&
-                            !inRange &&
-                            (toneHover ?? hoverSurface),
-                          pinEdge && scrolled && "border-line-strong",
-                          inRange && selectedSurface,
-                          ringOf(rowIndex, cellCol),
-                        )}
-                        style={pinLeft !== undefined ? { left: pinLeft } : undefined}
-                      >
-                        {key}
-                      </td>
-                    );
-                  }
-                  const label =
-                    displayLabel(property, row.values[key]?.value, row.values[key]?.label ?? "");
-                  // The column decides the edge: a number sits right unless the
-                  // property pins it, and every other format sits left.
-                  const align = alignOf(property);
                   return (
-                    <td
+                    <th
                       key={key}
-                      {...dataCellProps(rowIndex, cellCol)}
+                      scope="col"
                       className={cn(
-                        "pr-2 outline-none",
-                        rowPad,
-                        align === "right" ? "text-right" : "text-left",
-                        pinLeft !== undefined && "sticky z-20",
-                        pinEdge && "border-r rule",
-                        pinLeft !== undefined &&
-                          (inRange ? selectedSurface : toneGround ?? "bg-surface"),
-                        pinLeft !== undefined &&
-                          !inRange &&
-                          (toneHover ?? hoverSurface),
-                        pinEdge && scrolled && "border-line-strong",
-                        inRange && selectedSurface,
-                        ringOf(rowIndex, cellCol),
+                        "label relative py-0 pr-2 pl-1 font-medium",
+                        headerGround(offset + 1),
+                        pinLeft !== undefined && "sticky z-30",
+                        key === pinnedEdgeKey && "border-r rule",
+                        key === pinnedEdgeKey && scrolled && "border-line-strong",
                       )}
                       style={pinLeft !== undefined ? { left: pinLeft } : undefined}
-                      aria-label={
-                        isComputed(property) || !canEdit
-                          ? `${property.name} for “${row.title}”: ${label || "empty"}${isComputed(property) ? ", calculated" : ""}`
-                          : `Edit ${property.name} for “${row.title}”, currently “${label || "empty"}”`
-                      }
+                      {...sortHeader(key)}
                     >
-                      <PropertyCell
-                        spaceId={spaceId}
-                        timeZone={timeZone}
-                        property={property}
-                        cell={row.values[key] as ValueJson | undefined}
-                        schedule={row.schedule}
-                        canEdit={canEdit}
-                        rowTitle={row.title}
-                        tabIndex={-1}
-                        description={computeDescription(property, properties)}
-                        onCommit={(cell) => onCellCommit(row, property, cell)}
+                      <HeaderSort
+                        columnKey={key}
+                        label={label}
+                        format={property?.format}
+                        calculated={property?.compute?.kind}
+                        sort={sortOf(key)}
+                        onSort={onSort}
+                        showKey={!compact}
                       />
-                    </td>
+                      {canEdit && !compact ? (
+                        <ColumnResizer
+                          label={label}
+                          width={columnWidth(key)}
+                          disabled={layoutPending}
+                          onPreview={(width) =>
+                            setPreview((current) => ({ ...current, [key]: width }))
+                          }
+                          onCancel={() => cancelResize(key)}
+                          onCommit={(width) => resize(key, width)}
+                        />
+                      ) : null}
+                      <HeaderFormat
+                        format={property?.format}
+                        calculated={property?.compute?.kind}
+                        showKey={!compact}
+                        width={columnWidth(key)}
+                        inset="left-1"
+                      />
+                    </th>
                   );
                 })}
-                {showAddColumn ? <td aria-hidden className="py-1" /> : null}
-                <td aria-hidden />
-                {railBefore ? null : actionCell}
+                {showAddColumn ? (
+                  <th scope="col" className="bg-raised p-0 pr-2 text-left">
+                    <button
+                      type="button"
+                      aria-label="New property"
+                      className="inline-flex min-h-8 w-full items-center gap-1 rounded-[8px] px-1 text-data whitespace-nowrap text-faint transition-colors hover:bg-raised hover:text-accent pointer-coarse:min-h-11"
+                      onClick={onAddProperty}
+                    >
+                      <Plus aria-hidden size={13} />
+                      New property
+                    </button>
+                  </th>
+                ) : null}
+                <th scope="col" aria-hidden className="bg-raised p-0" />
+                {railBefore ? null : railHeaderCell}
               </tr>
-            );
-              })}
-            </Fragment>
-          ))}
-        </tbody>
-        {summaries.length > 0 ? (
-          <tfoot>
-            <tr className="border-t rule">
-              {railBefore ? (
-                <td
-                  aria-hidden
-                  className={cn(footerCell, footerStick, railEdge, "z-20 bg-surface")}
-                />
-              ) : null}
-              {showSelect ? (
-                <td
-                  aria-hidden
-                  className={cn(footerCell, footerStick, "sticky z-20 bg-surface")}
-                  style={{ left: railBefore ? openWidth : 0 }}
-                />
-              ) : null}
-              {gridColumns.map((column, index) => {
-                // A hidden column keeps its place in the row and reads blank;
-                // the scope sentence still covers the rows it does not count.
-                const hidden = footerHidden.has(column.key);
-                // The body's pinned group keeps its summaries at the same offsets.
-                const pinLeft = index > 0 ? pinnedLeft.get(column.key) : undefined;
-                return (
-                  <td
-                    key={column.key}
-                    aria-label={hidden ? undefined : summaries[index]?.long}
-                    title={hidden ? undefined : summaries[index]?.long}
-                    className={cn(
-                      footerCell,
-                      footerStick,
-                      "bg-surface",
-                      alignOf(column) === "right" ? "text-right" : "text-left",
-                      // The title column stays pinned on every width, as its body
-                      // does, and sits above the scrolling summaries.
-                      index === 0 && "sticky left-0 z-30 border-r rule",
-                      pinLeft !== undefined && "sticky z-20",
-                      column.key === pinnedEdgeKey && "border-r rule",
-                      column.key === pinnedEdgeKey && scrolled && "border-line-strong",
-                      index === 0 &&
-                        pinnedEdgeKey === null &&
-                        scrolled &&
-                        "border-line-strong",
-                    )}
-                    style={
-                      index === 0
-                        ? { left: pinnedOffset }
-                        : pinLeft !== undefined
-                          ? { left: pinLeft }
-                          : undefined
-                    }
-                  >
-                    {hidden ? null : (
-                      <span aria-hidden className="block truncate">
-                        {summaries[index]?.short}
-                      </span>
-                    )}
-                  </td>
+            </thead>
+            <tbody className={busy ? "pointer-events-none opacity-60" : undefined}>
+              {sections.map((section) => (
+                <Fragment key={section.key}>
+                  {section.grouped ? (
+                    <tr>
+                      <th scope="colgroup" colSpan={columnSpan} className="p-0">
+                        {/* One sticky plate, sized from the scrollport itself:
+                            both rounded caps sit on the visible edges, and the
+                            band reaches the rail at every sideways scroll. */}
+                        <div
+                          className="label sticky left-0 flex items-baseline justify-between gap-2 rounded-full border border-line bg-raised py-1.5 pr-3 text-left font-medium"
+                          style={{
+                            width: "var(--table-port, 100%)",
+                            paddingLeft: pinnedOffset + 12,
+                          }}
+                        >
+                          <span className="inline-block max-w-full truncate">
+                            {section.label}
+                          </span>
+                          <span className="tnum">{section.rows.length}</span>
+                        </div>
+                      </th>
+                    </tr>
+                  ) : null}
+                  {section.rows.map(({ row, index: rowIndex }) => {
+                const isSelected = selected.has(row.id);
+                const rowActive = active?.row === rowIndex;
+                const rowPending = pendingRows.has(row.id);
+                const tone = rowTone(view, row, properties);
+                const toneGround = tone ? TONE_GROUND[tone] : null;
+                const toneHover = tone ? TONE_GROUND_HOVER[tone] : null;
+                const actionCell = (
+                    <td
+                      {...cellProps(rowIndex, actionCol)}
+                      aria-label={`Actions for “${row.title}”`}
+                      className={cn(
+                        railBodyClass,
+                        "bg-inset outline-none",
+                        railBefore ? "text-left" : "text-right",
+                      )}
+                      style={{ borderWidth: 0, borderRadius: 0 }}
+                    >
+                      <span
+                        aria-hidden
+                        className={cn(
+                          "pointer-events-none absolute inset-0 border-y border-line",
+                          railEnd,
+                          isSelected ? selectedSurface : toneGround ?? "bg-surface",
+                          !isSelected && (toneHover ?? hoverSurface),
+                        )}
+                      />
+                      <div
+                        className={cn(
+                          "row-actions relative flex items-center",
+                          railBefore ? "justify-start" : compact ? "justify-center" : "justify-end",
+                          compact ? "gap-0" : "gap-0.5",
+                        )}
+                      >
+                        {compact && canEdit ? (
+                          <RowActionsMenu
+                            spaceId={spaceId}
+                            row={row}
+                            verb={verb}
+                            completing={completing}
+                            busy={busy || rowPending}
+                            onComplete={() => onComplete(row)}
+                            onDuplicate={() => onDuplicate(row)}
+                            onTrash={() => onTrash(row)}
+                          />
+                        ) : null}
+                        {!compact && canEdit && type.schedule && row.schedule?.status !== "done" ? (
+                          <RowAction
+                            label={`${verb} ${row.title}`}
+                            title={verb}
+                            disabled={completing || busy}
+                            tabIndex={rowActive ? 0 : -1}
+                            onClick={() => onComplete(row)}
+                          >
+                            <Check aria-hidden size={14} />
+                          </RowAction>
+                        ) : null}
+                        {!compact && canEdit ? (
+                          <>
+                            <RowAction
+                              label={`Duplicate ${row.title}`}
+                              title="Duplicate"
+                              disabled={busy || rowPending}
+                              tabIndex={rowActive ? 0 : -1}
+                              onClick={() => onDuplicate(row)}
+                            >
+                              <Copy aria-hidden size={14} />
+                            </RowAction>
+                            <RowAction
+                              label={`Move ${row.title} to trash`}
+                              title="Move to trash"
+                              disabled={busy || rowPending}
+                              tabIndex={rowActive ? 0 : -1}
+                              danger
+                              onClick={() => onTrash(row)}
+                            >
+                              <Trash2 aria-hidden size={14} />
+                            </RowAction>
+                          </>
+                        ) : null}
+                        {compact && canEdit ? null : (
+                          <Link
+                            to={`/s/${spaceId}/o/${row.id}`}
+                            aria-label={`Open ${row.title}`}
+                            title="Open record"
+                            tabIndex={rowActive ? 0 : -1}
+                            className="inline-flex h-8 w-8 items-center justify-center rounded-full text-faint transition-colors hover:bg-raised hover:text-accent pointer-coarse:h-11 pointer-coarse:w-11 max-sm:h-11 max-sm:w-11"
+                          >
+                            <ArrowUpRight aria-hidden size={14} />
+                          </Link>
+                        )}
+                      </div>
+                    </td>
                 );
-              })}
-              {showAddColumn ? (
-                <td aria-hidden className={cn(footerCell, footerStick, "bg-surface")} />
-              ) : null}
-              <td aria-hidden className={cn(footerCell, footerStick, "bg-surface")} />
-              {railBefore ? null : (
-                <td
-                  aria-hidden
-                  className={cn(footerCell, footerStick, railEdge, "z-20 bg-surface")}
-                />
-              )}
-            </tr>
-          </tfoot>
-        ) : null}
-      </table>
+                return (
+                  <tr
+                    key={row.id}
+                    aria-rowindex={rowIndex + 2 + section.headersBefore}
+                    aria-selected={canEdit ? isSelected : undefined}
+                    data-active={rowActive ? "true" : undefined}
+                    data-tone={tone ?? undefined}
+                    className={cn(
+                      "group align-top transition-colors",
+                      "[&>*]:border-y [&>*]:border-line",
+                      "[&>*:first-child]:rounded-l-full [&>*:first-child]:border-l",
+                      "[&>*:last-child]:rounded-r-full [&>*:last-child]:border-r",
+                      rowActive && "[&>td]:border-t [&>td]:border-line-strong [&>th]:border-t [&>th]:border-line-strong",
+                    )}
+                  >
+                    {railBefore ? actionCell : null}
+                    {showSelect ? (
+                      <td
+                        {...cellProps(rowIndex, 0)}
+                        aria-label={`Select “${row.title}”`}
+                        className={cn(
+                          "sticky z-10 text-center outline-none",
+                          rowPad,
+                          railBefore
+                            ? isSelected
+                              ? selectedSurface
+                              : toneGround ?? "bg-surface"
+                            : "bg-inset",
+                          railBefore && !isSelected && (toneHover ?? hoverSurface),
+                        )}
+                        style={{
+                          left: railBefore ? openWidth : 0,
+                          ...(railBefore ? {} : { borderWidth: 0, borderRadius: 0 }),
+                        }}
+                      >
+                        {railBefore ? null : (
+                          <span
+                            aria-hidden
+                            className={cn(
+                              "pointer-events-none absolute inset-0 rounded-l-full border-y border-l border-line",
+                              isSelected ? selectedSurface : toneGround ?? "bg-surface",
+                              !isSelected && (toneHover ?? hoverSurface),
+                            )}
+                          />
+                        )}
+                        <label className="relative inline-flex min-h-8 min-w-8 items-center justify-center pointer-coarse:min-h-11 pointer-coarse:min-w-11">
+                          <input
+                            type="checkbox"
+                            checked={isSelected}
+                            disabled={busy}
+                            tabIndex={rowActive ? 0 : -1}
+                            aria-label={`Select “${row.title}”`}
+                            className="h-4 w-4 accent-[var(--color-accent)] pointer-coarse:h-5 pointer-coarse:w-5"
+                            onChange={() => onToggleRow(row.id)}
+                          />
+                        </label>
+                      </td>
+                    ) : null}
+                    <th
+                      {...dataCellProps(rowIndex, titleCol)}
+                      scope="row"
+                      aria-label={
+                        canEdit
+                          ? `Edit title for “${row.title}”, currently “${row.title}”`
+                          : `Title “${row.title}”`
+                      }
+                      className={cn(
+                        "sticky z-20 pr-2 text-left font-normal outline-none",
+                        scrolled && "border-r rule",
+                        rowPad,
+                        firstIsTitle
+                          ? "bg-inset"
+                          : isSelected ||
+                              (range !== null &&
+                                rangeContains(range, { row: rowIndex, col: titleCol }))
+                            ? selectedSurface
+                            : toneGround ?? "bg-surface",
+                        !firstIsTitle &&
+                          !isSelected &&
+                          !(range !== null && rangeContains(range, { row: rowIndex, col: titleCol })) &&
+                          (toneHover ?? hoverSurface),
+                        pinnedEdgeKey === null && scrolled && "border-line-strong",
+                        ringOf(rowIndex, titleCol),
+                      )}
+                      style={{
+                        left: pinnedOffset,
+                        ...(firstIsTitle
+                          ? {
+                              borderRadius: 0,
+                              borderTopWidth: 0,
+                              borderBottomWidth: 0,
+                              borderLeftWidth: 0,
+                            }
+                          : {}),
+                      }}
+                    >
+                      {firstIsTitle ? (
+                        <span
+                          aria-hidden
+                          className={cn(
+                            "pointer-events-none absolute inset-0 rounded-l-full border-y border-l border-line",
+                            isSelected ||
+                              (range !== null &&
+                                rangeContains(range, { row: rowIndex, col: titleCol }))
+                              ? selectedSurface
+                              : toneGround ?? "bg-surface",
+                            !isSelected &&
+                              !(range !== null && rangeContains(range, { row: rowIndex, col: titleCol })) &&
+                              (toneHover ?? hoverSurface),
+                          )}
+                        />
+                      ) : null}
+                      <TitleCell
+                        title={row.title}
+                        icon={row.icon}
+                        canEdit={canEdit}
+                        tabIndex={-1}
+                        onCommit={(title) => onTitleCommit(row, title)}
+                      />
+                    </th>
+                    {propertyKeys.map((key, offset) => {
+                      const property = propertyByKey.get(key);
+                      const cellCol = titleCol + 1 + offset;
+                      const inRange =
+                        range !== null && rangeContains(range, { row: rowIndex, col: cellCol });
+                      const pinLeft = pinnedLeft.get(key);
+                      const pinEdge = key === pinnedEdgeKey;
+                      if (!property) {
+                        return (
+                          <td
+                            key={key}
+                            {...dataCellProps(rowIndex, cellCol)}
+                            className={cn(
+                              "pr-2 font-mono text-[11px] text-faint outline-none",
+                              rowPad,
+                              pinLeft !== undefined && "sticky z-20",
+                              pinEdge && "border-r rule",
+                              isSelected || inRange
+                                ? selectedSurface
+                                : toneGround ?? columnGround(offset + 1),
+                              !isSelected && !inRange && (toneHover ?? hoverSurface),
+                              pinEdge && scrolled && "border-line-strong",
+                              ringOf(rowIndex, cellCol),
+                            )}
+                            style={pinLeft !== undefined ? { left: pinLeft } : undefined}
+                          >
+                            {key}
+                          </td>
+                        );
+                      }
+                      const label =
+                        displayLabel(property, row.values[key]?.value, row.values[key]?.label ?? "");
+                      // The column decides the edge: a number sits right unless the
+                      // property pins it, and every other format sits left.
+                      const align = alignOf(property);
+                      return (
+                        <td
+                          key={key}
+                          {...dataCellProps(rowIndex, cellCol)}
+                          className={cn(
+                            "pr-2 outline-none",
+                            rowPad,
+                            align === "right" ? "text-right" : "text-left",
+                            pinLeft !== undefined && "sticky z-20",
+                            pinEdge && "border-r rule",
+                            isSelected || inRange
+                              ? selectedSurface
+                              : toneGround ?? columnGround(offset + 1),
+                            !isSelected && !inRange && (toneHover ?? hoverSurface),
+                            pinEdge && scrolled && "border-line-strong",
+                            ringOf(rowIndex, cellCol),
+                          )}
+                          style={pinLeft !== undefined ? { left: pinLeft } : undefined}
+                          aria-label={
+                            isComputed(property) || !canEdit
+                              ? `${property.name} for “${row.title}”: ${label || "empty"}${isComputed(property) ? ", calculated" : ""}`
+                              : `Edit ${property.name} for “${row.title}”, currently “${label || "empty"}”`
+                          }
+                        >
+                          <PropertyCell
+                            spaceId={spaceId}
+                            timeZone={timeZone}
+                            property={property}
+                            cell={row.values[key] as ValueJson | undefined}
+                            schedule={row.schedule}
+                            canEdit={canEdit}
+                            rowTitle={row.title}
+                            tabIndex={-1}
+                            description={computeDescription(property, properties)}
+                            onCommit={(cell) => onCellCommit(row, property, cell)}
+                          />
+                        </td>
+                      );
+                    })}
+                    {showAddColumn ? (
+                      <td
+                        aria-hidden
+                        className={cn(
+                          "py-1",
+                          isSelected ? selectedSurface : toneGround ?? "bg-surface",
+                          !isSelected && (toneHover ?? hoverSurface),
+                        )}
+                      />
+                    ) : null}
+                    <td
+                      aria-hidden
+                      className={cn(
+                        isSelected ? selectedSurface : toneGround ?? "bg-surface",
+                        !isSelected && (toneHover ?? hoverSurface),
+                      )}
+                    />
+                    {railBefore ? null : actionCell}
+                  </tr>
+                );
+                  })}
+                </Fragment>
+              ))}
+            </tbody>
+            {summaries.length > 0 ? (
+              <tfoot
+                className={cn(
+                  "bg-inset",
+                  !compact && !bulkOpen && "sticky bottom-0",
+                )}
+              >
+                <tr className="[&>*:first-child]:rounded-l-full [&>*:first-child]:border-l [&>*:last-child]:rounded-r-full [&>*:last-child]:border-r">
+                  {railBefore ? (
+                    <td
+                      aria-hidden
+                      className={cn(
+                        footerCell,
+                        footerStick,
+                        railEdge,
+                        "sticky z-20 bg-inset",
+                      )}
+                      style={{ borderWidth: 0, borderRadius: 0 }}
+                    >
+                      <span
+                        aria-hidden
+                        className={cn(
+                          "pointer-events-none absolute inset-0 border-y border-line bg-surface",
+                          railEnd,
+                        )}
+                      />
+                    </td>
+                  ) : null}
+                  {showSelect ? (
+                    <td
+                      aria-hidden
+                      className={cn(
+                        footerCell,
+                        footerStick,
+                        !footerStick && "relative",
+                        railBefore ? "sticky z-20 bg-surface" : "z-20 bg-inset",
+                      )}
+                      style={{
+                        left: railBefore ? openWidth : 0,
+                        ...(railBefore ? {} : { borderWidth: 0, borderRadius: 0 }),
+                      }}
+                    >
+                      {railBefore ? null : (
+                        <span
+                          aria-hidden
+                          className="pointer-events-none absolute inset-0 rounded-l-full border-y border-l border-line bg-surface"
+                        />
+                      )}
+                    </td>
+                  ) : null}
+                  {gridColumns.map((column, index) => {
+                    // A hidden column keeps its place in the row and reads blank;
+                    // the scope sentence still covers the rows it does not count.
+                    const hidden = footerHidden.has(column.key);
+                    // The body's pinned group keeps its summaries at the same offsets.
+                    const pinLeft = index > 0 ? pinnedLeft.get(column.key) : undefined;
+                    return (
+                      <td
+                        key={column.key}
+                        aria-label={hidden ? undefined : summaries[index]?.long}
+                        title={hidden ? undefined : summaries[index]?.long}
+                        className={cn(
+                          footerCell,
+                          footerStick,
+                          firstIsTitle && index === 0 ? "bg-inset" : columnGround(index),
+                          alignOf(column) === "right" ? "text-right" : "text-left",
+                          // The title column stays pinned on every width, as its body
+                          // does, and sits above the scrolling summaries.
+                          index === 0 && "sticky left-0 z-30",
+                          index === 0 && scrolled && "border-r rule",
+                          pinLeft !== undefined && "sticky z-20",
+                          column.key === pinnedEdgeKey && "border-r rule",
+                          column.key === pinnedEdgeKey && scrolled && "border-line-strong",
+                          index === 0 &&
+                            pinnedEdgeKey === null &&
+                            scrolled &&
+                            "border-line-strong",
+                        )}
+                        style={
+                          index === 0
+                            ? {
+                                left: pinnedOffset,
+                                // The count sits under the header's "Title" label,
+                                // not against the summary's rounded cap.
+                                paddingLeft: TITLE_LEFT_INSET,
+                                ...(firstIsTitle
+                                  ? {
+                                      borderRadius: 0,
+                                      borderTopWidth: 0,
+                                      borderBottomWidth: 0,
+                                      borderLeftWidth: 0,
+                                    }
+                                  : {}),
+                              }
+                            : pinLeft !== undefined
+                              ? { left: pinLeft }
+                              : undefined
+                        }
+                      >
+                        {firstIsTitle && index === 0 ? (
+                          <span
+                            aria-hidden
+                            className={cn(
+                              "pointer-events-none absolute inset-0 rounded-l-full border-y border-l border-line",
+                              columnGround(index),
+                            )}
+                          />
+                        ) : null}
+                        {hidden ? null : (
+                          <span aria-hidden className="relative block truncate">
+                            {summaries[index]?.short}
+                          </span>
+                        )}
+                      </td>
+                    );
+                  })}
+                  {showAddColumn ? (
+                    <td aria-hidden className={cn(footerCell, footerStick, "bg-surface")} />
+                  ) : null}
+                  <td aria-hidden className={cn(footerCell, footerStick, "bg-surface")} />
+                  {railBefore ? null : (
+                    <td
+                      aria-hidden
+                      className={cn(
+                        footerCell,
+                        footerStick,
+                        railEdge,
+                        "sticky z-20 bg-inset",
+                      )}
+                      style={{ borderWidth: 0, borderRadius: 0 }}
+                    >
+                      <span
+                        aria-hidden
+                        className={cn(
+                          "pointer-events-none absolute inset-0 border-y border-line bg-surface",
+                          railEnd,
+                        )}
+                      />
+                    </td>
+                  )}
+                </tr>
+              </tfoot>
+            ) : null}
+          </table>
+        </div>
+      </div>
     </div>
     {rows.length > 0 || (!compact && moreRight) ? (
       <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-data text-muted">
@@ -1828,7 +2042,7 @@ function HeaderSort({
     <button
       type="button"
       className={cn(
-        "flex w-full min-w-0 flex-col items-start gap-0 px-0 py-1.5 text-left transition-colors hover:text-ink pointer-coarse:min-h-11",
+        "relative flex w-full min-w-0 flex-col items-start justify-center gap-0 px-0 py-1.5 text-left transition-colors hover:text-ink pointer-coarse:min-h-11",
         format && showKey && "pb-6",
       )}
       aria-label={`Sort by ${named}${formatNote}, ${state}, activate to ${next}`}
@@ -1900,7 +2114,8 @@ function HeaderFormat({
   // character; when the words cannot fit inside the cell's padding the header
   // falls back to the format's glyph instead of clipping the spelling.
   const formatFits =
-    width - HEADER_RIGHT_PADDING >= Math.ceil(formatText.length * HEADER_LABEL_ADVANCE);
+    width - HEADER_LEFT_PADDING - HEADER_RIGHT_PADDING >=
+    Math.ceil(formatText.length * HEADER_LABEL_ADVANCE);
   const FormatGlyph = FORMAT_ICONS[format];
   const CalculatedGlyph = calculated === "rollup" ? Sigma : SquareFunction;
   return (
