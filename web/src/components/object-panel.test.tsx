@@ -640,6 +640,41 @@ describe("ObjectPanel property surface", () => {
     ).not.toBeInTheDocument();
   });
 
+  it("shows the saved fields in their saved order and hides the rest", () => {
+    const defs: PropertyDef[] = [
+      { key: "room", name: "Room", format: "text" },
+      { key: "size", name: "Size", format: "text" },
+      { key: "light", name: "Light", format: "text" },
+    ];
+    const laidOut: TypeDef = {
+      ...plantType,
+      properties: defs.map(({ key }) => ({ key, required: false, featured: true })),
+      layout: { fields: ["size", "room"] },
+    };
+
+    renderWithProviders(
+      <ObjectPanel
+        spaceId="s1"
+        type={laidOut}
+        object={targetDetail()}
+        properties={defs}
+        library={defs}
+        canEdit
+        timeZone="UTC"
+        reloadObject={async () => targetDetail()}
+      />,
+    );
+
+    const fields = screen.getAllByRole("group", { name: /— key / });
+    expect(fields.map((field) => field.getAttribute("aria-label"))).toEqual([
+      "Size — key size",
+      "Room — key room",
+    ]);
+    expect(
+      screen.queryByRole("group", { name: /Light — key light/ }),
+    ).not.toBeInTheDocument();
+  });
+
   it("adds a property from the record and shows the empty field in place", async () => {
     const writes: { url: string; body: Record<string, unknown> }[] = [];
     stubFetch((input, init) => {

@@ -492,6 +492,34 @@ export function moveProperty(
   return from === -1 ? properties : moveItem(properties, from, from + delta);
 }
 
+/** Moves a key to a 1-based slot; an out-of-range slot leaves the list alone. */
+export function moveKeyTo(keys: string[], key: string, position: number): string[] {
+  const from = keys.indexOf(key);
+  return moveItem(keys, from, position - 1);
+}
+
+/**
+ * The record page's field order: the saved layout when one exists, filtered to
+ * the keys the record carries, else the member order. Only the record page
+ * reads this, so a hidden field still opens in views, search and exports.
+ */
+export function layoutOrder(type: TypeDef | undefined, keys: string[]): string[] {
+  const fields = type?.layout?.fields;
+  if (!fields) {
+    return keys;
+  }
+  const available = new Set(keys);
+  const seen = new Set<string>();
+  const ordered: string[] = [];
+  for (const key of fields) {
+    if (available.has(key) && !seen.has(key)) {
+      seen.add(key);
+      ordered.push(key);
+    }
+  }
+  return ordered;
+}
+
 /** Adds or removes a column; `title` stays first and cannot be removed. */
 export function setColumn(columns: string[], key: string, include: boolean): string[] {
   if (key === TITLE_COLUMN) {

@@ -10,7 +10,13 @@ import {
   useUpdateType,
   useUpdateView,
 } from "@/api/queries";
-import type { PropertyDef, PropertyFormat, TypeDef, ViewDef } from "@/api/types";
+import type {
+  PropertyDef,
+  PropertyFormat,
+  RecordLayout,
+  TypeDef,
+  ViewDef,
+} from "@/api/types";
 import { ThumbRow, useThumbHandedness } from "@/components/handedness";
 import { FORMAT_ICONS } from "@/components/format-icon";
 import { IconPicker } from "@/components/icon-picker";
@@ -111,6 +117,11 @@ interface AddPropertyProps {
   library: PropertyDef[];
   /** The table view a new column joins; a record page omits it. */
   view?: ViewDef;
+  /**
+   * The record page's saved layout; when present, the new field joins it so a
+   * field added from a record never lands hidden.
+   */
+  layout?: RecordLayout | null;
   /** Called once every stage succeeded, so an inline editor can adopt the member. */
   onAdded?: (property: PropertyDef) => void;
   onClose: () => void;
@@ -131,6 +142,7 @@ export function AddPropertyDialog({
   type,
   library,
   view,
+  layout,
   onAdded,
   onClose,
 }: AddPropertyProps) {
@@ -387,8 +399,13 @@ export function AddPropertyDialog({
                   : { default: defaultValue }),
               },
             ];
+        const layoutFields =
+          layout && !layout.fields.includes(key) ? [...layout.fields, key] : null;
         try {
-          await updateType.mutateAsync({ properties: members });
+          await updateType.mutateAsync({
+            properties: members,
+            ...(layoutFields ? { layout: { fields: layoutFields } } : {}),
+          });
           setMemberAdded(true);
         } catch (failure) {
           setError({

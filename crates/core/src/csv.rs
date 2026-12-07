@@ -494,8 +494,8 @@ mod tests {
 
     use super::*;
     use crate::model::{
-        ComputeDef, ComputeKind, Filter, FilterOp, OptionDef, PropertyDef, Recurrence,
-        RecurrenceKind, Sort, TypeProperty, UPDATED_AT_KEY, ViewDef, ViewKind,
+        ComputeDef, ComputeKind, Filter, FilterOp, OptionDef, PropertyDef, RecordLayout,
+        Recurrence, RecurrenceKind, Sort, TypeProperty, UPDATED_AT_KEY, ViewDef, ViewKind,
     };
 
     static SCHEDULE_PROPERTIES: LazyLock<BTreeMap<String, PropertyDef>> =
@@ -918,6 +918,23 @@ mod tests {
         assert_valid(&parsed);
         assert!(!parsed.records[0].properties.contains_key("count"));
         assert!(!parsed.records[0].properties.contains_key("done"));
+    }
+
+    #[test]
+    fn a_record_layout_never_hides_a_csv_column() {
+        let mut world = world();
+        world.types.get_mut("plant").expect("plant").layout = Some(RecordLayout {
+            fields: vec!["room".to_owned()],
+        });
+        let object = full(&world, "Fern");
+        let text = export_docs(world.def("plant"), &[&object]);
+
+        let mut reader = ::csv::ReaderBuilder::new()
+            .has_headers(true)
+            .from_reader(text.trim_start_matches('\u{feff}').as_bytes());
+        let headers = reader.headers().expect("headers").clone();
+        assert!(headers.iter().any(|header| header == "room"));
+        assert!(headers.iter().any(|header| header == "count"));
     }
 
     #[test]

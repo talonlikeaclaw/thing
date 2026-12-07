@@ -252,3 +252,107 @@ describe("ManageProperties", () => {
     expect(screen.getByRole("heading", { name: "Properties" })).toBeInTheDocument();
   });
 });
+
+describe("ManageProperties layout mode", () => {
+  function laidOut(fields: string[]): TypeDef {
+    return { ...album(), layout: { fields } };
+  }
+
+  function stubLayout(written: Record<string, unknown>[]) {
+    stubFetch((input, init) => {
+      const url = requestUrl(input);
+      if ((init?.method ?? "GET") === "PATCH") {
+        written.push(JSON.parse(String(init?.body)) as Record<string, unknown>);
+        return jsonResponse(album());
+      }
+      if (url.endsWith("/api/spaces/s1/types")) {
+        return jsonResponse([]);
+      }
+      throw new Error(`unstubbed ${url}`);
+    });
+  }
+
+  it("hides a field from the record page without removing its membership", async () => {
+    const writes: Record<string, unknown>[] = [];
+    stubLayout(writes);
+    renderWithProviders(
+      <ManageProperties
+        spaceId="s1"
+        type={album()}
+        library={[room, bedroom, size, color]}
+        canEdit
+        layoutMode
+        onClose={() => undefined}
+      />,
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: "Hide Bedroom from records" }));
+
+    await waitFor(() => expect(writes).toHaveLength(1));
+    expect(writes[0]).toEqual({ layout: { fields: ["room", "size"] } });
+  });
+
+  it("shows a hidden field again at the end of the layout", async () => {
+    const writes: Record<string, unknown>[] = [];
+    stubLayout(writes);
+    renderWithProviders(
+      <ManageProperties
+        spaceId="s1"
+        type={laidOut(["room"])}
+        library={[room, bedroom, size, color]}
+        canEdit
+        layoutMode
+        onClose={() => undefined}
+      />,
+    );
+
+    expect(screen.getAllByText("Hidden on records.")).toHaveLength(2);
+    fireEvent.click(screen.getByRole("button", { name: "Show Bedroom on records" }));
+
+    await waitFor(() => expect(writes).toHaveLength(1));
+    expect(writes[0]).toEqual({ layout: { fields: ["room", "bedroom"] } });
+  });
+
+  it("moves a shown field in the layout, not in the member list", async () => {
+    const writes: Record<string, unknown>[] = [];
+    stubLayout(writes);
+    renderWithProviders(
+      <ManageProperties
+        spaceId="s1"
+        type={laidOut(["room", "bedroom", "size"])}
+        library={[room, bedroom, size, color]}
+        canEdit
+        layoutMode
+        onClose={() => undefined}
+      />,
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: "Move Room: position 1 of 3" }));
+    fireEvent.click(await screen.findByRole("menuitem", { name: "Move to position 2" }));
+
+    await waitFor(() => expect(writes).toHaveLength(1));
+    expect(writes[0]).toEqual({
+      layout: { fields: ["bedroom", "room", "size"] },
+    });
+  });
+
+  it("resets to the type order by clearing the layout", async () => {
+    const writes: Record<string, unknown>[] = [];
+    stubLayout(writes);
+    renderWithProviders(
+      <ManageProperties
+        spaceId="s1"
+        type={laidOut(["size", "room"])}
+        library={[room, bedroom, size, color]}
+        canEdit
+        layoutMode
+        onClose={() => undefined}
+      />,
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: "Reset to type order" }));
+
+    await waitFor(() => expect(writes).toHaveLength(1));
+    expect(writes[0]).toEqual({ layout: null });
+  });
+});

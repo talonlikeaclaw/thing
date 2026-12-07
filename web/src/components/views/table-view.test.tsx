@@ -63,6 +63,7 @@ function renderTable(
     view?: ViewDef;
     rows?: ObjectSummary[];
     properties?: PropertyDef[];
+    type?: TypeDef;
   } = {},
 ) {
   const shownView = overrides.view ?? view;
@@ -70,7 +71,7 @@ function renderTable(
   return renderWithProviders(
     <TableView
       spaceId="s1"
-      type={type}
+      type={overrides.type ?? type}
       view={shownView}
       rows={shownRows}
       properties={overrides.properties ?? properties}
@@ -111,6 +112,13 @@ describe("a table header", () => {
     });
     expect(header).toHaveAttribute("title", "Days since watered");
     expect(within(header).getByText("Days since watered")).toBeInTheDocument();
+  });
+
+  it("keeps a column the record page hides", () => {
+    renderTable({ type: { ...type, layout: { fields: ["size"] } } });
+    expect(
+      screen.getByRole("button", { name: /Sort by Days since watered/ }),
+    ).toBeInTheDocument();
   });
 
   it("names the title column's text format like every property", () => {

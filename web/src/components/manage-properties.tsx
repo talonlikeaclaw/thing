@@ -1,5 +1,5 @@
 import { Dialog } from "@base-ui/react/dialog";
-import { Lock, Pencil, Plus, X } from "lucide-react";
+import { Eye, EyeOff, Lock, Pencil, Plus, X } from "lucide-react";
 import { useMemo, useState } from "react";
 
 import { useUpdateType } from "@/api/queries";
@@ -27,6 +27,7 @@ import {
   computeKindLabel,
   effectiveMembers,
   effectiveProperties,
+  moveKeyTo,
   moveProperty,
   removeProperty,
 } from "@/lib/schema";
@@ -39,6 +40,11 @@ interface ManagePropertiesProps {
   canEdit: boolean;
   /** The table view an added column joins, when the opener has one. */
   view?: ViewDef;
+  /**
+   * Edit the record page's field layout instead of the type's member order:
+   * reorder the shown fields, hide or show one, and reset to the type order.
+   */
+  layoutMode?: boolean;
   onClose: () => void;
 }
 
@@ -46,6 +52,8 @@ interface MemberRow {
   member: TypeProperty;
   property: PropertyDef | undefined;
   generated: boolean;
+  /** Whether the record page currently shows this field. */
+  shown: boolean;
 }
 
 /**
@@ -60,6 +68,7 @@ export function ManageProperties({
   library,
   canEdit,
   view,
+  layoutMode = false,
   onClose,
 }: ManagePropertiesProps) {
   const update = useUpdateType(spaceId, type.key);
@@ -70,18 +79,52 @@ export function ManageProperties({
   const [pendingKey, setPendingKey] = useState<string | null>(null);
   const toast = useToast();
 
+  const members = useMemo(() => effectiveMembers(type), [type]);
+  const memberKeys = useMemo(() => members.map((member) => member.key), [members]);
+  const layout = layoutMode ? (type.layout?.fields ?? null) : null;
+  const shownKeys = useMemo(() => {
+    if (!layoutMode || layout === null) {
+      return memberKeys;
+    }
+    const available = new Set(memberKeys);
+    const seen = new Set<string>();
+    const ordered: string[] = [];
+    for (const key of layout) {
+      if (available.has(key) && !seen.has(key)) {
+        seen.add(key);
+        ordered.push(key);
+      }
+    }
+    return ordered;
+  }, [layoutMode, layout, memberKeys]);
+
   const definitions = useMemo(
     () => effectiveProperties(type, library),
     [type, library],
   );
   const rows = useMemo<MemberRow[]>(() => {
     const generated = new Set((type.implicit_properties ?? []).map((property) => property.key));
-    return effectiveMembers(type).map((member) => ({
-      member,
-      property: definitions.find((property) => property.key === member.key),
-      generated: generated.has(member.key),
-    }));
-  }, [type, definitions]);
+    const shown = new Set(shownKeys);
+    const byKey = new Map(members.map((member) => [member.key, member]));
+    const order =
+      layoutMode && layout !== null
+        ? [...shownKeys, ...memberKeys.filter((key) => !shown.has(key))]
+        : memberKeys;
+    return order.flatMap((key) => {
+      const member = byKey.get(key);
+      if (!member) {
+        return [];
+      }
+      return [
+        {
+          member,
+          property: definitions.find((property) => property.key === key),
+          generated: generated.has(key),
+          shown: !layoutMode || shown.has(key),
+        },
+      ];
+    });
+  }, [layout, layoutMode, members, memberKeys, shownKeys, definitions]);
   const needle = foldProperty(query);
   const matches =
     needle === ""
@@ -93,7 +136,7 @@ export function ManageProperties({
         );
   const editingRow = rows.find((row) => row.member.key === editingKey);
   const editing = editingRow?.property;
-  const writable = type.properties.length;
+  const writable = layoutMode ? shownKeys.length : type.properties.length;
 
   function write(next: TypeProperty[], key: string) {
     setPendingKey(key);
@@ -106,7 +149,25 @@ export function ManageProperties({
     );
   }
 
+  function writeLayout(fields: string[], key: string) {
+    setPendingKey(key);
+    update.mutate(
+      { layout: { fields } },
+      {
+        onError: (failure) => toast.showToast(readError(failure), "danger"),
+        onSettled: () => setPendingKey(null),
+      },
+    );
+  }
+
   function moveTo(key: string, position: number) {
+    if (layoutMode) {
+      const next = moveKeyTo(shownKeys, key, position);
+      if (next !== shownKeys) {
+        writeLayout(next, key);
+      }
+      return;
+    }
     const from = type.properties.findIndex((member) => member.key === key);
     if (from === -1) {
       return;
@@ -116,6 +177,28 @@ export function ManageProperties({
       return;
     }
     write(moveProperty(type.properties, key, delta), key);
+  }
+
+  function hide(key: string) {
+    writeLayout(
+      shownKeys.filter((field) => field !== key),
+      key,
+    );
+  }
+
+  function show(key: string) {
+    writeLayout([...shownKeys, key], key);
+  }
+
+  function resetLayout() {
+    setPendingKey("__layout");
+    update.mutate(
+      { layout: null },
+      {
+        onError: (failure) => toast.showToast(readError(failure), "danger"),
+        onSettled: () => setPendingKey(null),
+      },
+    );
   }
 
   function remove(key: string) {
@@ -160,11 +243,31 @@ export function ManageProperties({
               </SheetHeader>
 
               <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-[var(--space-4)] py-[var(--space-3)] pb-[max(1rem,env(safe-area-inset-bottom))]">
-                <p className="text-[13px] text-muted">
-                  {type.name} carries {rows.length}{" "}
-                  {rows.length === 1 ? "property" : "properties"}. Reorder or remove a member
-                  here; the definition itself stays in the space library.
-                </p>
+                {layoutMode ? (
+                  <p className="text-[13px] text-muted">
+                    {type.name} shows {shownKeys.length} of {rows.length}{" "}
+                    {rows.length === 1 ? "field" : "fields"} on a record. Reorder the
+                    shown fields and hide the rest; views, search and exports keep
+                    every property.
+                  </p>
+                ) : (
+                  <p className="text-[13px] text-muted">
+                    {type.name} carries {rows.length}{" "}
+                    {rows.length === 1 ? "property" : "properties"}. Reorder or remove a member
+                    here; the definition itself stays in the space library.
+                  </p>
+                )}
+                {layoutMode && type.layout ? (
+                  <Button
+                    type="button"
+                    variant="glass"
+                    className="mt-3 min-h-9 border-line-strong/80 bg-ink/10 text-data pointer-coarse:min-h-11"
+                    disabled={pendingKey !== null}
+                    onClick={resetLayout}
+                  >
+                    Reset to type order
+                  </Button>
+                ) : null}
 
                 <div className="mt-3 rounded-[20px] bg-inset p-2">
                   <SearchRow
@@ -178,7 +281,7 @@ export function ManageProperties({
                     <Button
                       type="button"
                       variant="glass"
-                      className="mt-2 mb-2 min-h-9 w-full justify-start px-2 text-data pointer-coarse:min-h-11"
+                      className="mt-2 mb-2 min-h-9 w-full justify-start text-data pointer-coarse:min-h-11"
                       disabled={pendingKey !== null}
                       onClick={() => setAdding(true)}
                     >
@@ -195,11 +298,14 @@ export function ManageProperties({
                     </p>
                   ) : (
                     <ul className="mt-1 grid grid-cols-1 gap-1.5">
-                      {matches.map(({ member, property, generated }) => {
+                      {matches.map((row) => {
+                        const { member, property, generated, shown } = row;
                         const name = property?.name ?? member.key;
-                        const index = type.properties.findIndex(
-                          (candidate) => candidate.key === member.key,
-                        );
+                        const index = layoutMode
+                          ? shownKeys.indexOf(member.key)
+                          : type.properties.findIndex(
+                              (candidate) => candidate.key === member.key,
+                            );
                         return (
                           <li key={member.key} className="rounded-[12px] bg-surface px-2.5">
                             <ThumbRow className="items-center gap-2 py-1.5">
@@ -208,6 +314,11 @@ export function ManageProperties({
                                 {generated ? (
                                   <span className="text-[11px] leading-4 text-muted">
                                     Set by the schedule.
+                                  </span>
+                                ) : null}
+                                {layoutMode && !shown ? (
+                                  <span className="text-[11px] leading-4 text-muted">
+                                    Hidden on records.
                                   </span>
                                 ) : null}
                               </span>
@@ -227,7 +338,37 @@ export function ManageProperties({
                                   <Lock aria-hidden size={13} />
                                   <span className="sr-only">Locked</span>
                                 </span>
-                              ) : !canEdit ? null : (
+                              ) : null}
+                              {!canEdit ? null : layoutMode ? (
+                                <>
+                                  <SmallButton
+                                    label={
+                                      shown
+                                        ? `Hide ${name} from records`
+                                        : `Show ${name} on records`
+                                    }
+                                    disabled={pendingKey !== null}
+                                    onClick={() =>
+                                      shown ? hide(member.key) : show(member.key)
+                                    }
+                                  >
+                                    {shown ? (
+                                      <EyeOff aria-hidden size={14} />
+                                    ) : (
+                                      <Eye aria-hidden size={14} />
+                                    )}
+                                  </SmallButton>
+                                  {shown ? (
+                                    <PositionMenu
+                                      name={name}
+                                      index={index + 1}
+                                      count={writable}
+                                      disabled={pendingKey !== null}
+                                      onMove={(position) => moveTo(member.key, position)}
+                                    />
+                                  ) : null}
+                                </>
+                              ) : generated ? null : (
                                 <>
                                   <SmallButton
                                     label={`Edit ${name}`}
@@ -271,6 +412,7 @@ export function ManageProperties({
           type={type}
           library={library}
           view={view}
+          layout={layoutMode ? type.layout : undefined}
           onClose={() => setAdding(false)}
         />
       ) : null}

@@ -54,7 +54,7 @@ import { useWideLayout } from "@/lib/media";
 import { valueLabel } from "@/lib/format";
 import { completeLabel, dueTone, scheduleLabel } from "@/lib/schedule";
 import { foldProperty, scoreProperty } from "@/lib/property-search";
-import { computeDescription, effectiveMembers, formatLabel, sameJson } from "@/lib/schema";
+import { computeDescription, effectiveMembers, formatLabel, layoutOrder, sameJson } from "@/lib/schema";
 import { useDirtyGuard } from "@/lib/use-dirty-guard";
 import { useRecordRecent } from "@/lib/use-record-recent";
 import { rewriteMentions } from "@/lib/wiki-links";
@@ -425,6 +425,18 @@ export function ObjectPanel({
       .filter((key) => !members.has(key)),
     ...Object.keys(draft.values).filter((key) => !members.has(key)),
   ];
+  // A saved layout is the record page's exact field set; a key added from this
+  // panel stays visible until the type read carries its layout entry.
+  const layoutKeys = layoutOrder(type, keys);
+  const shownKeys = new Set(layoutKeys);
+  const orderedKeys = type?.layout
+    ? [
+        ...layoutKeys,
+        ...addedProperties
+          .map((property) => property.key)
+          .filter((key) => !shownKeys.has(key) && keys.includes(key)),
+      ]
+    : keys;
   // Once the type read carries an optimistic key, the definition wins.
   useEffect(() => {
     const carried = new Set(
@@ -437,11 +449,11 @@ export function ObjectPanel({
   }, [type]);
 
   const needle = foldProperty(propertyQuery);
-  const searchableProperties = effective.length > 8;
+  const searchableProperties = orderedKeys.length > 8;
   const visibleKeys =
     needle === ""
-      ? keys
-      : keys.filter((key) => {
+      ? orderedKeys
+      : orderedKeys.filter((key) => {
           const property = propertyByKey.get(key);
           return property
             ? scoreProperty(property, needle) !== null
@@ -1085,22 +1097,24 @@ export function ObjectPanel({
   const propertyActionButtons =
     canEdit && type ? (
       <>
-        <button
+        <Button
           type="button"
-          className="inline-flex min-h-8 items-center gap-1 rounded-full px-2 text-data text-muted transition-colors hover:bg-raised hover:text-ink pointer-coarse:min-h-11"
+          variant="glass"
+          className="min-h-9 whitespace-nowrap px-3 text-data pointer-coarse:min-h-11"
           onClick={() => setAddingProperty(true)}
         >
           <Plus aria-hidden size={13} />
           New property
-        </button>
-        <button
+        </Button>
+        <Button
           type="button"
-          className="inline-flex min-h-8 items-center gap-1 rounded-full px-2 text-data text-muted transition-colors hover:bg-raised hover:text-ink pointer-coarse:min-h-11"
+          variant="glass"
+          className="min-h-9 whitespace-nowrap px-3 text-data pointer-coarse:min-h-11"
           onClick={() => setManageOpen(true)}
         >
           <Settings2 aria-hidden size={13} />
           Manage properties
-        </button>
+        </Button>
       </>
     ) : null;
 
@@ -1111,7 +1125,7 @@ export function ObjectPanel({
       onChange={setPropertyQuery}
       label="Search properties"
       placeholder="Search properties."
-      count={`${visibleKeys.length} of ${keys.length}`}
+      count={`${visibleKeys.length} of ${orderedKeys.length}`}
     />
   ) : null;
 
@@ -1119,7 +1133,11 @@ export function ObjectPanel({
     <div className="mt-3 grid gap-2">
       {type && keys.length === 0 ? (
         <p className="rounded-[12px] bg-surface px-3 py-3 text-[13px] text-muted">
-          This type has no properties yet. Add one here or in Types & properties.
+          This type has no properties yet. Add one here or in Types &amp; properties.
+        </p>
+      ) : orderedKeys.length === 0 ? (
+        <p className="rounded-[12px] bg-surface px-3 py-3 text-[13px] text-muted">
+          No fields show on this record. Open Manage properties to show them.
         </p>
       ) : visibleKeys.length === 0 ? (
         <p className="rounded-[12px] bg-surface px-3 py-3 text-[13px] text-muted">
@@ -1557,11 +1575,11 @@ export function ObjectPanel({
                   <SlidersHorizontal aria-hidden size={15} strokeWidth={1.5} className="text-muted" />
                   Properties
                   <span className="font-mono text-[length:var(--text-small)] font-normal text-faint tnum">
-                    {keys.length}
+                    {orderedKeys.length}
                   </span>
                 </h2>
                 {propertyActionButtons ? (
-                  <div className="flex items-center gap-1">{propertyActionButtons}</div>
+                  <div className="flex items-center gap-1.5">{propertyActionButtons}</div>
                 ) : null}
               </div>
               {propertySearch}
@@ -1584,13 +1602,13 @@ export function ObjectPanel({
                   />
                   <span className="text-heading font-medium">Properties</span>
                   <span className="font-mono text-[length:var(--text-small)] font-normal text-faint tnum">
-                    {keys.length}
+                    {orderedKeys.length}
                   </span>
                 </span>
               </summary>
               <div className="mt-3">
                 {propertyActionButtons ? (
-                  <div className="mb-1 flex flex-wrap items-center gap-1">
+                  <div className="mb-2 flex flex-wrap items-center gap-1.5">
                     {propertyActionButtons}
                   </div>
                 ) : null}
@@ -1816,6 +1834,7 @@ export function ObjectPanel({
           spaceId={spaceId}
           type={type}
           library={library}
+          layout={type.layout}
           onAdded={(property) => {
             setAddedProperties((current) =>
               current.some((known) => known.key === property.key)
@@ -1833,6 +1852,7 @@ export function ObjectPanel({
           type={type}
           library={library}
           canEdit={canEdit}
+          layoutMode
           onClose={() => setManageOpen(false)}
         />
       ) : null}

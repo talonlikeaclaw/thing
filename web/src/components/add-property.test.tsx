@@ -122,6 +122,44 @@ describe("AddPropertyDialog", () => {
     });
   });
 
+  it("appends a new field to the record layout", async () => {
+    const calls = logCalls();
+    stubFetch((input, init) => {
+      const url = requestUrl(input);
+      const method = init?.method ?? "GET";
+      if (method === "PATCH") {
+        const body = JSON.parse(String(init?.body)) as Record<string, unknown>;
+        calls.push({ method, url, body });
+        return jsonResponse(album([{ key: "artist", required: false, featured: true }]));
+      }
+      if (url.endsWith("/api/spaces/s1/types")) {
+        return jsonResponse([]);
+      }
+      throw new Error(`unstubbed ${method} ${url}`);
+    });
+
+    renderWithProviders(
+      <AddPropertyDialog
+        spaceId="s1"
+        type={album([{ key: "room", required: false, featured: true }])}
+        library={[room, artist]}
+        layout={{ fields: ["room"] }}
+        onClose={() => undefined}
+      />,
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: "Add property" }));
+
+    await waitFor(() => expect(calls).toHaveLength(1));
+    expect(calls[0]?.body).toMatchObject({
+      properties: [
+        { key: "room", required: false, featured: true },
+        { key: "artist", required: false, featured: true },
+      ],
+      layout: { fields: ["room", "artist"] },
+    });
+  });
+
   it("adds the column to the view when the table passes one", async () => {
     const calls = logCalls();
     stubFetch((input, init) => {

@@ -298,6 +298,32 @@ export const CHANGELOG: ChangelogEntry[] = [
         ],
       },
       {
+        title: "Record page",
+        intro: "Choose the fields a record shows and their order.",
+        items: [
+          {
+            lead: "Fields you choose",
+            body: "The record page shows only the fields in its saved layout, in the order you set.",
+          },
+          {
+            lead: "Hidden fields stay available",
+            body: "Hiding a field from a record leaves it in the table, filters, search and CSV export.",
+          },
+          {
+            lead: "Reset to type order",
+            body: "Reset to type order clears the record layout so every member shows in the type's order again.",
+          },
+          {
+            lead: "Field actions at rest",
+            body: "New property, Manage properties and Reset to type order read as frosted buttons before you hover them.",
+          },
+          {
+            lead: "New field joins the record",
+            body: "A property added from a record joins that record's layout, so it never lands hidden.",
+          },
+        ],
+      },
+      {
         title: "Properties",
         intro: "One property form across the table, the record and the library.",
         items: [
