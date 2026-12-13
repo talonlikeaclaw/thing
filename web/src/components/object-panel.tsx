@@ -1059,6 +1059,7 @@ export function ObjectPanel({
             property={property}
             value={draft.values[key] ?? null}
             label={object.properties[key]?.label ?? ""}
+            targets={object.properties[key]?.targets}
             computed={computeDescription(property, library)}
             canEdit={canEdit}
             timeZone={timeZone}

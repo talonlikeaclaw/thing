@@ -488,6 +488,52 @@ describe("PropertyEditorForm relation rules", () => {
     target_type: "person",
   };
 
+  it("writes the chosen preview and clears it with null", async () => {
+    const body = stubRelationWrites(supervisor);
+    const { unmount } = renderWithProviders(
+      <PropertyEditorForm
+        spaceId="s1"
+        property={supervisor}
+        types={[]}
+        library={[supervisor, active]}
+        canEdit
+      />,
+    );
+
+    await screen.findByText("Every record of the linked type.");
+    fireEvent.click(screen.getByRole("combobox", { name: "Preview" }));
+    const activeOption = await screen.findByRole("option", { name: "Active" });
+    fireEvent.pointerDown(activeOption, { pointerType: "mouse" });
+    fireEvent.click(activeOption);
+    fireEvent.click(screen.getByRole("button", { name: "Save property" }));
+
+    await waitFor(() => expect(body()).not.toBeNull());
+    expect(body()).toEqual({ name: "Supervisor", preview: "active" });
+    unmount();
+
+    const previewed: PropertyDef = { ...supervisor, preview: "active" };
+    const cleared = stubRelationWrites(previewed);
+    renderWithProviders(
+      <PropertyEditorForm
+        spaceId="s1"
+        property={previewed}
+        types={[]}
+        library={[previewed, active]}
+        canEdit
+      />,
+    );
+
+    await screen.findByText("Every record of the linked type.");
+    fireEvent.click(screen.getByRole("combobox", { name: "Preview" }));
+    const titleOption = await screen.findByRole("option", { name: "Title only" });
+    fireEvent.pointerDown(titleOption, { pointerType: "mouse" });
+    fireEvent.click(titleOption);
+    fireEvent.click(screen.getByRole("button", { name: "Save property" }));
+
+    await waitFor(() => expect(cleared()).not.toBeNull());
+    expect(cleared()).toEqual({ name: "Supervisor", preview: null });
+  });
+
   it("offers a target filter and writes one source per target", async () => {
     const body = stubRelationWrites(supervisor);
     renderWithProviders(

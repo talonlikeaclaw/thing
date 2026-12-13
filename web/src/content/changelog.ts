@@ -318,6 +318,10 @@ export const CHANGELOG: ChangelogEntry[] = [
             body: "New property, Manage properties and Reset to type order read as frosted buttons before you hover them.",
           },
           {
+            lead: "Edit a field's definition",
+            body: "A field's pencil in the record's Properties sheet opens its definition, including a relation's preview.",
+          },
+          {
             lead: "New field joins the record",
             body: "A property added from a record joins that record's layout, so it never lands hidden.",
           },
@@ -362,6 +366,24 @@ export const CHANGELOG: ChangelogEntry[] = [
           {
             lead: "One tray in the add sheet",
             body: "The Add property sheet puts its library list, new-definition fields, view choice and membership in the same recessed trays and cards as the manage sheet.",
+          },
+        ],
+      },
+      {
+        title: "Relations",
+        intro: "A linked record can show one of its own values beside the title.",
+        items: [
+          {
+            lead: "Chips that say more",
+            body: "A relation's chip reads the linked record's title and the value of the property you pick.",
+          },
+          {
+            lead: "Pick the preview",
+            body: "The relation's property form offers the linked type's stored properties as the text after the title.",
+          },
+          {
+            lead: "Title only",
+            body: "Choosing Title only returns every chip to the bare title.",
           },
         ],
       },

@@ -628,6 +628,110 @@ mod tests {
         SpaceIndex::rebuild_from_disk(&store).expect("index")
     }
 
+    /// A space with a target record and a relation whose property previews its room.
+    fn preview_index() -> (SpaceIndex, Uuid) {
+        let dir = tempfile::tempdir().expect("a temporary space");
+        let meta = thing_core::model::SpaceMeta {
+            id: Uuid::now_v7(),
+            name: "Garden".to_owned(),
+            icon: None,
+            accent: None,
+            timezone: "UTC".to_owned(),
+            daily_type: None,
+            created_at: OffsetDateTime::now_utc(),
+            members: Vec::new(),
+        };
+        let store = thing_core::store::fs::FsSpaceStore::create(dir.path(), &meta)
+            .expect("creates the space");
+        let room = property("room", PropertyFormat::Text);
+        let mut parent = property("parent", PropertyFormat::Relation);
+        parent.target_type = Some("plant".to_owned());
+        parent.preview = Some("room".to_owned());
+        thing_core::store::SpaceStore::save_property(&store, &room, None).expect("room");
+        thing_core::store::SpaceStore::save_property(&store, &parent, None).expect("parent");
+        let def = TypeDef {
+            key: "plant".to_owned(),
+            name: "Plant".to_owned(),
+            name_plural: "Plants".to_owned(),
+            icon: None,
+            description: String::new(),
+            schedule: false,
+            schedule_labels: Default::default(),
+            properties: ["room", "parent"]
+                .into_iter()
+                .map(|key| TypeProperty {
+                    key: key.to_owned(),
+                    required: false,
+                    featured: false,
+                    default: None,
+                })
+                .collect(),
+            views: vec![table_view(&["room", "parent"])],
+            default_view: "all".to_owned(),
+            layout: None,
+        };
+        thing_core::store::SpaceStore::save_type(&store, &def, None).expect("type");
+        let target_id = Uuid::now_v7();
+        let target = ObjectDoc {
+            id: target_id,
+            type_key: "plant".to_owned(),
+            title: "Monstera".to_owned(),
+            icon: None,
+            cover: None,
+            cover_position: None,
+            rev: 1,
+            created_at: OffsetDateTime::UNIX_EPOCH,
+            updated_at: OffsetDateTime::UNIX_EPOCH,
+            created_by: Uuid::now_v7(),
+            updated_by: Uuid::now_v7(),
+            trashed_at: None,
+            trashed_from: None,
+            properties: BTreeMap::from([("room".to_owned(), Value::Text("Kitchen".to_owned()))]),
+            body: String::new(),
+        };
+        let path = thing_core::store::SpaceStore::new_object_path(&store, "plant", "Monstera")
+            .expect("object path");
+        thing_core::store::SpaceStore::save_object(&store, &path, &target, None).expect("target");
+        let index = SpaceIndex::rebuild_from_disk(&store).expect("index");
+        (index, target_id)
+    }
+
+    /// The type's default table view: title first, then every column given.
+    fn table_view(columns: &[&str]) -> ViewDef {
+        ViewDef {
+            key: "all".to_owned(),
+            name: "All".to_owned(),
+            kind: ViewKind::Table,
+            sorts: vec![Sort {
+                property: "updated_at".to_owned(),
+                direction: Direction::Desc,
+                empty: EmptyPlacement::End,
+            }],
+            filter: Filter {
+                op: FilterOp::And,
+                conditions: Vec::new(),
+            },
+            columns: std::iter::once(TITLE_KEY.to_owned())
+                .chain(columns.iter().map(|key| (*key).to_owned()))
+                .collect(),
+            widths: BTreeMap::new(),
+            group_by: None,
+            cover: None,
+            date_property: None,
+            footer: None,
+            footer_hidden: Vec::new(),
+            footer_summary: BTreeMap::new(),
+            rules: Vec::new(),
+            row_height: None,
+            pinned: None,
+            row_property: None,
+            column_property: None,
+            metric: None,
+            parent_property: None,
+            end_date_property: None,
+        }
+    }
+
     /// A summary of one object of a type whose view shows every property given.
     fn summary(properties: &BTreeMap<String, Value>, columns: &[&str]) -> (TypeDef, ObjectSummary) {
         let def = TypeDef {
@@ -647,38 +751,7 @@ mod tests {
                     default: None,
                 })
                 .collect(),
-            views: vec![ViewDef {
-                key: "all".to_owned(),
-                name: "All".to_owned(),
-                kind: ViewKind::Table,
-                sorts: vec![Sort {
-                    property: "updated_at".to_owned(),
-                    direction: Direction::Desc,
-                    empty: EmptyPlacement::End,
-                }],
-                filter: Filter {
-                    op: FilterOp::And,
-                    conditions: Vec::new(),
-                },
-                columns: std::iter::once(TITLE_KEY.to_owned())
-                    .chain(columns.iter().map(|key| (*key).to_owned()))
-                    .collect(),
-                widths: BTreeMap::new(),
-                group_by: None,
-                cover: None,
-                date_property: None,
-                footer: None,
-                footer_hidden: Vec::new(),
-                footer_summary: BTreeMap::new(),
-                rules: Vec::new(),
-                row_height: None,
-                pinned: None,
-                row_property: None,
-                column_property: None,
-                metric: None,
-                parent_property: None,
-                end_date_property: None,
-            }],
+            views: vec![table_view(columns)],
             default_view: "all".to_owned(),
             layout: None,
         };
@@ -744,6 +817,25 @@ mod tests {
                 &Value::Text(target.clone())
             ),
             json!({ "value": target, "label": target, "missing": true })
+        );
+    }
+
+    #[test]
+    fn a_relation_with_a_preview_carries_the_target_text() {
+        let (index, target_id) = preview_index();
+        assert_eq!(
+            value_json(
+                &index,
+                &MemberNames::new(),
+                "parent",
+                &Value::Text(target_id.to_string())
+            ),
+            json!({
+                "value": target_id.to_string(),
+                "label": "Monstera",
+                "missing": false,
+                "targets": [{ "id": target_id.to_string(), "text": "Kitchen" }],
+            })
         );
     }
 

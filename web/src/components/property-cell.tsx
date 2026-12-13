@@ -3,7 +3,7 @@ import { Popover } from "@base-ui/react/popover";
 import { Check, ChevronDown, FileText, Image as ImageIcon, TriangleAlert } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
-import type { PropertyDef, ScheduleState, ValueJson, WriteResult } from "@/api/types";
+import type { PropertyDef, RelationTarget, ScheduleState, ValueJson, WriteResult } from "@/api/types";
 import { useThumbHandedness } from "@/components/handedness";
 import { PropertyInput, TitleInput } from "@/components/property-input";
 import { ThingIcon } from "@/components/thing-icon";
@@ -17,7 +17,7 @@ import {
 import { useToast } from "@/components/ui/toast";
 import { useCompactWidth } from "@/lib/media";
 import { formatDateTime, formatDay } from "@/lib/display";
-import { isBlank, isChecked, optionName } from "@/lib/format";
+import { isBlank, isChecked, optionName, relationIds, relationText } from "@/lib/format";
 import { imagePaths } from "@/lib/files";
 import { dueCellLabel, dueTone } from "@/lib/schedule";
 import { alignOf, displayLabel } from "@/lib/presentation";
@@ -142,6 +142,7 @@ export function PropertyCell({
           property={property}
           value={value}
           label={label}
+          targets={cell?.targets}
           schedule={schedule}
           missing={cell?.missing}
           timeZone={timeZone}
@@ -222,6 +223,7 @@ export function PropertyCell({
               property={property}
               value={value}
               label={label}
+              targets={cell?.targets}
               schedule={schedule}
               missing={cell?.missing}
               timeZone={timeZone}
@@ -303,6 +305,7 @@ export function PropertyCell({
         property={property}
         value={value}
         label={label}
+        targets={cell?.targets}
         schedule={schedule}
         missing={cell?.missing}
         timeZone={timeZone}
@@ -405,6 +408,7 @@ export function PropertyValue({
   property,
   value,
   label,
+  targets,
   schedule,
   missing,
   timeZone,
@@ -412,6 +416,7 @@ export function PropertyValue({
   property: PropertyDef;
   value: unknown;
   label: string;
+  targets?: RelationTarget[];
   schedule?: ScheduleState;
   missing?: boolean;
   timeZone?: string;
@@ -500,11 +505,13 @@ export function PropertyValue({
   }
 
   const text =
-    property.format === "datetime" && typeof value === "string"
-      ? formatDateTime(value, timeZone)
-      : property.format === "date" && typeof value === "string"
-        ? formatDay(value)
-        : label;
+    property.format === "relation" && targets && targets.length > 0
+      ? relationText(relationIds(value), label, targets)
+      : property.format === "datetime" && typeof value === "string"
+        ? formatDateTime(value, timeZone)
+        : property.format === "date" && typeof value === "string"
+          ? formatDay(value)
+          : label;
   // The schedule's own phrase replaces the value only when it says more.
   const dueText = due ? dueCellLabel(due, value) : null;
   const shownDue =

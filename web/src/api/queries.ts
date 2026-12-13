@@ -532,6 +532,8 @@ export interface UpdateProperty {
   target_filter?: Filter | null;
   /** One source per target; leaving it out leaves it alone. */
   one_to_one?: boolean;
+  /** `relation` only: the target property shown beside the title; `null` clears. */
+  preview?: string | null;
 }
 
 export function useCreateProperty(spaceId: string) {

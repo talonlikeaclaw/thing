@@ -61,6 +61,44 @@ describe("a calculated cell", () => {
   });
 });
 
+describe("a relation cell", () => {
+  const parent: PropertyDef = {
+    key: "parent",
+    name: "Parent",
+    format: "relation",
+    target_type: "plant",
+  };
+  const id = "0199a0c0-0000-7000-8000-00000000000a";
+
+  function renderRelation(targets?: { id: string; text: string }[]) {
+    return renderWithProviders(
+      <PropertyCell
+        spaceId="space"
+        property={parent}
+        cell={{ value: id, label: "Monstera", targets }}
+        schedule={undefined}
+        canEdit
+        rowTitle="Leaf"
+        onCommit={() => Promise.resolve({ ok: true })}
+      />,
+    );
+  }
+
+  it("reads the target title with its preview text", () => {
+    renderRelation([{ id, text: "2026-11-30" }]);
+    expect(
+      screen.getByRole("button", { name: /Edit Parent for “Leaf”/ }),
+    ).toHaveTextContent("Monstera · 2026-11-30");
+  });
+
+  it("keeps the bare title when the property has no preview", () => {
+    renderRelation();
+    expect(
+      screen.getByRole("button", { name: /Edit Parent for “Leaf”/ }),
+    ).toHaveTextContent(/^Monstera$/);
+  });
+});
+
 describe("a refused cell write", () => {
   const price: PropertyDef = { key: "price", name: "Price", format: "number" };
 

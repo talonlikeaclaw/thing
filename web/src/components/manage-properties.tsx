@@ -246,9 +246,9 @@ export function ManageProperties({
                 {layoutMode ? (
                   <p className="text-[13px] text-muted">
                     {type.name} shows {shownKeys.length} of {rows.length}{" "}
-                    {rows.length === 1 ? "field" : "fields"} on a record. Reorder the
-                    shown fields and hide the rest; views, search and exports keep
-                    every property.
+                    {rows.length === 1 ? "field" : "fields"} on a record. Reorder or
+                    hide a field here; its pencil edits the definition. Views, search
+                    and exports keep every property.
                   </p>
                 ) : (
                   <p className="text-[13px] text-muted">
@@ -358,6 +358,17 @@ export function ManageProperties({
                                       <Eye aria-hidden size={14} />
                                     )}
                                   </SmallButton>
+                                  {generated ? null : (
+                                    <SmallButton
+                                      label={`Edit ${name}`}
+                                      disabled={
+                                        pendingKey !== null || property === undefined
+                                      }
+                                      onClick={() => setEditingKey(member.key)}
+                                    >
+                                      <Pencil aria-hidden size={14} />
+                                    </SmallButton>
+                                  )}
                                   {shown ? (
                                     <PositionMenu
                                       name={name}

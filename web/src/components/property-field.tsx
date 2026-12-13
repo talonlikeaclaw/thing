@@ -3,7 +3,7 @@ import { CalendarDays, Check, ChevronDown, Plus, X } from "lucide-react";
 import { useState } from "react";
 
 import { useRelationChoices, useSpace, useTypes, useUpdateProperty } from "@/api/queries";
-import type { PropertyDef } from "@/api/types";
+import type { PropertyDef, RelationTarget } from "@/api/types";
 import { AttachmentField } from "@/components/attachment-field";
 import { FileField } from "@/components/file-field";
 import { ThumbRow, useThumbHandedness } from "@/components/handedness";
@@ -20,6 +20,8 @@ import {
   isChecked,
   optionName,
   relationChips,
+  relationIds,
+  relationText,
   typeLabel,
 } from "@/lib/format";
 import { todayIn } from "@/lib/timezone";
@@ -32,6 +34,8 @@ interface PropertyFieldProps {
   value: unknown;
   /** The server's label for the current value: read-only text and relation chips. */
   label: string;
+  /** The relation's preview text per live target, when the property names one. */
+  targets?: RelationTarget[];
   canEdit: boolean;
   /** A reason the field is read-only even for an editor; shown under the value. */
   locked?: string;
@@ -72,6 +76,7 @@ export function PropertyField(props: PropertyFieldProps) {
           property={props.property}
           value={props.value}
           label={props.label}
+          targets={props.targets}
           timeZone={props.timeZone}
         />
         <span className="text-data text-faint">{props.computed || "Calculated"}</span>
@@ -86,6 +91,7 @@ export function PropertyField(props: PropertyFieldProps) {
         property={props.property}
         value={props.value}
         label={props.label}
+        targets={props.targets}
         timeZone={props.timeZone}
       />
     );
@@ -99,6 +105,7 @@ export function PropertyField(props: PropertyFieldProps) {
           property={props.property}
           value={props.value}
           label={props.label}
+          targets={props.targets}
         />
         <span className="text-data text-faint">{props.locked}</span>
       </div>
@@ -157,12 +164,14 @@ function ReadOnlyValue({
   property,
   value,
   label,
+  targets,
   timeZone,
 }: {
   spaceId: string;
   property: PropertyDef;
   value: unknown;
   label: string;
+  targets?: RelationTarget[];
   timeZone?: string;
 }) {
   if (property.format === "file" || property.format === "image") {
@@ -267,6 +276,10 @@ function ReadOnlyValue({
       </span>
     );
   }
+  const relationLabel =
+    property.format === "relation" && targets && targets.length > 0
+      ? relationText(relationIds(value), label, targets)
+      : null;
   return (
     <span
       className={cn(
@@ -278,9 +291,10 @@ function ReadOnlyValue({
         property.format === "relation" && "font-mono text-[12.5px]",
       )}
     >
-      {property.format === "datetime" && typeof value === "string"
-        ? formatDateTime(value, timeZone)
-        : label}
+      {relationLabel ??
+        (property.format === "datetime" && typeof value === "string"
+          ? formatDateTime(value, timeZone)
+          : label)}
     </span>
   );
 }
@@ -864,18 +878,14 @@ function MemberField({ spaceId, property, value, label, onChange }: PropertyFiel
  * search list opens only when the user asks for it, so mounting a record does
  * not fetch (or render) up to 500 targets.
  */
-function RelationField({ spaceId, property, value, label, onChange }: PropertyFieldProps) {
+function RelationField({ spaceId, property, value, label, targets, onChange }: PropertyFieldProps) {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
   const { choices, loading } = useRelationChoices(spaceId, property, open);
   const types = useTypes(spaceId);
   const handedness = useThumbHandedness();
   const multi = property.multi === true;
-  const selected = Array.isArray(value)
-    ? value.filter((item): item is string => typeof item === "string")
-    : typeof value === "string"
-      ? [value]
-      : [];
+  const selected = relationIds(value);
   const needle = query.trim().toLowerCase();
   const visible = choices.filter((choice) => choice.title.toLowerCase().includes(needle));
   const known = new Set(choices.map((choice) => choice.id));
@@ -883,7 +893,7 @@ function RelationField({ spaceId, property, value, label, onChange }: PropertyFi
   const absent = open && !loading ? selected.filter((id) => !known.has(id)) : [];
   const choiceType = new Map(choices.map((choice) => [choice.id, choice.type]));
   const choiceTitle = new Map(choices.map((choice) => [choice.id, choice.title]));
-  const chips = relationChips(selected, label)
+  const chips = relationChips(selected, label, targets)
     .map((chip) => ({ ...chip, title: choiceTitle.get(chip.id) ?? chip.title }))
     .filter((chip) => !absent.includes(chip.id));
 
@@ -925,7 +935,10 @@ function RelationField({ spaceId, property, value, label, onChange }: PropertyFi
                   key={chip.id}
                   className="flex max-w-full items-center gap-1 rounded-[10px] border border-line-interactive/70 bg-raised/40 py-0.5 pl-2.5 pr-0.5 text-[length:var(--text-small)]"
                 >
-                  <span className="min-w-0 truncate">{chip.title}</span>
+                  <span className="min-w-0 truncate" title={chip.text ? `${chip.title} · ${chip.text}` : chip.title}>
+                    {chip.title}
+                    {chip.text ? <span className="text-faint"> · {chip.text}</span> : null}
+                  </span>
                   {type ? (
                     <span className="shrink-0 text-[11px] text-faint">
                       {typeLabel(types.data, type)}

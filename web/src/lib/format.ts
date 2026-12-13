@@ -1,4 +1,4 @@
-import type { PropertyDef, PropertyFormat } from "@/api/types";
+import type { PropertyDef, PropertyFormat, RelationTarget } from "@/api/types";
 import { shortId } from "@/lib/display";
 import { fileName } from "@/lib/files";
 import { recurrenceSummary } from "@/lib/schedule";
@@ -38,6 +38,17 @@ export function typeLabel(
 export interface RelationChip {
   id: string;
   title: string;
+  /** The target's preview value, when the relation's property names one. */
+  text?: string;
+}
+
+/** A relation value as the ids it stores; absent or malformed is an empty list. */
+export function relationIds(value: unknown): string[] {
+  return Array.isArray(value)
+    ? value.filter((item): item is string => typeof item === "string")
+    : typeof value === "string"
+      ? [value]
+      : [];
 }
 
 /**
@@ -47,9 +58,15 @@ export interface RelationChip {
  * A missing target's label is its own id; the chip shows the id's tail instead
  * of a UUID. When the joined label cannot be split into one part per id (a
  * title containing ", "), every chip falls back to the id's tail rather than
- * pairing a title with the wrong record.
+ * pairing a title with the wrong record. `targets` adds the preview text the
+ * server rendered for each live target.
  */
-export function relationChips(ids: readonly string[], label: string): RelationChip[] {
+export function relationChips(
+  ids: readonly string[],
+  label: string,
+  targets?: readonly RelationTarget[],
+): RelationChip[] {
+  const previews = new Map((targets ?? []).map((target) => [target.id, target.text]));
   const title = (part: string | undefined, id: string) =>
     part === undefined || part === "" || part === id ? shortId(id) : part;
   const [first, ...rest] = ids;
@@ -58,11 +75,36 @@ export function relationChips(ids: readonly string[], label: string): RelationCh
   }
   const text = label.trim();
   if (rest.length === 0) {
-    return [{ id: first, title: title(text, first) }];
+    const preview = previews.get(first);
+    return [
+      {
+        id: first,
+        title: title(text, first),
+        ...(preview ? { text: preview } : {}),
+      },
+    ];
   }
   const parts = text.split(", ");
   const aligned = parts.length === ids.length;
-  return ids.map((id, index) => ({ id, title: title(aligned ? parts[index] : undefined, id) }));
+  return ids.map((id, index) => {
+    const preview = previews.get(id);
+    return {
+      id,
+      title: title(aligned ? parts[index] : undefined, id),
+      ...(preview ? { text: preview } : {}),
+    };
+  });
+}
+
+/** A relation's read text: `Title · preview` per target, joined with commas. */
+export function relationText(
+  ids: readonly string[],
+  label: string,
+  targets?: readonly RelationTarget[],
+): string {
+  return relationChips(ids, label, targets)
+    .map((chip) => (chip.text ? `${chip.title} · ${chip.text}` : chip.title))
+    .join(", ");
 }
 
 function plain(value: unknown): string {

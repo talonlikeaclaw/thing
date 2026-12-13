@@ -430,12 +430,20 @@ export interface TypeSummary {
   object_count: number;
 }
 
+/** One live relation target's preview text, when the property names a preview. */
+export interface RelationTarget {
+  id: Uuid;
+  text: string;
+}
+
 /** One value as the server renders it: raw for comparison, label for display. */
 export interface ValueJson {
   value: unknown;
   label: string;
   /** Relation values only: at least one target is not in the space. */
   missing?: boolean;
+  /** Relation values only: the preview text beside each live target. */
+  targets?: RelationTarget[];
 }
 
 /** One stored attachment, as the upload route answers. */

@@ -172,6 +172,7 @@ export function BoardView({
                                         property={property}
                                         value={row.values[key]?.value}
                                         label={row.values[key]?.label ?? ""}
+                                        targets={row.values[key]?.targets}
                                         missing={row.values[key]?.missing}
                                         schedule={row.schedule}
                                         timeZone={timeZone}

@@ -40,7 +40,7 @@ import {
   validationPayload,
   type ValidationDraft,
 } from "@/components/schema/validation-fields";
-import { Button, FormError, StickyActionBar, TextField } from "@/components/ui/controls";
+import { Button, FormError, SelectField, StickyActionBar, TextField } from "@/components/ui/controls";
 import { FieldRow, Group, GroupControl, SectionRule } from "@/components/ui/page";
 import {
   SheetCloseButton,
@@ -56,6 +56,7 @@ import { useDirtyGuard } from "@/lib/use-dirty-guard";
 import { promotionBlocker } from "@/lib/promotion";
 import {
   computeKindLabel,
+  effectiveMembers,
   effectiveProperties,
   formatLabel,
   formatMatrix,
@@ -134,6 +135,19 @@ export function PropertyEditorForm({
     [library, property.key],
   );
   const readByRollups = rollupReaders.length > 0;
+  // Preview candidates: the linked type's own stored, non-relation properties.
+  const previewChoices = useMemo(() => {
+    if (!targetType) {
+      return [];
+    }
+    const members = new Set(effectiveMembers(targetType).map((member) => member.key));
+    return effectiveProperties(targetType, library).filter(
+      (candidate) =>
+        members.has(candidate.key) &&
+        !isComputed(candidate) &&
+        candidate.format !== "relation",
+    );
+  }, [targetType, library]);
   const toast = useToast();
   const [name, setName] = useState(property.name);
   const [draft, setDraft] = useState<ComputedDraft>(() => computedDraft(property));
@@ -147,6 +161,8 @@ export function PropertyEditorForm({
     () => property.target_filter ?? { op: "and", conditions: [] },
   );
   const [oneToOne, setOneToOne] = useState(() => property.one_to_one ?? false);
+  /** The target property a chip reads after its title; empty means title only. */
+  const [preview, setPreview] = useState(() => property.preview ?? "");
   const [membership, setMembership] = useState<TypeProperty | null>(member ?? null);
   /** A half-typed default blocks the one Save, exactly as it does on a record. */
   const [defaultInvalid, setDefaultInvalid] = useState(false);
@@ -165,6 +181,7 @@ export function PropertyEditorForm({
       setOptions(optionDrafts(update.data.options));
       setTargetFilter(update.data.target_filter ?? { op: "and", conditions: [] });
       setOneToOne(update.data.one_to_one ?? false);
+      setPreview(update.data.preview ?? "");
     }
   }, [update.data]);
 
@@ -199,6 +216,7 @@ export function PropertyEditorForm({
   const filterValue = targetFilter.conditions.length > 0 ? targetFilter : null;
   const filterChanged = !sameJson(filterValue, property.target_filter ?? null);
   const oneToOneChanged = oneToOne !== (property.one_to_one ?? false);
+  const previewChanged = (preview || null) !== (property.preview ?? null);
   const payload = {
     name: name.trim(),
     ...(calculated ? computedPatch(draft) : {}),
@@ -207,6 +225,7 @@ export function PropertyEditorForm({
     ...(validationChanged ? { validation: validationValue } : {}),
     ...(filterChanged ? { target_filter: filterValue } : {}),
     ...(oneToOneChanged ? { one_to_one: oneToOne } : {}),
+    ...(previewChanged ? { preview: preview || null } : {}),
   };
   const initial = {
     name: property.name,
@@ -447,6 +466,29 @@ export function PropertyEditorForm({
                 <span>{property.multi ? "several records" : "one record"}</span>
               </p>
             </FieldRow>
+            {property.target_type ? (
+              <GroupControl>
+                <SelectField
+                  label="Preview"
+                  id={`property-${property.key}-preview`}
+                  value={preview}
+                  disabled={!canEdit}
+                  options={[
+                    { value: "", label: "Title only" },
+                    ...previewChoices.map((choice) => ({
+                      value: choice.key,
+                      label: choice.name,
+                    })),
+                    ...(preview &&
+                    !previewChoices.some((choice) => choice.key === preview)
+                      ? [{ value: preview, label: `${preview} (missing)` }]
+                      : []),
+                  ]}
+                  onValueChange={setPreview}
+                  hint="The linked record's property shown after its title."
+                />
+              </GroupControl>
+            ) : null}
             <FieldRow
               label={readByRollups ? "Which records count" : "Only linked records matching"}
               hint={

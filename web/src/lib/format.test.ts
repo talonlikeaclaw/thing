@@ -10,6 +10,7 @@ import {
   parseCellText,
   plural,
   relationChips,
+  relationText,
   relativeTime,
   typeLabel,
   valueLabel,
@@ -158,6 +159,28 @@ describe("relationChips", () => {
 
   it("has no chips for an empty relation", () => {
     expect(relationChips([], "")).toEqual([]);
+  });
+
+  it("adds the preview text to the live target's chip", () => {
+    expect(relationChips([a], "Fern", [{ id: a, text: "2026-11-30" }])).toEqual([
+      { id: a, title: "Fern", text: "2026-11-30" },
+    ]);
+    expect(
+      relationChips([a, b], "Fern, Monstera", [{ id: b, text: "study" }]),
+    ).toEqual([
+      { id: a, title: "Fern" },
+      { id: b, title: "Monstera", text: "study" },
+    ]);
+  });
+
+  it("reads relation text with the preview beside each title", () => {
+    expect(relationText([a], "Fern", [{ id: a, text: "2026-11-30" }])).toBe(
+      "Fern · 2026-11-30",
+    );
+    expect(relationText([a, b], "Fern, Monstera")).toBe("Fern, Monstera");
+    expect(relationText([a, b], `Fern, ${b}`, [{ id: a, text: "study" }])).toBe(
+      "Fern · study, 00000b",
+    );
   });
 
   it("writes a byte count in exact bytes then one decimal", () => {

@@ -290,6 +290,7 @@ describe("ManageProperties layout mode", () => {
 
     await waitFor(() => expect(writes).toHaveLength(1));
     expect(writes[0]).toEqual({ layout: { fields: ["room", "size"] } });
+    expect(screen.getByRole("button", { name: "Edit Bedroom" })).toBeInTheDocument();
   });
 
   it("shows a hidden field again at the end of the layout", async () => {

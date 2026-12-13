@@ -89,6 +89,7 @@ function RecordFacts({
                 property={property}
                 value={cell?.value}
                 label={cell?.label ?? ""}
+                targets={cell?.targets}
                 missing={cell?.missing}
                 schedule={row.schedule}
                 timeZone={timeZone}
@@ -221,6 +222,7 @@ export function RecordSummary({
                         property={property}
                         value={cell?.value}
                         label={cell?.label ?? ""}
+                        targets={cell?.targets}
                         missing={cell?.missing}
                         schedule={row.schedule}
                         timeZone={timeZone}
