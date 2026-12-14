@@ -13,6 +13,7 @@ import { useNavigate } from "react-router";
 import {
   useMe,
   useProperties,
+  useSavedQueries,
   useSearch,
   useSpace,
   useSpaces,
@@ -56,7 +57,15 @@ interface PaletteItem {
   disabled?: boolean;
 }
 
-type SectionId = "day" | "actions" | "recent" | "records" | "types" | "properties" | "spaces";
+type SectionId =
+  | "day"
+  | "actions"
+  | "recent"
+  | "records"
+  | "queries"
+  | "types"
+  | "properties"
+  | "spaces";
 
 interface PaletteSection {
   id: SectionId;
@@ -141,6 +150,7 @@ export function CommandPalette({
   const space = useSpace(spaceId);
   const types = useTypes(spaceId);
   const properties = useProperties(spaceId);
+  const savedQueries = useSavedQueries(spaceId);
   const trash = useTrash(spaceId);
   const navigate = useNavigate();
   const [query, setQuery] = useState("");
@@ -210,6 +220,11 @@ export function CommandPalette({
         label: "Open Schedule",
         to: `/s/${spaceId}/agenda`,
       },
+      {
+        id: "action:queries",
+        label: "Open Queries",
+        to: `/s/${spaceId}/queries`,
+      },
       ...dayActions(spaceId, space.data?.timezone, space.data?.daily_type),
       {
         id: "action:types",
@@ -258,6 +273,15 @@ export function CommandPalette({
       ...(item.icon ? { icon: item.icon } : {}),
       to: `/s/${spaceId}/o/${item.id}`,
     }));
+  const queryItems: PaletteItem[] = (savedQueries.data ?? []).map((query) => ({
+    id: `query:${query.key}`,
+    label: query.name,
+    hint: `${plural(query.types.length, "type")} · ${plural(
+      query.filter.conditions.length,
+      "condition",
+    )}`,
+    to: `/s/${spaceId}/queries/${query.key}`,
+  }));
   const typeItems: PaletteItem[] = typeList.map((type) => ({
     id: `type:${type.key}`,
     label: type.name,
@@ -323,6 +347,9 @@ export function CommandPalette({
     if (recentItems.length > 0) {
       sections.push({ id: "recent", label: "Recent", items: recentItems });
     }
+    if (queryItems.length > 0) {
+      sections.push({ id: "queries", label: "Queries", items: queryItems });
+    }
     if (typeItems.length > 0) {
       sections.push({ id: "types", label: "Types", items: typeItems });
     }
@@ -339,6 +366,7 @@ export function CommandPalette({
       5,
     );
     const rankedSpaces = rank(trimmed, spaceItems, (item) => item.label).slice(0, 5);
+    const rankedQueries = rank(trimmed, queryItems, (item) => item.label).slice(0, 5);
     if (dayItem) {
       sections.push({ id: "day", label: "Day", items: [dayItem] });
     }
@@ -347,6 +375,9 @@ export function CommandPalette({
     }
     if (recordItems.length > 0) {
       sections.push({ id: "records", label: "Records", items: recordItems });
+    }
+    if (rankedQueries.length > 0) {
+      sections.push({ id: "queries", label: "Queries", items: rankedQueries });
     }
     if (rankedTypes.length > 0) {
       sections.push({ id: "types", label: "Types", items: rankedTypes });

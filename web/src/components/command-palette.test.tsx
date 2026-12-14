@@ -72,6 +72,17 @@ function stubPalette(
     if (url.endsWith("/api/spaces/s1/trash")) {
       return jsonResponse([]);
     }
+    if (url.endsWith("/api/spaces/s1/queries")) {
+      return jsonResponse([
+        {
+          key: "open_work",
+          name: "Open work",
+          types: ["plant"],
+          filter: { op: "and", conditions: [] },
+          sorts: [],
+        },
+      ]);
+    }
     if (url.endsWith("/api/spaces/s1/properties")) {
       return jsonResponse([
         { key: "room", name: "Room", format: "select" },
@@ -317,6 +328,19 @@ describe("CommandPalette", () => {
 
     await waitFor(() => {
       expect(screen.getByTestId("location")).toHaveTextContent("/s/s1/schema?new=property");
+    });
+  });
+
+  it("opens a saved query by name", async () => {
+    stubPalette(unfurling);
+    const input = openPalette();
+
+    fireEvent.change(input, { target: { value: "open work" } });
+    await screen.findByRole("option", { name: /Open work/ });
+    fireEvent.keyDown(input, { key: "Enter" });
+
+    await waitFor(() => {
+      expect(screen.getByTestId("location")).toHaveTextContent("/s/s1/queries/open_work");
     });
   });
 

@@ -4,6 +4,7 @@ export type NavLink =
   | "today"
   | "calendar"
   | "schedule"
+  | "queries"
   | "schema"
   | "library"
   | "members"
@@ -17,6 +18,7 @@ export const DEFAULT_NAV_ORDER: NavLink[] = [
   "schema",
   "library",
   "schedule",
+  "queries",
   "members",
   "trash",
   "settings",
@@ -124,6 +126,7 @@ export function navAvailability({
     "schema",
     "library",
     "schedule",
+    "queries",
     "members",
     "trash",
     "settings",
@@ -181,8 +184,11 @@ export function navLinkActive(
   pathname: string,
   journalOpen: boolean,
 ): boolean {
-  if (link !== "today") {
-    return pathname === to;
+  if (link === "today") {
+    return journalOpen || pathname === to || pathname.startsWith(`${to}/`);
   }
-  return journalOpen || pathname === to || pathname.startsWith(`${to}/`);
+  if (link === "queries") {
+    return pathname === to || pathname.startsWith(`${to}/`);
+  }
+  return pathname === to;
 }

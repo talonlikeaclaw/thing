@@ -522,6 +522,16 @@ export interface ObjectList {
   objects: ObjectSummary[];
 }
 
+/** One saved cross-type query's merged, paged read. */
+export interface QueryResults {
+  query: QueryDef;
+  total: number;
+  offset: number;
+  limit: number;
+  has_more: boolean;
+  objects: ObjectSummary[];
+}
+
 /** One ranked hit from the space-wide search read. */
 export interface SearchResult {
   id: Uuid;

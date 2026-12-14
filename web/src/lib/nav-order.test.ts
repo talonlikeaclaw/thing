@@ -57,6 +57,7 @@ describe("readNavOrder", () => {
       "trash",
       "settings",
       "schedule",
+      "queries",
       "members",
     ]);
   });
@@ -80,6 +81,7 @@ describe("writeNavOrder", () => {
       "members",
       "trash",
       "schedule",
+      "queries",
       "schema",
       "library",
       "settings",
@@ -106,7 +108,7 @@ describe("navAvailability", () => {
   it("always offers the utility pages and adds Today and Calendar only when dated", () => {
     const quiet = navAvailability({ dailyType: false, dated: false });
     expect([...quiet].sort()).toEqual(
-      ["library", "members", "overview", "schema", "schedule", "settings", "trash"].sort(),
+      ["library", "members", "overview", "queries", "schema", "schedule", "settings", "trash"].sort(),
     );
 
     const dated = navAvailability({ dailyType: true, dated: true });
@@ -137,6 +139,7 @@ describe("moveNavLink", () => {
       "schema",
       "library",
       "schedule",
+      "queries",
       "members",
       "settings",
       "trash",
@@ -148,6 +151,7 @@ describe("moveNavLink", () => {
       "schema",
       "library",
       "schedule",
+      "queries",
       "members",
       "trash",
       "settings",
@@ -164,6 +168,7 @@ describe("moveNavLink", () => {
       "schema",
       "library",
       "schedule",
+      "queries",
       "members",
       "trash",
       "settings",
@@ -188,6 +193,13 @@ describe("navLinkActive", () => {
   it("keeps Today lit on a written day, whose address is the record", () => {
     expect(navLinkActive("today", `${base}/daily`, `${base}/o/n1`, true)).toBe(true);
     expect(navLinkActive("today", `${base}/daily`, `${base}/o/n1`, false)).toBe(false);
+  });
+
+  it("keeps Queries lit on a saved query's page", () => {
+    expect(navLinkActive("queries", `${base}/queries`, `${base}/queries`, false)).toBe(true);
+    expect(navLinkActive("queries", `${base}/queries`, `${base}/queries/active`, false)).toBe(
+      true,
+    );
   });
 
   it("marks every other link by its own page", () => {

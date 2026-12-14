@@ -27,10 +27,13 @@ import type {
   PropertyDisplay,
   PropertyFormat,
   PropertyValidation,
+  QueryDef,
+  QueryResults,
   RecordLayout,
   Revision,
   Role,
   SearchResponse,
+  Sort,
   SpaceActivity,
   SpaceDetail,
   SpaceGraph,
@@ -71,6 +74,9 @@ export const queryKeys = {
     ["space", id, "relation", type, filter] as const,
   graph: (id: string) => ["space", id, "graph"] as const,
   activity: (id: string) => ["space", id, "activity"] as const,
+  queries: (id: string) => ["space", id, "queries"] as const,
+  queryResults: (id: string, key: string, limit: number) =>
+    ["space", id, "query-results", key, limit] as const,
   search: (id: string, query: string, limit?: number) =>
     ["space", id, "search", query, limit ?? null] as const,
 };
@@ -321,6 +327,98 @@ export function useSpaceActivity(spaceId: string | undefined) {
     queryKey: queryKeys.activity(spaceId ?? ""),
     queryFn: () => request<SpaceActivity>(`/api/spaces/${spaceId}/activity`),
     enabled: Boolean(spaceId),
+  });
+}
+
+/** Every saved cross-type query in the space, in key order. */
+export function useSavedQueries(spaceId: string | undefined) {
+  return useQuery({
+    queryKey: queryKeys.queries(spaceId ?? ""),
+    queryFn: () => request<QueryDef[]>(`/api/spaces/${spaceId}/queries`),
+    enabled: Boolean(spaceId),
+  });
+}
+
+/**
+ * One saved query's merged rows. The key carries the limit, so growing the
+ * page replaces the read instead of stacking a second one beside it.
+ */
+export function useQueryResults(
+  spaceId: string | undefined,
+  key: string | undefined,
+  limit = 100,
+) {
+  return useQuery({
+    queryKey: queryKeys.queryResults(spaceId ?? "", key ?? "", limit),
+    queryFn: () =>
+      request<QueryResults>(
+        `/api/spaces/${spaceId}/queries/${key}/results?limit=${limit}`,
+      ),
+    enabled: Boolean(spaceId && key),
+    placeholderData: (previous) => previous,
+  });
+}
+
+export interface NewQuery {
+  name: string;
+  types: string[];
+  filter?: Filter;
+  sorts?: Sort[];
+}
+
+export interface UpdateQuery {
+  name?: string;
+  types?: string[];
+  filter?: Filter;
+  sorts?: Sort[];
+}
+
+/** A fresh query lands in the saved list before the space refetch resolves. */
+function seedQuery(
+  client: QueryClient,
+  spaceId: string,
+  change: (queries: QueryDef[]) => QueryDef[],
+) {
+  client.setQueryData<QueryDef[]>(queryKeys.queries(spaceId), (current) =>
+    current ? change(current) : current,
+  );
+  void client.invalidateQueries({ queryKey: queryKeys.space(spaceId) });
+}
+
+export function useCreateQuery(spaceId: string) {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (input: NewQuery) =>
+      request<QueryDef>(`/api/spaces/${spaceId}/queries`, {
+        method: "POST",
+        body: input,
+      }),
+    onSuccess: (query) => seedQuery(client, spaceId, (current) => [...current, query]),
+  });
+}
+
+export function useUpdateQuery(spaceId: string) {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: ({ key, ...input }: UpdateQuery & { key: string }) =>
+      request<QueryDef>(`/api/spaces/${spaceId}/queries/${key}`, {
+        method: "PATCH",
+        body: input,
+      }),
+    onSuccess: (query) =>
+      seedQuery(client, spaceId, (current) =>
+        current.map((entry) => (entry.key === query.key ? query : entry)),
+      ),
+  });
+}
+
+export function useDeleteQuery(spaceId: string) {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (key: string) =>
+      request<void>(`/api/spaces/${spaceId}/queries/${key}`, { method: "DELETE" }),
+    onSuccess: (_result, key) =>
+      seedQuery(client, spaceId, (current) => current.filter((entry) => entry.key !== key)),
   });
 }
 

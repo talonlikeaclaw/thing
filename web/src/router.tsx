@@ -45,6 +45,9 @@ const NotFoundPage = lazy(() =>
 const ObjectPage = lazy(() =>
   import("@/pages/object").then((module) => ({ default: module.ObjectPage })),
 );
+const QueriesPage = lazy(() =>
+  import("@/pages/queries").then((module) => ({ default: module.QueriesPage })),
+);
 const RegisterPage = lazy(() =>
   import("@/pages/register").then((module) => ({ default: module.RegisterPage })),
 );
@@ -109,6 +112,8 @@ export const router = createBrowserRouter([
               { path: "daily/calendar", element: page(<DailyCalendarRedirect />) },
               { path: "daily/:date", element: page(<DailyDayPage />) },
               { path: "library", element: page(<LibraryPage />) },
+              { path: "queries", element: page(<QueriesPage />) },
+              { path: "queries/:queryKey", element: page(<QueriesPage />) },
               { path: "o/:objectId", element: page(<ObjectPage />) },
               { path: "schema", element: page(<SchemaPage />) },
               { path: "members", element: page(<MembersPage />) },

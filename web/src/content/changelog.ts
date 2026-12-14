@@ -581,6 +581,40 @@ export const CHANGELOG: ChangelogEntry[] = [
           },
         ],
       },
+      {
+        title: "Saved queries",
+        intro: "One question read across several types.",
+        items: [
+          {
+            lead: "Saved queries",
+            body: "A saved query reads the records of one or more types under one filter and one order.",
+          },
+          {
+            lead: "The Queries page",
+            body: "The Queries page lists every saved query with the types it reads and how many conditions it keeps.",
+          },
+          {
+            lead: "One query editor",
+            body: "A query's name, types, conditions and order are edited in one sheet.",
+          },
+          {
+            lead: "Query results",
+            body: "A query's results show each record's title, the type it belongs to and when it last changed.",
+          },
+          {
+            lead: "Type chips",
+            body: "A type chip in a query result opens that type's page.",
+          },
+          {
+            lead: "Queries in the palette",
+            body: "The command palette opens a saved query by name.",
+          },
+          {
+            lead: "Live query changes",
+            body: "A query saved or deleted in another session updates the page without a reload.",
+          },
+        ],
+      },
     ],
   },
   {
