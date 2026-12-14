@@ -15,7 +15,7 @@ You define the schema, and a property can also be a relation, formula or summary
   <img src="docs/assets/table-light.webp" alt="The Plants table in thing: property columns, calculated columns, saved views, and a totals band">
 </picture>
 
-<p align="center"><em>The Plants type in the Garden demo space, with property columns, two calculated columns and five saved views.</em></p>
+<p align="center"><em>The Plants type in the Garden demo space, with property columns, two calculated columns, nine saved views and a totals row.</em></p>
 
 ## Summary
 
@@ -26,8 +26,14 @@ You define the schema, and a property can also be a relation, formula or summary
   property does not require a migration step, and a text column can be converted into a relation
   to a new type. A property can state the rules its values must hold, a type can require or
   prefill one, and a column can name a person in the space.
-- **Saved views.** The same records can be shown as a table, a board, a gallery or a calendar,
-  with saved columns, filters and sorts.
+- **Saved views.** The same records can be shown as a table, a board, a gallery, a calendar, a
+  list, a pivot, a tree or a timeline, with saved columns, filters, sorts, grouping, tone rules,
+  row height and pinned columns.
+- **Record pages.** Each type saves the fields a record page shows and their order; hidden fields
+  stay in tables, filters, search and CSV. A relation can show one value from the linked record
+  beside its title.
+- **Saved queries.** A query reads records from one or more types under one filter and one order.
+  Open it from the Queries page or the command palette.
 - **Journal and calendar.** A space can name a daily type, so each day is a record with its own
   address; a Calendar shows the month's notes beside the work due each day.
 - **Self-hosted and shared.** One container serves the app. Accounts are stored in SQLite; space
@@ -64,19 +70,21 @@ settings, reverse proxies and every environment variable.
 | **Property** | A column | `properties/<key>.yml` — format, options, formula or summary |
 | **Record** | A row | `objects/<type>/<slug>.md` — frontmatter plus one markdown body |
 | **Value** | A cell | A frontmatter key; an unset value is an absent key, never `null` |
-| **View** | A saved query | A block in the type's `.yml`; the selected view is in the URL |
+| **View** | A saved layout | A block in the type's `.yml`; the selected view is in the URL |
+| **Query** | A cross-table filter | `queries/<key>.yml` — types, one filter and one order |
 
 A record on disk — `spaces/<uuid>/objects/plant/monstera-in-the-study.md`:
 
 ```
 ---
-schema: 8
+schema: 9
 id: 01a1fff5-cf5d-73bd-8f81-f2e993ef20c0
 type: plant
 title: Monstera in the study
 icon: 🪴
 properties:
   room: kitchen
+  light: medium
   price: 18.0
   recurrence: { kind: days, every: 7 }
   tags: [easy, indoors]
@@ -91,51 +99,76 @@ keys are stable slugs; display names can be changed. If you edit a file in anoth
 running app notices the change.
 
 <p align="center">
-  <img src="docs/assets/record-dark.webp" alt="A record with structured properties, a formula, a summary, links and a markdown body">
+  <img src="docs/assets/record-dark.webp" alt="A record with its saved field layout, a formula, a summary, a relation preview, links and a markdown body">
 </p>
+<p align="center"><em>Monstera's record, with its saved field order and a relation preview on Related plant.</em></p>
 
 ## Features
 
 ### Types & properties
 
-- Types and properties are edited from a record or from the Types & properties page, and both can be searched.
-- Formats are text, number, checkbox, date, date-time, select, multi-select, relation, recurrence,
-  URL, email, file, image and attachments. `list` is computed-only.
+- Types and properties are edited from a record or the **Types & properties** page, both
+  searchable. Formats cover text, number, checkbox, date, date-time, select, multi-select,
+  relation, recurrence, URL, email, file, image and attachments; `list` is computed-only.
 - A calculated property is a **formula** over the record (`days(last_completed_at, today())`,
   `price * quantity`) or a **summary** over linked records (`count`, `sum`, `min`, `max`, `list`).
-- Calculated properties use the same form as stored properties, are read-only, and are recomputed
-  on read.
-- Renaming a property updates every reference to it, and a referenced property cannot be deleted
-  while it is named.
+  It is read-only and recomputed on read.
+- A relation can show one stored property of its target beside the title (`Title · value`).
+  Renaming a property updates every reference and is refused while a referenced property is named.
+- A type saves the fields its record page shows and their order. Adding a property asks whether the
+  current view gets a column; a property added from a record joins its layout.
 
 ### Views
 
-- Each type has named views: a table, a board grouped by a select property, a gallery with a
-  property as its cover, and a calendar on a date property.
-- Each view stores its columns, widths, filters and sorts. The selected view is in the URL.
-- The table supports paging, multi-select, bulk edits, duplicate, move to trash with Undo, column
-  pinning and a totals row.
-- Tab moves through cells. Shift with an arrow selects a rectangle that can be copied as a
-  spreadsheet block or a markdown table.
+- Named views: a table, board, gallery, calendar, list, pivot, tree over a self-relation or
+  timeline. Each saves columns, filters, sorts, grouping, tone rules and row height; the selected
+  view is in the URL.
+- Tables group rows under a select property's options, keep the group heading visible while
+  scrolling sideways, pin up to three property columns and total the visible rows. Saved tone
+  rules tint a whole row or card; the first matching rule wins.
+- Lists show a title-led summary with labelled facts and a count chevron. Pivots cross two selects
+  with totals and an optional measure. Trees nest under their parent relation; timelines draw
+  dated records on a day ruler with optional lanes.
+- Tables support paging, multi-select, bulk edits, duplicate and move-to-trash with Undo. Tab moves
+  between cells; Shift with an arrow selects a range that copies as a spreadsheet block or
+  markdown table.
+
+<p align="center">
+  <img src="docs/assets/list-dark.webp" alt="The Plants type in a grouped List view with Study rows tinted by a saved tone rule">
+</p>
+<p align="center"><em>The By room list view, grouped by Room with a saved tone rule on Study rows.</em></p>
+
+### Queries
+
+- A saved query reads one to twenty types under one filter and one title or update order; it
+  lives in `queries/<key>.yml` inside the space.
+- The Queries page lists each query with its types and condition count, and opens a result ledger
+  of record titles, type chips and update dates. Each query edits its name, types, conditions and
+  order in one sheet.
+- `Cmd/Ctrl+K` opens a saved query by name, and saved or deleted queries update open pages
+  without a reload.
+
+<p align="center">
+  <img src="docs/assets/queries-dark.webp" alt="The Study this week saved query results across Plant and Chore">
+</p>
+<p align="center"><em>The Study this week query, reading Plant and Chore records with room Study.</em></p>
 
 ### Schedules
 
-- A scheduled type has a due date and a repeat interval.
-- Completing a record stores the completion date, moves the due date forward and appends a
-  revision.
-- Due and overdue are calculated as calendar days in the space's timezone.
-- The space navigation shows an overdue count, and the Schedule page lists overdue, today and
-  upcoming records.
+- A scheduled type has a due date and repeat interval. Completing a record advances the due date,
+  records the completion and appends a revision.
+- Due, overdue and today are calendar days in the space timezone. The rail shows an overdue count;
+  Schedule lists overdue, today and upcoming records; the Calendar shows due work on each day.
 - Reminders are in the app only; there are no emails, push notifications or background jobs.
 
 ### Writing and search
 
 - A record has one markdown body. The editor has a toolbar, shortcuts, `/` commands, `[[`
   autocomplete and a split preview.
-- `[[Type/Title]]` links resolve against live record titles. The Links panel and space graph show
+- `[[Type/Title]]` links resolve against live titles; the Links panel and space graph show
   outgoing links, relation targets and mentions.
-- `Cmd/Ctrl+K` searches titles and bodies and lists types, spaces and actions.
-- `C` opens quick capture for the current type. `?` lists the shortcuts.
+- `Cmd/Ctrl+K` searches titles and bodies and lists types, spaces, actions and saved queries. `C`
+  opens quick capture; `?` lists all shortcuts.
 
 <p align="center">
   <img src="docs/assets/mobile-capture-light.webp" width="300" alt="The quick-capture sheet on a phone">
@@ -143,13 +176,11 @@ running app notices the change.
 
 ### Files and spaces
 
-- Files and images can be attached to a record or stored as a set in one property. Bytes live
-  under the space's `files/` tree, named by SHA-256.
-- Images have thumbnails, covers with a stored focal point, a lightbox, and a space library that
-  lists the records using each file.
-- An owner can rename or delete a space, change its timezone, choose one of six accent colors, and
-  collect unused attachment bytes.
-- CSV export, templates and dry-run import are included.
+- Files and images attach to a record or live in a set property. Bytes are stored under `files/`
+  by SHA-256, with thumbnails, covers, a lightbox and a space library that lists the records using
+  each file.
+- An owner can rename or delete a space, change its timezone and accent, and collect unused bytes.
+  CSV export, templates and dry-run import are included.
 
 The complete feature list is in [`docs/FEATURES.md`](docs/FEATURES.md).
 
@@ -193,6 +224,9 @@ cargo test --workspace
 cd web && npm run test:run && npm run lint && npm run typecheck && npm run build
 ```
 
+The seed builds the Garden demo with nine Plant views (including a grouped list, a pivot, a
+timeline and a parent tree) and one saved query over Plant and Chore.
+
 `docs/DEVELOPMENT.md` covers the dev container, LAN and Tailscale access, the production image's
 security settings and environment variables, CSV through `curl`, the Semgrep scan, the reindex
 command and the account CLI.
@@ -210,7 +244,7 @@ command and the account CLI.
 
 ## Status
 
-`0.9.5`, schema 8. Every schema-1…7 file still loads. `thing` is pre-1.0: the file format is
+`0.10.0`, schema 9. Every schema-1…8 file still loads. `thing` is pre-1.0: the file format is
 versioned, an unknown schema is refused rather than guessed at, and CI runs the Rust and web gates
 plus Semgrep on every push.
 

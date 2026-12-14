@@ -1,9 +1,10 @@
 #!/usr/bin/env bash
-# Builds the "Garden" demo space through the API: three types, ten shared
-# properties (three of them calculated), eight records and five Plant views (the
-# default table, a room board, a gallery, a watering calendar and a nurseries
-# table). Dates are relative to Montreal's calendar day so the Schedule page
-# starts with real overdue and upcoming work.
+# Builds the "Garden" demo space through the API: three types, twelve shared
+# properties (three of them calculated), eight records, nine Plant views (the
+# default table, a room board, a gallery, a watering calendar, a nurseries
+# table, a grouped list, a room-by-light pivot, a watering timeline and a parent
+# tree) and one saved cross-type query. Dates are relative to Montreal's calendar
+# day so the Schedule page starts with real overdue and upcoming work.
 #
 # The Nursery text column is the promotion fixture: two distinct values, three
 # links, one empty value, a column move, a sort, a moved is_not_empty filter and
@@ -165,11 +166,19 @@ request POST "/api/spaces/$space/properties" \
         {"name":"Study","color":"blue"},
         {"name":"Balcony","color":"green"}]}' >/dev/null
 request POST "/api/spaces/$space/properties" \
+    '{"name":"Light","format":"select","options":[
+        {"name":"Low","color":"amber"},
+        {"name":"Medium","color":"blue"},
+        {"name":"Bright","color":"green"}]}' >/dev/null
+request POST "/api/spaces/$space/properties" \
     '{"name":"Tags","format":"multi_select","options":[
         {"name":"Easy","color":"green"},
         {"name":"Indoors","color":"blue"}]}' >/dev/null
 request POST "/api/spaces/$space/properties" \
     '{"name":"Related plant","format":"relation","target_type":"plant"}' >/dev/null
+# A single self-relation: one parent plant, for the tree view.
+request POST "/api/spaces/$space/properties" \
+    '{"name":"Parent","format":"relation","target_type":"plant"}' >/dev/null
 request POST "/api/spaces/$space/properties" \
     '{"name":"Nursery","format":"text"}' >/dev/null
 request POST "/api/spaces/$space/properties" \
@@ -207,15 +216,17 @@ request POST "/api/spaces/$space/properties" \
 request POST "/api/spaces/$space/properties" \
     '{"name":"Related titles","format":"list",
       "compute":{"kind":"rollup","relation":"related_plant","property":"title","aggregate":"list"}}' >/dev/null
-echo "seed: properties room, tags, related_plant, replacement, nursery, notes, price, days_since_watered, related_plants, related_titles"
+echo "seed: properties room, light, tags, related_plant, parent, replacement, nursery, notes, price, days_since_watered, related_plants, related_titles"
 
 # --- what each type shows --------------------------------------------------
 
 request PATCH "/api/spaces/$space/types/plant" '{
     "properties": [
         {"key":"room","featured":true},
+        {"key":"light"},
         {"key":"tags"},
         {"key":"related_plant"},
+        {"key":"parent"},
         {"key":"replacement"},
         {"key":"nursery"},
         {"key":"price","featured":true},
@@ -254,6 +265,36 @@ request POST "/api/spaces/$space/types/plant/views" '{
         {"property":"nursery","condition":"contains","value":"Verdant"},
         {"property":"nursery","condition":"is_not_empty"}]}
 }' >/dev/null
+# A list groups its rows under a select property in saved option order.
+request POST "/api/spaces/$space/types/plant/views" '{
+    "name":"By room list","kind":"list","group_by":"room",
+    "columns": ["title","room","due_date","days_since_watered"],
+    "sorts": [{"property":"due_date","direction":"asc"}],
+    "filter": {"op":"and","conditions":[]},
+    "row_height":"relaxed",
+    "rules":[{"when":{"op":"and","conditions":[
+        {"property":"room","condition":"equal","value":"study"}]},"tone":"warning"}]
+}' >/dev/null
+# A pivot crosses two select properties and sums a number over the rows.
+request POST "/api/spaces/$space/types/plant/views" '{
+    "name":"Room light","kind":"pivot","row_property":"room","column_property":"light",
+    "metric":{"property":"price","kind":"sum"},
+    "sorts": [{"property":"title","direction":"asc"}],
+    "filter": {"op":"and","conditions":[]}
+}' >/dev/null
+# A timeline draws each scheduled record from its due date, lane-grouped by room.
+request POST "/api/spaces/$space/types/plant/views" '{
+    "name":"Watering timeline","kind":"timeline","date_property":"due_date","group_by":"room",
+    "sorts": [{"property":"due_date","direction":"asc"}],
+    "filter": {"op":"and","conditions":[]}
+}' >/dev/null
+# A tree nests plants under the parent self-relation.
+request POST "/api/spaces/$space/types/plant/views" '{
+    "name":"Parent plants","kind":"tree","parent_property":"parent",
+    "columns": ["title","room","due_date"],
+    "sorts": [{"property":"title","direction":"asc"}],
+    "filter": {"op":"and","conditions":[]}
+}' >/dev/null
 request PATCH "/api/spaces/$space/types/chore" '{
     "properties": [
         {"key":"room","featured":true}
@@ -280,22 +321,22 @@ echo "seed: type views set; daily note is the journal type"
 # stays link-free, which is the empty-state case.
 
 fiddle="$(object plant "Fiddle-leaf fig" \
-    "{\"room\":\"study\",\"nursery\":\"Verdant\",\"price\":24.5,\"due_date\":\"$in_two\",\"recurrence\":{\"kind\":\"days\",\"every\":10},\"last_completed_at\":\"$last_eight\",\"tags\":[\"indoors\"]}" \
+    "{\"room\":\"study\",\"light\":\"bright\",\"nursery\":\"Verdant\",\"price\":24.5,\"due_date\":\"$in_two\",\"recurrence\":{\"kind\":\"days\",\"every\":10},\"last_completed_at\":\"$last_eight\",\"tags\":[\"indoors\"]}" \
     "
 Repotted in spring; leaves wiped every other week.
 " "🌿")"
 monstera="$(object plant "Monstera in the study" \
-    "{\"room\":\"kitchen\",\"nursery\":\"Leaf and Co\",\"price\":18,\"due_date\":\"$yesterday\",\"recurrence\":{\"kind\":\"days\",\"every\":7},\"last_completed_at\":\"$last_eight\",\"tags\":[\"easy\",\"indoors\"],\"related_plant\":\"$fiddle\"}" \
+    "{\"room\":\"kitchen\",\"light\":\"medium\",\"nursery\":\"Leaf and Co\",\"price\":18,\"due_date\":\"$yesterday\",\"recurrence\":{\"kind\":\"days\",\"every\":7},\"last_completed_at\":\"$last_eight\",\"tags\":[\"easy\",\"indoors\"],\"related_plant\":\"$fiddle\",\"parent\":\"$fiddle\"}" \
     "
 Watered this week, new leaf unfurling at the top. Sits beside the [[plant/Fiddle-leaf fig]].
 " "🪴")"
 object plant "Balcony herbs" \
-    "{\"room\":\"balcony\",\"nursery\":\"Verdant\",\"price\":6.75,\"due_date\":\"$today\",\"recurrence\":{\"kind\":\"days\",\"every\":3},\"last_completed_at\":\"$last_three\",\"tags\":[\"easy\"]}" \
+    "{\"room\":\"balcony\",\"light\":\"bright\",\"nursery\":\"Verdant\",\"price\":6.75,\"due_date\":\"$today\",\"recurrence\":{\"kind\":\"days\",\"every\":3},\"last_completed_at\":\"$last_three\",\"tags\":[\"easy\"]}" \
     "
 Basil, mint and thyme in one trough.
 " "🌿" >/dev/null
 object plant "Snake plant" \
-    "{\"room\":\"study\",\"price\":32,\"due_date\":\"$in_fourteen\",\"recurrence\":{\"kind\":\"days\",\"every\":14},\"last_completed_at\":\"$now\",\"tags\":[\"easy\"]}" \
+    "{\"room\":\"study\",\"light\":\"low\",\"price\":32,\"due_date\":\"$in_fourteen\",\"recurrence\":{\"kind\":\"days\",\"every\":14},\"last_completed_at\":\"$now\",\"tags\":[\"easy\"]}" \
     "
 Nearly impossible to kill; water it when the soil is dry.
 " "🌱" >/dev/null
@@ -313,9 +354,19 @@ object chore "Repot the fiddle-leaf" \
 
 echo "seed: 8 objects"
 echo "seed: nursery is the promotion example (2 values, 1 empty, 3 links)"
+echo "seed: 9 plant views, one saved query over plant and chore"
+# One query reads both types that carry Room; the sort is cross-type title order.
+request POST "/api/spaces/$space/queries" '{
+    "name":"Study this week",
+    "types":["plant","chore"],
+    "filter":{"op":"and","conditions":[
+        {"property":"room","condition":"equal","value":"study"}]},
+    "sorts":[{"property":"title","direction":"asc"}]
+}' >/dev/null
 echo
 echo "space:      $space"
 echo "timezone:   America/Toronto"
 echo "browse:     $BASE/s/$space/t/plant"
+echo "queries:    $BASE/s/$space/queries"
 echo "the file:   ${THING_DATA_DIR:-./data}/spaces/$space/objects/plant/monstera-in-the-study.md"
 echo "the record: ${THING_DATA_DIR:-./data}/spaces/$space/history/$monstera.ndjson"

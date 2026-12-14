@@ -37,9 +37,9 @@ attachments UX (`0.7.0`, schema 6), the M6.2 workspace UX patch (`0.7.1`, schema
 calculated properties (`0.8.0`, schema 7), the M8.1 grid-interaction patch (`0.8.1`, schema 7) and
 M9's two halves (`0.9.0` presentation, `0.9.1` property depth, schema 8), the v0.9.2 accent-tinted
 themes and profile theme and the v0.9.3 daily notes and Calendar (`0.9.2`, `0.9.3`, schema 8)
-are implemented and `v0.9.3` is tagged; the v0.9.4 types-at-hand and UX patch and the v0.9.5 shell
-and calendar patch are implemented.
-M2–M9 are not deployed; CI is green. The v0.4.3 physical-iPhone pass is still
+are implemented and `v0.9.3` is tagged; the v0.9.4 types-at-hand and UX patch, the v0.9.5 shell
+and calendar patch and M10 view model depth (`0.10.0`, schema 9) are implemented.
+M2–M10 are not deployed; CI is green. The v0.4.3 physical-iPhone pass is still
 open.**
 `thing-core` exposes
 `model`, `error`, `accent` (the six preset ids and `is_accent`), `slug` (with the type/property key
@@ -368,8 +368,12 @@ release pass) are landed at workspace `0.9.0`, and checkpoints 7–13 of M9's de
 create-time defaults, rollup filters, the member format, relation filters and one-to-one, five
 formula functions, the shared daily type, and the release pass) are landed at workspace `0.9.1`,
 with the [`m9.2`](docs/plan/m9.2-one-property-sheet.md) one-property-sheet patch folded in before
-that release.** M1 is
-deployed; M2–M9 are not deployed. The
+that release, and checkpoints 1–11 of M10 (schema 9 and the view model; validation, guards and
+rewrites; the server surface; the web data layer, list renderer and grouped tables; tree and
+timeline; pivot; view settings depth; property management UX; table craft; record layout;
+relation preview; the saved-queries page; and this release pass) are landed at workspace
+`0.10.0`.** M1 is
+deployed; M2–M10 are not deployed. The
 physical-iPhone gate is still open — it is checkpoint 7's device pass in
 [`docs/plan/m4.3-touch-follow-through.md`](docs/plan/m4.3-touch-follow-through.md) §8, and it also
 carries the v0.4.2 keyboard gate and the v0.4.4 device pass.
@@ -678,7 +682,7 @@ Both gates are part of the checkpoint, not optional: fmt decides whitespace, cli
 | `crates/core/src/error.rs` | `CoreError`; the server maps it to HTTP status codes in one place |
 | `crates/core/src/slug.rs` | `slugify` / `unique_slug` for filenames under `objects/<type>/`, and the key grammar: `is_valid_key`, `key_from_name`, `MAX_KEY_LEN` |
 | `crates/core/src/value.rs` | Per-format YAML/JSON conversion with the property key in the error, plus ordering for sorting |
-| `crates/core/src/markdown.rs` | The on-disk format (schema 8): object frontmatter, space/type/property YAML including `compute`, legacy type-view normalization, history lines |
+| `crates/core/src/markdown.rs` | The on-disk format (schema 9): object frontmatter, space/type/property/query YAML including `compute`, legacy type-view normalization, history lines |
 | `crates/core/src/schedule.rs` | The calendar-day schedule engine: timezone resolution, `today_in`, recurrence validation/advance, `state`, `complete`, `snooze` (with the shared `rephase_base`), `MAX_SNOOZE_DAYS`, recurrence labels |
 | `crates/core/src/search.rs` | The derived inverted index: `tokens` (lowercased alphanumeric runs, 64-char cap), `SearchIndex::upsert`/`remove`/`rebuild`/`query` with the pinned score and total order, and `snippet` for the matching body window |
 | `crates/core/src/links.rs` | The `[[Type/Title]]` grammar: `parse` (fences, inline code and escapes excluded, first slash, 200-char cap), `LinkStatus`/`LinkView`, relation and mention backlink shapes, and `excerpt` |
@@ -799,8 +803,8 @@ code is; "it works" does not excuse a skipped gate, a secret change, or a commit
   pinned.
 - **Web tests:** `web/src/**/*.test.ts(x)`, run with `npm run test:run`; drive the real API client
   or a component, never a copy of it.
-- **Current coverage:** 1464 tests (335 `thing-core`, 21 `tests/roundtrip.rs`, 145 `thing-server`,
-  963 `web`) — one `#[cfg(test)]` module per Rust source file. New behavior needs a test exercising the
+- **Current coverage:** 1591 tests (351 `thing-core`, 24 `tests/roundtrip.rs`, 152 `thing-server`,
+  1064 `web`) — one `#[cfg(test)]` module per Rust source file. New behavior needs a test exercising the
   changed path.
 - **Fixtures:** `crates/core/tests/fixtures/` holds one hand-written file per format concern;
   `roundtrip.rs` asserts `serialize ∘ parse` reproduces each byte for byte. Add a fixture when the

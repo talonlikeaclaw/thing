@@ -1,6 +1,6 @@
 # Features
 
-This is the complete feature list for the current release (`0.9.5`). The plan each milestone shipped against is
+This is the complete feature list for the current release (`0.10.0`). The plan each milestone shipped against is
 in [`docs/plan/`](plan/).
 
 ## Types & properties
@@ -33,9 +33,12 @@ in [`docs/plan/`](plan/).
 ## Views
 
 - **Named views.** Each type can have a table with per-view columns and widths, a board grouped by
-  a select property, a gallery with a property as its cover, and a calendar on a date property such
-  as a schedule's due date. Column layout saves as you edit it; filters and sorts save when you
-  press **Save view**. The selected view is in the URL.
+  a select property, a gallery with a property as its cover, a calendar on a date property such
+  as a schedule's due date, a title-led list, a pivot over two selects, a tree over a single
+  self-relation and a timeline from a date property. A table or list groups rows under a select's
+  saved order; a view can save tone rules, a row height and (for a table) up to three pinned
+  columns. Column layout saves as you edit it; filters and sorts save when you press **Save view**.
+  The selected view is in the URL.
 - **Filter, sort and columns.** These open as popovers over the table on a wide screen and as one
   View sheet on a phone, so records do not move under an open panel. Each complete condition is a
   removable chip under the toolbar. A scheduled type offers Overdue, Due today, Next 7 days and No
@@ -51,6 +54,22 @@ in [`docs/plan/`](plan/).
   rows exist. A number column can have a currency and fixed decimals, numbers align to the right
   edge of their digits, a column can be pinned left, and the band can be hidden or blanked per
   column.
+
+## Queries
+
+- **Saved cross-type queries.** `/s/<space>/queries` lists saved queries with the types they read
+  and their condition count. A query names one to twenty types, one filter every type can satisfy,
+  and a title or update order; its results show each record's title, type chip and last update.
+  The command palette opens a saved query by name, and saved or deleted queries update open pages
+  live. Queries live under `queries/<key>.yml` in the space.
+
+## Record pages
+
+- **A record layout.** Each type can save an ordered list of the fields a record page shows;
+  hiding a field from the record leaves it in tables, filters, search and exports. The record's
+  Manage sheet reorders, hides and resets the layout; a property added from a record joins it.
+- **Relation previews.** A relation property can name a stored, non-computed, non-relation
+  property of the target type, and every chip reads "Title · value" for the linked record.
 
 ## Schedules
 
@@ -146,7 +165,7 @@ in [`docs/plan/`](plan/).
 ## Data on disk
 
 - **Canonical storage.** One object is one `.md` file with YAML frontmatter. The server keeps a
-  rebuildable in-memory index; no database holds space content. Files are written as schema 8, and
+  rebuildable in-memory index; no database holds space content. Files are written as schema 9, and
   every schema-1…7 file still loads. A record's icon, cover and cover framing are optional
   frontmatter keys rather than properties.
 - **Computed values.** A record's computed blocks — a formula's expression, a summary's relation

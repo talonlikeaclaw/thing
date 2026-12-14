@@ -10,9 +10,14 @@ import { useRouteMeta } from "@/lib/route";
 
 function ChangeList({ changes, muted = false }: { changes: string[]; muted?: boolean }) {
   return (
-    <ul className={cn("mt-3 grid gap-2.5 text-[14px] leading-[1.55]", muted ? "text-muted" : "text-ink")}>
+    <ul
+      className={cn(
+        "mt-3 grid gap-1.5 rounded-[20px] bg-inset p-2 text-[14px] leading-[1.55]",
+        muted ? "text-muted" : "text-ink",
+      )}
+    >
       {changes.map((change) => (
-        <li key={change} className="flex gap-2.5">
+        <li key={change} className="flex gap-2.5 rounded-[12px] bg-surface px-3 py-2.5">
           <span
             aria-hidden
             className={cn(
@@ -33,13 +38,10 @@ function ChangeList({ changes, muted = false }: { changes: string[]; muted?: boo
  */
 function SectionList({ version, sections }: { version: string; sections: ChangelogSection[] }) {
   return (
-    <div>
+    <div className="mt-4 grid gap-1.5 rounded-[20px] bg-inset p-2">
       {sections.map((section, index) => (
-        <details
-          key={section.title}
-          className={cn("group", index === 0 ? "mt-4" : "mt-1")}
-        >
-          <summary className="flex min-h-12 cursor-pointer list-none items-center gap-2 rounded-[12px] px-1 py-2 transition-colors hover:bg-raised/50 group-open:bg-raised/40 sm:gap-3 sm:px-2 [&::-webkit-details-marker]:hidden pointer-coarse:min-h-12">
+        <details key={section.title} className="group rounded-[12px] bg-surface">
+          <summary className="flex min-h-12 cursor-pointer list-none items-center gap-2 rounded-[12px] px-3 py-2 transition-colors hover:bg-raised/60 sm:gap-3 [&::-webkit-details-marker]:hidden pointer-coarse:min-h-12">
             <span
               aria-hidden
               className="tnum w-4 shrink-0 font-mono text-[11px] text-faint transition-colors group-open:text-accent sm:w-5"
@@ -65,13 +67,13 @@ function SectionList({ version, sections }: { version: string; sections: Changel
               />
             </span>
           </summary>
-          <div className="mt-1 grid gap-2 border-l border-accent/30 pl-3 sm:ml-[1.75rem] sm:pl-4">
+          <div className="grid gap-2 px-3 pb-3">
             {section.intro ? (
               <p className="max-w-[62ch] text-[13px] leading-[1.55] text-muted">
                 {section.intro}
               </p>
             ) : null}
-            <ul className="mt-1 grid gap-3">
+            <ul className="grid gap-2.5">
               {section.items.map((item) => (
                 <li key={item.lead} className="grid gap-0.5">
                   <span className="text-[14px] leading-[1.5] font-medium text-ink">
@@ -106,12 +108,12 @@ export function ChangelogPage() {
           className="glass hidden rounded-card-lg p-4 xl:sticky xl:top-[calc(var(--shell-header-h)+0.5rem)] xl:col-start-2 xl:row-start-1 xl:block"
         >
           <p className="label text-faint">Versions</p>
-          <ul className="mt-2 grid gap-0.5">
+          <ul className="mt-2 grid gap-0.5 rounded-[18px] bg-inset p-2">
             {CHANGELOG.map((entry) => (
               <li key={entry.version}>
                 <a
                   href={`#v-${entry.version}`}
-                  className="grid min-h-11 grid-cols-[auto_minmax(0,1fr)] items-center gap-2 rounded-full px-2.5 font-mono text-data text-muted transition-colors hover:bg-raised/60 hover:text-ink xl:min-h-9"
+                  className="glass grid min-h-11 grid-cols-[auto_minmax(0,1fr)] items-center gap-2 rounded-full px-2.5 font-mono text-data text-muted transition-colors hover:bg-raised/70 hover:text-ink xl:min-h-9 pointer-coarse:min-h-11"
                 >
                   <span>{entry.version}</span>
                   <span className="min-w-0 truncate text-[11px] text-faint">

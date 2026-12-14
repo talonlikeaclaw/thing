@@ -373,11 +373,11 @@ export function CommandPalette({
     if (rankedActions.length > 0) {
       sections.push({ id: "actions", label: "Actions", items: rankedActions });
     }
-    if (recordItems.length > 0) {
-      sections.push({ id: "records", label: "Records", items: recordItems });
-    }
     if (rankedQueries.length > 0) {
       sections.push({ id: "queries", label: "Queries", items: rankedQueries });
+    }
+    if (recordItems.length > 0) {
+      sections.push({ id: "records", label: "Records", items: recordItems });
     }
     if (rankedTypes.length > 0) {
       sections.push({ id: "types", label: "Types", items: rankedTypes });

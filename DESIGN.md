@@ -178,3 +178,21 @@ Map: web/src/components/ui/sheet.tsx
 Map: web/src/components/ui/toast.tsx
 Map: web/src/lib/accent.test.ts
 Full: .impeccable/design-full.md (read a section when you need its detail)
+
+## Views that answer
+
+A grouped ledger divides its rows under one select property's options in
+that property's saved order, with a trailing No value section; the section heading is a pill on the
+same tray and stays at the leading edge while the columns scroll sideways. A saved tone rule paints
+the whole row pill: the first matching rule wins, the tone replaces the row's ground, and the
+checkbox, pinned rail and action rail stay readable on top. A List reads as a title-led summary
+rather than a squeezed table, and a Tree nests that same summary under its parent disclosure. A
+pivot is a read-only matrix: one select's options down a sticky label column, another's across the
+header row in saved order with a trailing No value lane, a totals row and column over the same rows
+the table's footer would, and every cell right-aligned in the mono face. The Queries page uses the
+same glass header and matte ledger grammar: saved queries sit in a card of inset rows naming their
+types and condition count; a query's results are one ledger of record titles, type chips that open
+each type's page, and update dates; the editor is the shared sheet with the shared condition rows
+and title/updated sorts.
+
+The Changelog page follows the same inset grammar: each release is a matte card whose sections sit in a recessed tray as surface cards, an older flat change list is a tray of surface rows, and the versions index is a glass card with its links in a recessed tray of glass pills.

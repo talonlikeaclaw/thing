@@ -684,6 +684,20 @@ of them; nothing about it is stored beyond the URL's ordinary filter. The schedu
 questions sit on one raised band, the conditions on a recessed tray, and **Add condition**
 closes beneath them as a full-width glass action.
 
+**Views That Answer.** A grouped ledger divides its rows under one select property's options in
+that property's saved order, with a trailing No value section; the section heading is a pill on the
+same tray and stays at the leading edge while the columns scroll sideways. A saved tone rule paints
+the whole row pill: the first matching rule wins, the tone replaces the row's ground, and the
+checkbox, pinned rail and action rail stay readable on top. A List reads as a title-led summary
+rather than a squeezed table, and a Tree nests that same summary under its parent disclosure. A
+pivot is a read-only matrix: one select's options down a sticky label column, another's across the
+header row in saved order with a trailing No value lane, a totals row and column over the same rows
+the table's footer would, and every cell right-aligned in the mono face. The Queries page uses the
+same glass header and matte ledger grammar: saved queries sit in a card of inset rows naming their
+types and condition count; a query's results are one ledger of record titles, type chips that open
+each type's page, and update dates; the editor is the shared sheet with the shared condition rows
+and title/updated sorts.
+
 **The Grid's Selection and Summaries.** The ledger's cells are one keyboard surface: the active
 cell carries a 2 px inset accent ring, drawn as a shadow rather than an outline so the sticky
 header and the card's clip cannot cut it, and a marked rectangle fills every cell in it with the
@@ -1062,6 +1076,9 @@ its rail and the day card; the ledger
 table, view tabs, filter/sort bars and bulk bar; the command palette, capture, shortcuts,
 sign-out and icon sheets; the schedule list, the space calendar's month and week; the record's attachment set, the
 space library and the storage section of space settings; Types & properties, members, settings,
-trash, account settings, auth, join, changelog and not-found. The shell owns the one
+trash, account settings, auth, join, changelog and not-found. The Changelog page follows the
+inset grammar: each release is a matte card whose sections sit in a recessed tray as surface cards,
+and an older flat change list is a tray of surface rows; the versions index is a glass card with
+its links in a recessed tray of glass pills. The shell owns the one
 footer rule; a page's line joins it through `usePageFooter`. The accent picker and the
 file-backed colophon are unchanged in meaning.
